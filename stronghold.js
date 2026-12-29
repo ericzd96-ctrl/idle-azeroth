@@ -1,30 +1,33 @@
 /* =========================================================
-   stronghold.js - 账号共享要塞建设
+   stronghold.js — 营地建设(账号共享)
+   合并了原公会科技、建筑与远征军团:
+     5 座建筑 + 小号远征产出,页面为 #tab-stronghold
    ========================================================= */
 
 const STRONGHOLD_MAX_LEVEL = 5;
 const STRONGHOLD_BUILDINGS = [
-  { key:'command_hall', icon:'🏰', name:'指挥大厅', role:'统筹远征行动', base:{gold:18000, essence:12, honor:120}, mod:{xpMult:1}, title:'要塞统帅',
+  { key:'command_hall', icon:'🏰', name:'指挥大厅', role:'整理战报,指导全员训练', base:{gold:40000, essence:24, honor:240}, mod:{xpMult:8}, title:'营地统帅',
     req5:{ label:'领取 5 个职业大厅委托', cur:()=>strongholdCountClaimed('classOrders'), goal:5 } },
-  { key:'barracks', icon:'⚔️', name:'军营', role:'训练常备作战队伍', base:{gold:16000, essence:10, honor:180}, mod:{xpMult:1}, title:'军团训练官',
-    req5:{ label:'累计击败 10000 个敌人', cur:()=>accStronghold().killsTotal||0, goal:10000 } },
-  { key:'forge', icon:'🔥', name:'战争熔炉', role:'回收并重铸战场军械', base:{gold:22000, essence:18, honor:90}, mod:{dropMult:1}, title:'战争铸匠',
-    req5:{ label:'完成 50 次宝石/附魔/重铸', cur:()=>((accStronghold().gemsInserted||0)+(accStronghold().enchantsApplied||0)+(accStronghold().rerollsDone||0)), goal:50 } },
-  { key:'mage_tower', icon:'🔮', name:'法师塔', role:'研究奥术与资源回路', base:{gold:24000, essence:24, honor:60}, mod:{xpMult:1}, title:'高塔研究员',
-    req5:{ label:'抄录 12 篇编年史', cur:()=>strongholdCountClaimed('chronicles'), goal:12 } },
-  { key:'infirmary', icon:'➕', name:'战地医馆', role:'救治伤员,缩短休整时间', base:{gold:15000, essence:16, honor:80}, mod:{xpMult:1}, title:'战地医官',
-    req5:{ label:'通关 30 次副本', cur:()=>accStronghold().dungeonClearsTotal||0, goal:30 } },
-  { key:'treasury', icon:'💰', name:'金库', role:'整理税收、仓储与采购', base:{gold:26000, essence:8, honor:60}, mod:{goldMult:2}, title:'王城财务官',
+  { key:'treasury', icon:'💰', name:'金库', role:'整理税收、仓储与采购', base:{gold:40000, essence:24, honor:240}, mod:{goldMult:8}, title:'王城财务官',
     req5:{ label:'累计获得 1000000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:1000000 } },
-  { key:'scouting_post', icon:'🧭', name:'侦察哨站', role:'标记宝藏、稀有目标和前线情报', base:{gold:20000, essence:14, honor:140}, mod:{dropMult:1}, title:'远眺哨兵',
-    req5:{ label:'寻获 25 个龙岛宝藏', cur:()=>strongholdCountClaimed('dragonTreasures'), goal:25 } },
-  { key:'workshop', icon:'⚙️', name:'工程工坊', role:'承接工程订单,补贴军费', base:{gold:21000, essence:20, honor:80}, mod:{goldMult:1}, title:'首席工程师',
-    req5:{ label:'累计获得 500000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:500000 } },
-  { key:'harbor', icon:'⚓', name:'远洋码头', role:'开辟远洋补给和贸易转运', base:{gold:30000, essence:16, honor:120}, mod:{goldMult:1, dropMult:1}, title:'远洋督运官',
-    req5:{ label:'累计获得 2000000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:2000000 } },
-  { key:'observatory', icon:'✨', name:'观星台', role:'预测入侵、首领和资源潮汐', base:{gold:28000, essence:26, honor:100}, mod:{xpMult:1, dropMult:1}, title:'群星观测者',
-    req5:{ label:'完成 5 次世界入侵', cur:()=>strongholdInvasions(), goal:5 } },
+  { key:'scouting_post', icon:'🧭', name:'侦察哨站', role:'标记宝藏、稀有目标和前线情报', base:{gold:40000, essence:24, honor:240}, mod:{dropMult:8}, title:'远眺哨兵',
+    req5:{ label:'通关 30 次副本', cur:()=>accStronghold().dungeonClearsTotal||0, goal:30 } },
+  { key:'barracks', icon:'🚩', name:'远征军营', role:'安置并补给未出战的角色', base:{gold:32000, essence:20, honor:200}, mod:{}, camp:{expeditionPct:40}, title:'军团训练官',
+    req5:{ label:'累计击败 10000 个敌人', cur:()=>accStronghold().killsTotal||0, goal:10000 } },
+  { key:'workshop', icon:'⚙️', name:'工程工坊', role:'为采集队打造工具', base:{gold:32000, essence:20, honor:200}, mod:{}, camp:{gatherPct:10}, title:'首席工程师',
+    req5:{ label:'完成 50 次宝石/附魔/重铸', cur:()=>((accStronghold().gemsInserted||0)+(accStronghold().enchantsApplied||0)+(accStronghold().rerollsDone||0)), goal:50 } },
 ];
+const CAMP_BONUS_LABEL = { expeditionPct:'远征产出', gatherPct:'额外采集概率' };
+
+/* 营地专属加成(不进经验/金币/掉率池) */
+function campBonus(key) {
+  return STRONGHOLD_BUILDINGS.reduce((sum, b) => sum + ((b.camp && b.camp[key]) || 0) * strongholdBuildingLevel(b.key), 0);
+}
+function strongholdEffectText(b, level) {
+  const parts = Object.entries(b.mod || {}).map(([k, v]) => fmtMod(k, v * level));
+  for (const [k, v] of Object.entries(b.camp || {})) parts.push(`+${v * level}% ${CAMP_BONUS_LABEL[k]}`);
+  return parts.join(' · ') || '无';
+}
 
 function accStronghold() {
   if (!account) account = defaultAccount();
@@ -44,15 +47,11 @@ function strongholdBuildingLevel(key) { return ensureStronghold().buildings[key]
 function strongholdTotalUpgrades() {
   const sh = account?.stronghold;
   if (!sh?.buildings) return 0;
-  return Object.values(sh.buildings).reduce((sum, lvl) => sum + (lvl || 0), 0);
+  return STRONGHOLD_BUILDINGS.reduce((sum, b) => sum + (sh.buildings[b.key] || 0), 0);
 }
 
 function strongholdCountClaimed(field) {
   return Object.keys(accStronghold()[field]?.claimed || {}).length;
-}
-function strongholdInvasions() {
-  const inv = accStronghold().worldInvasions || {};
-  return inv.totalClaims || Object.keys(inv.claimed || {}).length;
 }
 function strongholdWorldBossKills() {
   const wb = accStronghold().worldBoss || {};
@@ -100,11 +99,6 @@ function strongholdCostText(cost) {
   if (cost.gem) parts.push(`${cost.gem}💎`);
   return parts.join(' ');
 }
-function strongholdModText(mod, level = 1) {
-  return Object.entries(mod || {})
-    .map(([k, v]) => typeof fmtMod === 'function' ? fmtMod(k, v * level) : `${k}+${v * level}`)
-    .join(' · ') || '无';
-}
 function strongholdSpend(cost) {
   state.gold -= cost.gold;
   state.essence -= cost.essence;
@@ -129,10 +123,11 @@ function upgradeStrongholdBuilding(key) {
   if (level >= STRONGHOLD_MAX_LEVEL) { log('这座建筑已满级', 'bad'); return false; }
   const nextLevel = level + 1;
   const reqs = strongholdRequirements(building, nextLevel);
-  if (!strongholdReqMet(reqs)) { log('要塞建设条件未满足', 'bad'); return false; }
+  if (!strongholdReqMet(reqs)) { log('营地建设条件未满足', 'bad'); return false; }
   const cost = strongholdCost(building, nextLevel);
-  if (!strongholdCanAfford(cost)) { log('资源不足，无法升级要塞建筑', 'bad'); return false; }
+  if (!strongholdCanAfford(cost)) { log('资源不足，无法升级建筑', 'bad'); return false; }
 
+  if (typeof expeditionAdvance === 'function') expeditionAdvance(Date.now());   // 先按旧倍率结算远征,避免倍率追溯
   strongholdSpend(cost);
   sh.buildings[key] = nextLevel;
   sh.totalUpgrades = strongholdTotalUpgrades();
@@ -143,7 +138,7 @@ function upgradeStrongholdBuilding(key) {
   if (typeof renderHeader === 'function') renderHeader();
   if (typeof markDirty === 'function') markDirty('hero', 'progression', 'stronghold');
   if (typeof saveState === 'function') saveState();
-  log(`🏰 ${building.name} 升到 ${nextLevel} 级，获得 ${strongholdModText(building.mod)}`, 'legend');
+  log(`🏰 ${building.name} 升到 ${nextLevel} 级，${strongholdEffectText(building, nextLevel)}`, 'legend');
   return true;
 }
 
@@ -155,20 +150,18 @@ function renderStronghold() {
   sh.totalUpgrades = strongholdTotalUpgrades();
   const total = STRONGHOLD_BUILDINGS.length * STRONGHOLD_MAX_LEVEL;
   const maxed = STRONGHOLD_BUILDINGS.filter(b => strongholdBuildingLevel(b.key) >= STRONGHOLD_MAX_LEVEL).length;
-  const statText = Object.entries(collectStrongholdMod())
-    .filter(([, v]) => v)
-    .map(([k, v]) => typeof fmtMod === 'function' ? fmtMod(k, v) : `${k}+${v}`)
-    .join(' · ') || '暂无要塞加成';
+  const statText = STRONGHOLD_BUILDINGS.map(b => [b, strongholdBuildingLevel(b.key)]).filter(([, lvl]) => lvl > 0)
+    .map(([b, lvl]) => strongholdEffectText(b, lvl)).join(' · ') || '尚未建成任何建筑';
 
   let html = `
     <div class="stronghold-head">
       <div>
-        <div class="stronghold-title">🏰 要塞建设</div>
-        <div class="muted">账号共享建筑成长 · 已升级 <b>${sh.totalUpgrades}</b> / ${total} · 满级建筑 <b>${maxed}</b> / ${STRONGHOLD_BUILDINGS.length}</div>
+        <div class="stronghold-title">🏕️ 营地</div>
+        <div class="muted">账号共享 · 已升级 <b>${sh.totalUpgrades}</b> / ${total} · 满级建筑 <b>${maxed}</b> / ${STRONGHOLD_BUILDINGS.length}</div>
       </div>
-      <div class="stronghold-res">${fmt(state.gold||0)}💰 ${state.essence||0}✨ ${state.honor||0}🏅 ${state.gem||0}💎</div>
     </div>
     <div class="stronghold-bonus">${statText}</div>
+    ${typeof campExpeditionHtml === 'function' ? campExpeditionHtml() : ''}
     <div class="stronghold-grid">
   `;
 
@@ -200,8 +193,8 @@ function renderStronghold() {
         </div>
         <div class="stronghold-bar"><span style="width:${(level / STRONGHOLD_MAX_LEVEL) * 100}%"></span></div>
         <div class="stronghold-effect">
-          <div>当前: <b>${level ? strongholdModText(b.mod, level) : '尚未建成'}</b></div>
-          ${maxedOut ? '' : `<div>下级: <b>${strongholdModText(b.mod, nextLevel)}</b></div>`}
+          <div>当前: <b>${level ? strongholdEffectText(b, level) : '尚未建成'}</b></div>
+          ${maxedOut ? '' : `<div>下级: <b>${strongholdEffectText(b, nextLevel)}</b></div>`}
         </div>
         <div class="stronghold-req">${reqHtml}</div>
         <button class="primary" data-action="strongholdUpgrade" data-key="${b.key}" ${btnDisabled?'disabled':''}>

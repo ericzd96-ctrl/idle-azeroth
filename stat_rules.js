@@ -21,12 +21,11 @@ const RESOURCE_SOURCES = [
   { name:'神器', collect:() => typeof collectArtifactMod === 'function' ? collectArtifactMod() : null },
   { name:'巅峰', collect:() => typeof collectParagonMod === 'function' ? collectParagonMod() : null },
   { name:'收藏与成就', collect:() => typeof collectProgressionBonus === 'function' ? collectProgressionBonus() : null },
-  { name:'要塞', collect:() => typeof collectStrongholdMod === 'function' ? collectStrongholdMod() : null },
+  { name:'营地', collect:() => typeof collectStrongholdMod === 'function' ? collectStrongholdMod() : null },
   { name:'觉醒', collect:() => typeof collectAscendMod === 'function' ? collectAscendMod() : null },
   { name:'专业', collect:() => typeof collectLifeMod === 'function' ? collectLifeMod() : null },
   { name:'坐骑', collect:() => typeof collectMountMod === 'function' ? collectMountMod() : null },
   { name:'竞技场', collect:() => typeof collectArenaMod === 'function' ? collectArenaMod() : null },
-  { name:'公会', collect:() => typeof collectGuildMod === 'function' ? collectGuildMod() : null },
 ];
 
 /* 返回 { xpMult, goldMult, dropMult, sources } —— 百分比合计与各来源明细 */

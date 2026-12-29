@@ -10780,3 +10780,17 @@ html[data-combat-fx="cinematic"] .basic-attack-spark {
 
 /* 桌面端左侧已有完整角色面板,不再显示空的角色页签 */
 body:not(.mobile-ui) .tab[data-tab="hero"] { display: none; }
+
+/* 副本卡片: 难度切换与类型筛选 */
+.dungeon-type-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.dungeon-type-filter button { padding: 6px 8px; font-size: 11px; }
+.dungeon-diffs { display: flex; gap: 4px; margin: 6px 0; }
+.dungeon-diffs button { flex: 1; min-height: 32px; padding: 4px 6px; font-size: 11px; font-weight: 700; }
+.dungeon-diffs button.active { color: #fff; border-color: #1d4ed8; background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+
+/* 营地: 远征军团 */
+.camp-expedition { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); font-size: 12px; }
+.camp-expedition.is-full { border-color: #f59e0b; }
+.camp-expedition .muted { font-size: 11px; }
+.camp-expedition button { flex: none; white-space: nowrap; }
+.camp-expedition-store { margin: 4px 0; font-size: 15px; font-weight: 700; }

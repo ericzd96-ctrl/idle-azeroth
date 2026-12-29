@@ -58,17 +58,9 @@ function collectNextGoals() {
 
   // 远征储备满
   if (typeof expeditionStorageFull === 'function' && expeditionStorageFull())
-    goals.push({ prio: 70, icon: '🚩', text: '远征军团储备已满,去领取产出', tab: 'expedition' });
+    goals.push({ prio: 70, icon: '🚩', text: '远征军团储备已满,去营地领取', tab: 'stronghold' });
   else if (lvl >= 20 && typeof expeditionMembers === 'function' && expeditionMembers().length === 0 && (typeof characters !== 'undefined') && characters.length < 2)
     goals.push({ prio: 20, icon: '🚩', text: '多创建一个角色,组建远征军团离线产出', tab: null });
-
-  // 公会今日可捐
-  if (typeof ensureGuildState === 'function' && typeof GUILD_DONATIONS !== 'undefined' && typeof account !== 'undefined' && account) {
-    if (typeof guildRefreshDaily === 'function') guildRefreshDaily();
-    const g = ensureGuildState();
-    if (g && GUILD_DONATIONS.some(d => !g.donatedKeys.includes(d.key) && Object.entries(d.cost).every(([r, a]) => (account[r] || 0) >= a)))
-      goals.push({ prio: 55, icon: '🏰', text: '公会今日还能捐献,攒贡献点换经验、金币与掉率加成', tab: 'guild' });
-  }
 
   // 任务已完成可领奖
   if (typeof questHasClaimable === 'function' && questHasClaimable())
@@ -76,11 +68,11 @@ function collectNextGoals() {
 
   // 区域悬赏可领取
   if (typeof zoneBountyHasClaimable === 'function' && zoneBountyHasClaimable())
-    goals.push({ prio: 72, icon: '🗺️', text: '有区域悬赏已完成,去地图页领取补给', tab: 'map' });
+    goals.push({ prio: 72, icon: '🗺️', text: '有区域悬赏已完成,去任务板领取补给', tab: 'quests' });
 
   // 每周宝库可领(高优先,限时)
   if (typeof vaultHasReward === 'function' && vaultHasReward())
-    goals.push({ prio: 88, icon: '🎁', text: '每周宝库已就绪,去挑选 1 件传说奖励', tab: 'vault' });
+    goals.push({ prio: 88, icon: '🎁', text: '每周宝库已就绪,去挑选 1 件奖励', tab: 'quests' });
 
   // 巅峰点未分配
   if (typeof paragonHasPoints === 'function' && paragonHasPoints())

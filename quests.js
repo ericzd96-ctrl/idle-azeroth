@@ -138,6 +138,7 @@ function questLiveTick() {
   _questLivePaint = now;
   if (typeof renderQuests === 'function') renderQuests();
 }
+let _questsHtml = '';
 
 function questRewardText(r) {
   if (!r) return '—';
@@ -279,10 +280,10 @@ function renderQuests() {
   const weeklyDone = q.weekly.filter(it => it.claimed).length;
 
   const claimable = questClaimableCount();
-  let html = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+  let html = (typeof vaultRewardHtml === 'function' ? vaultRewardHtml() : '') + `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
     <div style="min-width:0;flex:1">
       <div style="font-weight:bold;font-size:15px">📋 任务板</div>
-      <div class="muted" style="font-size:11px;margin-top:2px">每日 / 每周自动刷新一批目标,完成靠正常游玩自动累计。全清额外加赏。</div>
+      <div class="muted" style="font-size:11px;margin-top:2px">每日任务、每周任务、区域悬赏、每周宝库和赛季都在这里,正常游玩会自动累计进度。</div>
     </div>
     ${claimable > 0 ? `<button class="gold" data-action="claimAllQuests" style="padding:6px 12px;white-space:nowrap">🎁 一键领取 (${claimable})</button>` : ''}
   </div>`;
@@ -315,6 +316,12 @@ function renderQuests() {
     </div>
   </div>`;
 
+  if (typeof zoneBountyHubHtml === 'function') html += zoneBountyHubHtml();
+  if (typeof vaultProgressHtml === 'function') html += vaultProgressHtml();
+  if (typeof renderSeasonSub === 'function') html += `<div class="ascend-box"><div class="detail-label">🏁 赛季</div>${renderSeasonSub()}</div>`;
+  // 内容没变就不重建,避免领取按钮在点击瞬间被替换
+  if (html === _questsHtml && panel.firstChild) return;
+  _questsHtml = html;
   panel.innerHTML = html;
 }
 

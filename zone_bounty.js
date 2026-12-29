@@ -120,7 +120,7 @@ function claimZoneBounty(mapKey) {
   markDirty('map', 'hero', 'progression');
   if (typeof renderMap === 'function') renderMap();
   if (typeof renderNextGoals === 'function') renderNextGoals();
-  if (typeof renderZoneBountyHub === 'function') renderZoneBountyHub();
+  if (typeof renderQuests === 'function') renderQuests();
   if (typeof saveState === 'function') saveState();
 }
 
@@ -152,7 +152,7 @@ function claimAllZoneBounties() {
   markDirty('map', 'hero', 'progression');
   if (typeof renderMap === 'function') renderMap();
   if (typeof renderNextGoals === 'function') renderNextGoals();
-  if (typeof renderZoneBountyHub === 'function') renderZoneBountyHub();
+  if (typeof renderQuests === 'function') renderQuests();
   if (typeof saveState === 'function') saveState();
 }
 
@@ -164,16 +164,15 @@ function zoneBountyStepHtml(done, label, cur, goal) {
   </div>`;
 }
 
-function renderZoneBountyHub() {
-  const el = document.getElementById('zone-bounty-hub');
-  if (!el || !state || !state.cls) return;
+/* 任务板里的区域悬赏总览 */
+function zoneBountyHubHtml() {
   const sum = zoneBountySummary();
-  if (!sum.total) { el.innerHTML = ''; return; }
+  if (!sum.total) return '';
   const active = sum.active;
   const activeText = active
     ? `${active.map.name}: 子区 ${active.prog.subDone}/${active.prog.subTotal} · 首领 ${active.prog.bossDone ? '已击败' : '未击败'} · 猎杀 ${fmt(Math.min(active.prog.huntKills, active.prog.huntGoal))}/${fmt(active.prog.huntGoal)}`
     : '选择地图后显示当前区域进度';
-  el.innerHTML = `<div class="zone-bounty-hub ${sum.ready > 0 ? 'ready' : ''}">
+  return `<div class="zone-bounty-hub ${sum.ready > 0 ? 'ready' : ''}">
     <div class="zone-bounty-hub-main">
       <div>
         <div class="zone-bounty-hub-title">🗺️ 区域悬赏总览</div>

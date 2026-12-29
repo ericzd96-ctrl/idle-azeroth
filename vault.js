@@ -51,7 +51,6 @@ function vaultAdvance(track, n) {
   const v = ensureVaultState(); if (!v) return;
   if (!(track in v.prog)) return;
   v.prog[track] = (v.prog[track] || 0) + (n || 1);
-  markDirty('vault');
 }
 
 /* 本周已解锁槽数(按阈值) */
@@ -142,8 +141,8 @@ function claimVault(idx) {
   grantVaultSlot(slot);
   reward.claimed = true;
   reward.chosen = idx;
-  markDirty('vault', 'hero');
-  if (typeof renderVault === 'function') renderVault();
+  markDirty('hero');
+  if (typeof renderQuests === 'function') renderQuests();
   if (typeof saveState === 'function') saveState();
 }
 
@@ -175,18 +174,10 @@ function vaultTrackRowHtml(v, tr) {
   </div>`;
 }
 
-function renderVault() {
-  const panel = document.getElementById('tab-vault');
-  if (!panel) return;
-  const v = ensureVaultState();
-  if (!v) { panel.innerHTML = '<div class="muted">读取中…</div>'; return; }
-
-  const unlocked = vaultUnlockedSlots(v.prog);
-  let html = `<div style="margin-bottom:8px">
-    <div style="font-weight:bold;font-size:15px">🎁 每周宝库</div>
-    <div class="muted" style="font-size:11px;margin-top:2px">本周积累 endgame 活跃度解锁奖励槽,下周结算时从中<b>挑选 1 件</b>领取。本周进度跨周重置。</div>
-  </div>`;
-
+/* 任务板顶部: 上周锁入的奖励,挑 1 件 */
+function vaultRewardHtml() {
+  const v = ensureVaultState(); if (!v) return '';
+  let html = '';
   // 可领宝库(上周锁入)
   if (vaultHasReward()) {
     html += `<div class="ascend-box" style="border-color:var(--legend)">
@@ -207,12 +198,19 @@ function renderVault() {
     html += `<div class="ascend-box"><div class="muted" style="font-size:11px">本期宝库已领取:<b>${vaultSlotIcon(slot)} ${vaultSlotText(slot)}</b> — 继续积累本周进度,下周再开。</div></div>`;
   }
 
-  // 本周进度
-  html += `<div class="ascend-box">
-    <div class="detail-label">📈 本周进度 <span class="muted" style="font-weight:normal">(已解锁 ${unlocked} 个奖励槽)</span></div>`;
+  return html;
+}
+
+/* 任务板下方: 本周宝库进度(20 级开放) */
+function vaultProgressHtml() {
+  const v = ensureVaultState();
+  if (!v || (state.hero.lvl || 1) < 20) return '';
+  const unlocked = vaultUnlockedSlots(v.prog);
+  let html = `<div class="ascend-box">
+    <div class="detail-label">🎁 每周宝库 <span class="muted" style="font-weight:normal">(已解锁 ${unlocked} 个奖励槽)</span></div>`;
   for (const tr of VAULT_TRACKS) html += vaultTrackRowHtml(v, tr);
-  html += `<div class="muted" style="font-size:10px;margin-top:2px">险境槽:大秘境完成与无尽塔刷新最高层都计入。下周一(UTC)结算锁入。</div>
+  html += `<div class="muted" style="font-size:10px;margin-top:2px">达到档位解锁奖励槽,下周结算时从中挑 1 件。险境槽:大秘境完成与无尽塔刷新最高层都计入。下周一(UTC)结算锁入。</div>
   </div>`;
 
-  panel.innerHTML = html;
+  return html;
 }

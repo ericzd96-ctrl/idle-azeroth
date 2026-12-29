@@ -22,7 +22,7 @@ check('职业委托', run('CLASS_ORDER_MISSION_TEMPLATES.map(m=>m.reward.stat||n
 check('坐骑', run('MOUNTS.map(m=>m.mod).concat(MOUNT_MILESTONES.map(m=>m.mod))'));
 check('竞技场', run('ARENA_TIERS.map(t=>t.mod).concat(ARENA_VENDOR.concat(ARENA_ARSENAL).map(i=>({[i.stat]:1})))'));
 check('公会', run('GUILD_TECHS.concat(GUILD_MEMBERS).map(t=>t.mod)'));
-check('要塞', run('STRONGHOLD_BUILDINGS.map(b=>b.mod)'));
+check('营地', run('STRONGHOLD_BUILDINGS.map(b=>b.mod)'));
 check('觉醒', run('ASCEND_MILESTONES.map(m=>m.mod)'));
 check('专业', run('LIFE_RECIPES.map(r=>r.buffMod||null)'));
 check('赛季', run('SEASON_TIERS.map(t=>t.stat)'));
@@ -37,4 +37,16 @@ for (const r of run('LIFE_RECIPES.filter(r=>r.buffMod).map(r=>[r.name,r.desc,Obj
 for (const m of run('ASCEND_MILESTONES')) for (const v of Object.values(m.mod)) assert.ok(m.desc.includes(`+${v}%`), `觉醒 ${m.lvl} 说明不符`);
 
 assert.deepStrictEqual(dungeonTierTuning(0), { hp: 1, atk: 1 });
+/* 副本: 每个变体都能从基础副本的卡片选到 */
+const orphan = run("DUNGEONS.filter(d=>!DUNGEONS.some(b=>b.key===baseDungeonKey(d.key))).map(d=>d.key)");
+assert.deepStrictEqual(orphan, []);
+const suffixed = run("DUNGEONS.filter(d=>(d.epicRaid||d.heroic||d.epic5)&&baseDungeonKey(d.key)===d.key).map(d=>d.key)");
+assert.deepStrictEqual(suffixed, []);
+
+/* 营地: 建筑等级决定资源加成与远征倍率 */
+vm.runInContext("account=defaultAccount();account.stronghold.buildings={treasury:5,barracks:5,workshop:2}", ctx);
+assert.strictEqual(run('collectStrongholdMod().goldMult'), 40);
+assert.strictEqual(run('expeditionMultiplier()'), 3);
+assert.strictEqual(run("campBonus('gatherPct')"), 20);
+assert.strictEqual(run('strongholdTotalUpgrades()'), 12);
 console.log('Stat source checks passed.');

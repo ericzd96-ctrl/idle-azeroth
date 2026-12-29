@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    - 非当前出战的角色组成"远征军团",离线/在线都被动产出账号资源
    - 产出 = 金币 / 精华 / 钻石,按各成员等级累加,惰性按时间结算
-   - 远征补给等级(account.expedition.level)可花金币升级,全局 +20%/级
+   - 产出倍率由营地的【远征军营】提供(stronghold.js campBonus)
    - 储备上限 = EXPEDITION_CAP_HOURS 小时产量(超过停产,需领取)
    ========================================================= */
 
@@ -39,14 +39,18 @@ function expeditionMemberRate(c) {
   };
 }
 
-/* 军团合计每小时产出(含补给等级加成) */
+function expeditionMultiplier() {
+  return 1 + (typeof campBonus === 'function' ? campBonus('expeditionPct') : 0) / 100;
+}
+
+/* 军团合计每小时产出(含远征军营加成) */
 function expeditionRatePerHour() {
   let gold = 0, essence = 0, gem = 0;
   for (const c of expeditionMembers()) {
     const r = expeditionMemberRate(c);
     gold += r.gold; essence += r.essence; gem += r.gem;
   }
-  const mult = 1 + (account?.expedition?.level || 0) * 0.2;
+  const mult = expeditionMultiplier();
   return { gold: gold * mult, essence: essence * mult, gem: gem * mult };
 }
 
@@ -75,11 +79,6 @@ function expeditionStorageFull() {
   return (e.acc.gold || 0) >= r.gold * EXPEDITION_CAP_HOURS - 1;
 }
 
-function expeditionUpgradeCost() {
-  const lv = account?.expedition?.level || 0;
-  return Math.floor(8000 * Math.pow(1.7, lv));
-}
-
 function claimExpedition() {
   expeditionAdvance(Date.now());
   const e = ensureExpeditionState(); if (!e) return;
@@ -91,83 +90,30 @@ function claimExpedition() {
   account.gem = (account.gem || 0) + gm;
   if (typeof progressionOnGoldGain === 'function' && g > 0) progressionOnGoldGain(g);
   log(`🚩 远征军团带回:+${g}💰 +${es}🔮 +${gm}💎`, 'good');
-  markDirty('expedition', 'hero', 'shop');
-  if (typeof renderExpedition === 'function') renderExpedition();
+  markDirty('hero', 'shop');
+  if (typeof renderStronghold === 'function') renderStronghold();
   if (typeof saveState === 'function') saveState();
 }
 
-function upgradeExpedition() {
-  const e = ensureExpeditionState(); if (!e) return;
-  expeditionAdvance(Date.now());   // 升级前先按旧倍率结算,避免倍率穿越
-  const cost = expeditionUpgradeCost();
-  if ((account.gold || 0) < cost) { log('💰 金币不足,升级远征补给需要 ' + fmt(cost) + ' 金币', 'bad'); return; }
-  account.gold = (account.gold || 0) - cost;
-  e.level = (e.level || 0) + 1;
-  log('🚩 远征补给升级至 Lv.' + e.level + '(全员产出 +20%)', 'good');
-  markDirty('expedition', 'hero');
-  if (typeof renderExpedition === 'function') renderExpedition();
-  if (typeof saveState === 'function') saveState();
-}
-
-/* ---------- 渲染 ---------- */
-function renderExpedition() {
-  const panel = document.getElementById('tab-expedition');
-  if (!panel) return;
+/* ---------- 渲染(嵌在营地页) ---------- */
+function campExpeditionHtml() {
   expeditionAdvance(Date.now());
   const e = ensureExpeditionState();
   const members = expeditionMembers();
   const rate = expeditionRatePerHour();
-  const lv = e.level || 0;
-  const cost = expeditionUpgradeCost();
   const full = expeditionStorageFull();
-
-  const clsName = (c) => (typeof CLASSES !== 'undefined' && CLASSES[c.cls]) ? CLASSES[c.cls].name : c.cls;
-
-  let memberRows;
-  if (members.length === 0) {
-    memberRows = `<div class="muted" style="padding:10px;text-align:center;font-size:12px">
-      还没有可派遣的小号。<b>创建更多角色</b>后,非出战的角色会自动加入远征军团,离线也持续产出账号资源。</div>`;
-  } else {
-    memberRows = members.map(c => {
-      const r = expeditionMemberRate(c);
-      const m = 1 + lv * 0.2;
-      return `<div class="exp-member" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px">
-        <div><b>${c.name || '无名'}</b> <span class="muted" style="font-size:11px">${clsName(c)} · Lv.${c.hero?.lvl || 1}</span></div>
-        <div style="font-size:11px;text-align:right">+${fmt(r.gold * m)}💰 · +${(r.essence * m).toFixed(2)}🔮 · +${(r.gem * m).toFixed(2)}💎 <span class="muted">/小时</span></div>
-      </div>`;
-    }).join('');
+  const ready = Math.floor(e.acc.gold || 0) + Math.floor(e.acc.essence || 0) + Math.floor(e.acc.gem || 0) > 0;
+  if (!members.length) {
+    return `<div class="camp-expedition"><b>🚩 远征军团</b>
+      <div class="muted">再创建一个角色,未出战的角色会自动远征,离线也能带回金币、精华和钻石。</div></div>`;
   }
-
-  panel.innerHTML = `
-    <div style="margin-bottom:8px">
-      <div style="font-weight:bold;font-size:15px">🚩 远征军团</div>
-      <div class="muted" style="font-size:11px;margin-top:2px">非出战角色离线持续产出账号资源(金币/精华/钻石)。储备上限 ${EXPEDITION_CAP_HOURS} 小时,满了会停产,记得回来领取。</div>
+  const names = members.map(c => `${c.name || '无名'} Lv.${c.hero?.lvl || 1}`).join('、');
+  return `<div class="camp-expedition ${full ? 'is-full' : ''}">
+    <div class="camp-expedition-main">
+      <b>🚩 远征军团${full ? ' · 储备已满' : ''}</b>
+      <div class="camp-expedition-store">${fmt(Math.floor(e.acc.gold || 0))}💰 ${Math.floor(e.acc.essence || 0)}🔮 ${Math.floor(e.acc.gem || 0)}💎</div>
+      <div class="muted">每小时 +${fmt(Math.floor(rate.gold))}💰 +${rate.essence.toFixed(2)}🔮 +${rate.gem.toFixed(2)}💎 · 最多储备 ${EXPEDITION_CAP_HOURS} 小时 · 派遣: ${names}</div>
     </div>
-
-    <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--panel-2)">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
-        <span>当前储备${full ? ' <span style="color:#f59e0b">(已满!)</span>' : ''}</span>
-        <span class="muted">合计 +${fmt(rate.gold)}💰 +${rate.essence.toFixed(2)}🔮 +${rate.gem.toFixed(2)}💎 /小时</span>
-      </div>
-      <div style="display:flex;gap:10px;font-size:15px;font-weight:bold;margin-bottom:8px">
-        <span>${fmt(e.acc.gold || 0)}💰</span>
-        <span>${Math.floor(e.acc.essence || 0)}🔮</span>
-        <span>${Math.floor(e.acc.gem || 0)}💎</span>
-      </div>
-      <button class="primary" data-action="expClaim" style="width:100%">领取远征产出</button>
-    </div>
-
-    <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-size:13px;font-weight:bold">远征补给 Lv.${lv}</div>
-          <div class="muted" style="font-size:11px">每级全员产出 +20%(当前 +${lv * 20}%)</div>
-        </div>
-        <button data-action="expUpgrade">升级 · ${fmt(cost)}💰</button>
-      </div>
-    </div>
-
-    <div style="font-size:12px;font-weight:bold;margin-bottom:6px">派遣中的成员(${members.length})</div>
-    ${memberRows}
-  `;
+    <button class="${ready ? 'gold' : ''}" data-action="expClaim" ${ready ? '' : 'disabled'}>领取</button>
+  </div>`;
 }

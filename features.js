@@ -9,15 +9,16 @@ const FEATURES = {
   astrology: false,    // 占星命盘
   market: false,       // 轮换黑市
   leaderboard: false,  // 天梯排行榜
+  guild: false,        // 公会(已并入营地建设)
   roguelike: false,    // 幻象挑战(与无尽塔定位重复)
 };
 
 const NAV_GROUPS = [
-  { key:'adventure', name:'冒险', icon:'map',         tabs:['map','quests','events','vault'] },
+  { key:'adventure', name:'冒险', icon:'map',         tabs:['map','quests','events'] },
   { key:'hero',      name:'角色', icon:'hero',        tabs:['hero','inv','skill','talent','shop','progression'] },
   { key:'dungeon',   name:'副本', icon:'dungeon',     tabs:['dungeon','arena'] },
   { key:'companion', name:'伙伴', icon:'companion',   tabs:['companion'] },
-  { key:'camp',      name:'营地', icon:'profession',  tabs:['life','guild','expedition','stronghold'] },
+  { key:'camp',      name:'营地', icon:'profession',  tabs:['stronghold','life'] },
   { key:'peak',      name:'巅峰', icon:'ascend',      tabs:['artifact','ascend','paragon'] },
 ];
 

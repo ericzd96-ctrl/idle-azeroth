@@ -139,7 +139,7 @@ function syncNavGroups() {
     const tabs = navGroupTabs(group);
     const open = tabs.filter(t => !t.disabled);
     const isCurrent = group.key === _navGroup;
-    tabs.forEach(t => t.classList.toggle('tab-off-group', !isCurrent));
+    tabs.forEach((t, i) => { t.classList.toggle('tab-off-group', !isCurrent); t.style.order = i; });
     btn.disabled = open.length === 0;
     btn.classList.toggle('active', isCurrent);
     btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
@@ -324,7 +324,6 @@ function loop() {
       minuteCounter += dt;
       if (minuteCounter >= 60) {
         minuteCounter = 0;
-        if (typeof checkDailyRollover==='function') checkDailyRollover();
         if (typeof checkSeasonRollover==='function') checkSeasonRollover();
         if (typeof checkTowerWeeklyRollover==='function') checkTowerWeeklyRollover();
       }
@@ -496,31 +495,7 @@ function setupDelegation() {
   if (ngEl) ngEl.addEventListener('click', gotoJump);
   const dhEl = $('daily-hub');
   if (dhEl) dhEl.addEventListener('click', gotoJump);
-  const zbHub = $('zone-bounty-hub');
-  if (zbHub) zbHub.addEventListener('click', e => {
-    const btn = e.target.closest('button[data-action]');
-    if (btn && btn.dataset.action === 'claimallzonebounties' && typeof claimAllZoneBounties === 'function') {
-      claimAllZoneBounties();
-      return;
-    }
-    gotoJump(e);
-  });
 
-  // 配装预设 事件代理
-  const loBar = $('loadout-bar');
-  if (loBar) loBar.addEventListener('click', e => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const idx = parseInt(btn.dataset.idx);
-    const act = btn.dataset.action;
-    if (act === 'loNew' && typeof saveLoadout === 'function') saveLoadout();
-    else if (act === 'loApply' && typeof applyLoadout === 'function') applyLoadout(idx);
-    else if (act === 'loSave' && typeof saveLoadout === 'function') saveLoadout(idx);
-    else if (act === 'loRename' && typeof renameLoadout === 'function') renameLoadout(idx);
-    else if (act === 'loDelete' && typeof deleteLoadout === 'function') deleteLoadout(idx);
-  });
-
-  // 掉落预览tip离开容器时隐藏
   $('map-list').addEventListener('mouseleave', () => { if (typeof _tipPinned !== 'undefined' && !_tipPinned) $('compare-tip').style.display = 'none'; });
   $('dungeon-list').addEventListener('mouseleave', () => { if (typeof _tipPinned !== 'undefined' && !_tipPinned) $('compare-tip').style.display = 'none'; });
 
@@ -546,24 +521,6 @@ function setupDelegation() {
     if (btn.dataset.action === 'enterdungeon') enterDungeon(btn.dataset.key);
     else if (btn.dataset.action === 'dungeoninfo' && typeof openDungeonInfo === 'function') openDungeonInfo(btn.dataset.key);
   });
-  $('epic-dungeon-list').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    if (btn.dataset.action === 'enterdungeon') enterDungeon(btn.dataset.key);
-    else if (btn.dataset.action === 'dungeoninfo' && typeof openDungeonInfo === 'function') openDungeonInfo(btn.dataset.key);
-  });
-  // 英雄本 / 史诗5人本 列表(此前漏挂事件,导致详情/进入按钮无响应)
-  for (const listId of ['heroic-dungeon-list', 'epic5-dungeon-list']) {
-    const el = $(listId);
-    if (!el) continue;
-    el.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      if (btn.dataset.action === 'enterdungeon') enterDungeon(btn.dataset.key);
-      else if (btn.dataset.action === 'dungeoninfo' && typeof openDungeonInfo === 'function') openDungeonInfo(btn.dataset.key);
-    });
-  }
-
   // 副本/无尽塔 子页切换
   $('tab-dungeon').addEventListener('click', e => {
     const sub = e.target.closest('.sub-tab[data-dgsub]');
@@ -577,16 +534,8 @@ function setupDelegation() {
       if (key === 'roguelike' && typeof renderRoguelikePanel === 'function') renderRoguelikePanel();
       return;
     }
-    const modeTab = e.target.closest('.sub-tab[data-dgmode]');
-    if (modeTab) {
-      const key = modeTab.dataset.dgmode;
-      document.querySelectorAll('#dungeon-sheet-list > .sub-tabs .sub-tab').forEach(x => x.classList.toggle('active', x.dataset.dgmode === key));
-      $('dungeon-mode-normal').style.display = key === 'normal' ? '' : 'none';
-      $('dungeon-mode-heroic').style.display = key === 'heroic' ? '' : 'none';
-      $('dungeon-mode-epic5').style.display = key === 'epic5' ? '' : 'none';
-      $('dungeon-mode-epic').style.display = key === 'epic' ? '' : 'none';
-      return;
-    }
+    const diffBtn = e.target.closest('button[data-action="dgdiff"]');
+    if (diffBtn) { setDungeonDifficulty(diffBtn.dataset.key); return; }
     const sheetBtn = e.target.closest('button[data-action="dungeonsheet"]');
     if (sheetBtn && typeof dungeonSetSheetTab === 'function') {
       dungeonSetSheetTab(sheetBtn.dataset.value);
@@ -1096,13 +1045,10 @@ function setupMainButtons() {
       if(t.dataset.tab==='life'&&typeof renderLife==='function') renderLife();
       if(t.dataset.tab==='artifact'&&typeof renderArtifact==='function') renderArtifact();
       if(t.dataset.tab==='arena'&&typeof renderArena==='function') renderArena();
-      if(t.dataset.tab==='expedition'&&typeof renderExpedition==='function') renderExpedition();
-      if(t.dataset.tab==='guild'&&typeof renderGuild==='function') renderGuild();
       if(t.dataset.tab==='stronghold'&&typeof renderStronghold==='function') renderStronghold();
       if(t.dataset.tab==='astrology'&&typeof renderAstrology==='function') renderAstrology();
       if(t.dataset.tab==='market'&&typeof renderMarket==='function') renderMarket();
       if(t.dataset.tab==='quests'&&typeof renderQuests==='function') renderQuests();
-      if(t.dataset.tab==='vault'&&typeof renderVault==='function') renderVault();
       if(t.dataset.tab==='paragon'&&typeof renderParagon==='function') renderParagon();
       if(t.dataset.tab==='leaderboard'&&typeof renderLeaderboard==='function') renderLeaderboard();
       if(t.dataset.tab==='talent'&&typeof renderTalents==='function') renderTalents();
@@ -1110,36 +1056,13 @@ function setupMainButtons() {
     });
   });
 
-  // 远征军团 事件代理
-  const expRoot = $('tab-expedition');
-  if (expRoot) {
-    expRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const act = btn.dataset.action;
-      if (act === 'expClaim' && typeof claimExpedition === 'function') claimExpedition();
-      else if (act === 'expUpgrade' && typeof upgradeExpedition === 'function') upgradeExpedition();
-    });
-  }
-
-  // 公会 事件代理
-  const guildRoot = $('tab-guild');
-  if (guildRoot) {
-    guildRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const act = btn.dataset.action;
-      if (act === 'guildDonate' && typeof donateGuild === 'function') donateGuild(btn.dataset.key);
-      else if (act === 'guildResearch' && typeof researchGuildTech === 'function') researchGuildTech(btn.dataset.key);
-    });
-  }
-
-  // 要塞建设 事件代理
+  // 营地 事件代理(建筑升级 + 远征领取)
   const strongholdRoot = $('tab-stronghold');
   if (strongholdRoot) {
     strongholdRoot.addEventListener('click', e => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
+      if (btn.dataset.action === 'expClaim') { claimExpedition(); return; }
       if (btn.dataset.action === 'strongholdUpgrade' && typeof upgradeStrongholdBuilding === 'function') {
         upgradeStrongholdBuilding(btn.dataset.key);
       }
@@ -1179,16 +1102,8 @@ function setupMainButtons() {
       if (!btn) return;
       if (btn.dataset.action === 'claimQuest' && typeof claimQuest === 'function') claimQuest(btn.dataset.key);
       else if (btn.dataset.action === 'claimAllQuests' && typeof claimAllQuests === 'function') claimAllQuests();
-    });
-  }
-
-  // 每周宝库 事件代理
-  const vaultRoot = $('tab-vault');
-  if (vaultRoot) {
-    vaultRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      if (btn.dataset.action === 'claimVault' && typeof claimVault === 'function') claimVault(btn.dataset.idx);
+      else if (btn.dataset.action === 'claimVault') claimVault(btn.dataset.idx);
+      else if (btn.dataset.action === 'claimallzonebounties') claimAllZoneBounties();
     });
   }
 
@@ -1281,7 +1196,7 @@ function setupMainButtons() {
     });
   }
 
-  // 世界Boss/日常/赛季 事件代理
+  // 活动页 事件代理
   const evRoot = $('tab-events');
   if (evRoot) {
     evRoot.addEventListener('click', e => {
@@ -1293,8 +1208,6 @@ function setupMainButtons() {
       if (act === 'challengewb') challengeWorldBoss(btn.dataset.key);
       else if (act === 'setwbosscontract' && typeof setWorldBossContractLevel === 'function') setWorldBossContractLevel(parseInt(btn.dataset.level || '0', 10));
       else if (act === 'challengerare' && typeof challengeRareElite === 'function') challengeRareElite(btn.dataset.key);
-      else if (act === 'claimdaily') claimDaily(parseInt(btn.dataset.idx));
-      else if (act === 'claimweekly') claimWeeklyChest();
       else if (act === 'claiminvasion' && typeof claimWorldInvasion === 'function') claimWorldInvasion(btn.dataset.key);
       else if (act === 'claimdragontreasure' && typeof claimDragonTreasure === 'function') claimDragonTreasure(btn.dataset.key);
       else if (act === 'claimalldragontreasures' && typeof claimAllDragonTreasures === 'function') claimAllDragonTreasures();

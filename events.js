@@ -160,7 +160,6 @@ function ensureEventState() {
   if (typeof state.worldBoss.contractLevel !== 'number') state.worldBoss.contractLevel = 0;
   if (typeof state.worldBoss.apexMarks !== 'number') state.worldBoss.apexMarks = 0;
   if (!state.worldBoss.activeEncounter) state.worldBoss.activeEncounter = null;
-  if (!state.daily) state.daily = { resetAt:0, tasks:[], weekStreak:0, weeklyClaimedAt:0 };
   if (!state.eventsCounters) state.eventsCounters = { itemsRare:0, sessionGold:0, sessionKills:0, sessionDungeons:0 };
   // 赛季已搬到 account, 用 ensureSeason()
 }
@@ -631,123 +630,11 @@ function exchangeApexMarks() {
   markDirty('events', 'inventory', 'hero');
 }
 
-/* ============ 日常任务 ============ */
-const DAILY_TEMPLATES = [
-  { key:'kill_50',  name:'每日狩猎',  type:'kill',   goalBase:50,  goalScale:5,  reward:{gem:5,honor:200,essence:3} },
-  { key:'kill_200', name:'屠杀任务',  type:'kill',   goalBase:200, goalScale:10, reward:{gem:10,honor:500,essence:6} },
-  { key:'gold_5k',  name:'淘金日',    type:'gold',   goalBase:5000,goalScale:500,reward:{gem:8,honor:300,essence:4} },
-  { key:'dg_1',     name:'副本征服',  type:'dungeon',goalBase:1,   goalScale:0,  reward:{gem:15,honor:400,essence:5} },
-  { key:'rare_5',   name:'装备搜寻',  type:'rare',   goalBase:5,   goalScale:0,  reward:{gem:5,honor:200,essence:3} },
-  { key:'rare_15',  name:'稀有猎人',  type:'rare',   goalBase:15,  goalScale:0,  reward:{gem:10,honor:400,essence:5} },
-  { key:'epic_2',   name:'史诗品质',  type:'epic',   goalBase:2,   goalScale:0,  reward:{gem:20,honor:600,essence:8} },
-  { key:'gem_3',    name:'珠宝匠日',  type:'socket', goalBase:3,   goalScale:0,  reward:{gem:10,honor:300,essence:5} },
-  { key:'subzone_3',name:'探索者',    type:'subzone',goalBase:3,   goalScale:0,  reward:{gem:8,honor:300,essence:4} },
-];
-
+/* 日切时间戳(竞技场、悬赏共用) */
 function nextDayResetTs() {
   const d = new Date();
   d.setHours(0,0,0,0);
   return d.getTime() + 24*3600*1000;
-}
-
-function dailyReset() {
-  ensureEventState();
-  // 选 3 条不重复的
-  const pool = DAILY_TEMPLATES.slice();
-  const picks = [];
-  for (let i=0;i<3 && pool.length;i++) {
-    const idx = rng(0, pool.length-1);
-    picks.push(pool.splice(idx,1)[0]);
-  }
-  const lvl = state.hero.lvl || 1;
-  state.daily.tasks = picks.map(p => ({
-    key: p.key, name: p.name, type: p.type,
-    goal: p.goalBase + p.goalScale * lvl,
-    cur: 0, claimed: false, reward: p.reward,
-  }));
-  state.daily.resetAt = nextDayResetTs();
-  // 检查周流
-  const claimedAll = state.daily.tasks.every(t=>t.claimed);
-  // weekStreak 在领奖时更新
-  log('📅 新的一天,日常已刷新', 'good');
-  markDirty('events');
-}
-
-function checkDailyRollover() {
-  ensureEventState();
-  const now = Date.now();
-  if (!state.daily.resetAt || now >= state.daily.resetAt) {
-    // 若任务有未完成,断 streak
-    if (state.daily.tasks && state.daily.tasks.length && !state.daily.tasks.every(t=>t.claimed)) {
-      state.daily.weekStreak = 0;
-    }
-    dailyReset();
-  }
-}
-
-function dailyProgress(type, amount) {
-  ensureEventState();
-  // 自动初始化或日切
-  if (!state.daily.tasks || state.daily.tasks.length === 0 || !state.daily.resetAt || Date.now() >= state.daily.resetAt) {
-    checkDailyRollover();
-  }
-  if (!state.daily.tasks) return;
-  let any = false;
-  for (const t of state.daily.tasks) {
-    if (t.type !== type || t.claimed) continue;
-    if (t.cur < t.goal) {
-      t.cur = Math.min(t.goal, t.cur + amount);
-      any = true;
-      if (t.cur >= t.goal) log(`✅ 日常 [${t.name}] 已完成,可领取`, 'good');
-    }
-  }
-  if (any) markDirty('events');
-}
-
-function claimDaily(idx) {
-  ensureEventState();
-  const t = state.daily.tasks[idx]; if (!t) return;
-  if (t.claimed) { log('已领取', 'bad'); return; }
-  if (t.cur < t.goal) { log('未完成', 'bad'); return; }
-  t.claimed = true;
-  const r = t.reward||{};
-  if (r.gem) state.gem += r.gem;
-  if (r.honor) state.honor += r.honor;
-  if (r.essence) { if (typeof ensureMats==='function') ensureMats(); state.essence += r.essence; }
-  seasonAddPoints(100, '日常');
-  log(`🎁 日常 [${t.name}] 奖励: ${r.gem||0}💎 ${r.honor||0}🏅 ${r.essence||0}✨`, 'good');
-  // 全部完成给周大奖一份
-  if (state.daily.tasks.every(x=>x.claimed)) {
-    state.daily.weekStreak = (state.daily.weekStreak||0) + 1;
-    log(`🌟 今日全部完成! 周连击 ${state.daily.weekStreak}/7`, 'epic');
-    if (state.daily.weekStreak >= 7 && !state.daily.weeklyClaimedAt) {
-      // 提示领周奖
-      log('🎉 已连续完成7天,可在事件页领取周宝箱', 'legend');
-    }
-  }
-  markDirty('events','hero');
-}
-
-function claimWeeklyChest() {
-  ensureEventState();
-  if ((state.daily.weekStreak||0) < 7) { log('未达成7连日常', 'bad'); return; }
-  state.daily.weekStreak = 0;
-  state.daily.weeklyClaimedAt = Date.now();
-  state.gem += 100;
-  state.honor += 5000;
-  if (typeof ensureMats==='function') ensureMats();
-  state.essence += 50;
-  // 一颗随机T2宝石
-  const color = choice(['red','yellow','blue']);
-  const gk = color + '_t2';
-  if (typeof GEM_TYPES!=='undefined' && GEM_TYPES[gk]) {
-    state.gems[gk] = (state.gems[gk]||0) + 1;
-    log('🎁 周宝箱: 100💎 5000🏅 50✨ + ['+GEM_TYPES[gk].name+']', 'legend');
-  } else {
-    log('🎁 周宝箱: 100💎 5000🏅 50✨', 'legend');
-  }
-  seasonAddPoints(1500, '周宝箱');
-  markDirty('events','hero');
 }
 
 /* ============ 赛季 ============ */
@@ -828,55 +715,46 @@ function seasonAddPoints(p, reason) {
 }
 
 /* ============ 钩子 ============ */
-/* 由 combat onMonsterDeath 调用 — 处理 daily/season 计数 */
-function eventsOnKill(mon) {
-  ensureEventState();
-  dailyProgress('kill', 1);
-  seasonAddPoints(mon.isBoss ? 20 : 1, 'kill');
-}
-function eventsOnGoldGain(amount) {
-  ensureEventState();
-  dailyProgress('gold', amount);
-}
-function eventsOnDungeonClear() {
-  ensureEventState();
-  dailyProgress('dungeon', 1);
-  seasonAddPoints(200, 'dungeon');
-}
+/* 由 combat / world 的中央事件调用 — 累计赛季积分 */
+function eventsOnKill(mon) { seasonAddPoints(mon.isBoss ? 20 : 1, 'kill'); }
+function eventsOnGoldGain() {}
+function eventsOnDungeonClear() { seasonAddPoints(200, 'dungeon'); }
 function eventsOnItemGet(item) {
-  ensureEventState();
-  if (!item) return;
-  if (item.rarity === 'rare' || item.rarity === 'epic' || item.rarity === 'legend') {
-    dailyProgress('rare', 1);
-  }
-  if (item.rarity === 'epic' || item.rarity === 'legend') {
-    dailyProgress('epic', 1);
-  }
-  seasonAddPoints(item.rarity==='legend'?80 : item.rarity==='epic'?20 : 5, 'item');
+  if (item) seasonAddPoints(item.rarity==='legend'?80 : item.rarity==='epic'?20 : 5, 'item');
 }
-function eventsOnGem() { dailyProgress('socket', 1); }
-function eventsOnSubzoneClear() { dailyProgress('subzone', 1); }
+function eventsOnGem() {}
+function eventsOnSubzoneClear() {}
 
 /* ============ 渲染 ============ */
-let eventsSubTab = 'wb'; // 'wb' | 'daily' | 'season'
+let eventsSubTab = 'wb';
 
+/* 活动页:两级结构。卡雷什的四个终局玩法归到一个入口下 */
+const EVENT_PAGES = [
+  { key:'wb',             name:'🐲 世界首领', minLvl:1,  render:() => renderWorldBossSub() },
+  { key:'bounty',         name:'🎯 悬赏',     minLvl:1,  render:() => renderBountySub() },
+  { key:'invasion',       name:'🛡️ 入侵',     minLvl:1,  render:() => renderWorldInvasionSub() },
+  { key:'timewalking',    name:'🕰️ 时光漫游', minLvl:1,  render:() => renderTimewalkingSub() },
+  { key:'dragonTreasure', name:'🧭 龙岛',     minLvl:70, render:() => renderDragonTreasureSub() },
+  { key:'karesh',         name:'🌌 卡雷什',   minLvl:80, pages:[
+    { key:'kareshExpedition', name:'终局远征', render:() => renderKareshExpeditionSub() },
+    { key:'worldsoul',        name:'世界之魂', render:() => renderWorldsoulSub() },
+    { key:'phaseDiving',      name:'相位潜航', render:() => renderPhaseDivingSub() },
+    { key:'kareshEcology',    name:'生态演替', render:() => renderKareshEcologySub() },
+  ] },
+];
+function eventPageTabs(pages, active) {
+  return `<div class="sub-tabs">${pages.map(p => `<span class="sub-tab ${p === active ? 'active' : ''}" data-sub="${(p.pages ? p.pages[0] : p).key}">${p.name}</span>`).join('')}</div>`;
+}
 function renderEvents() {
   const root = $('tab-events'); if (!root) return;
   ensureEventState();
-  checkDailyRollover();
   checkSeasonRollover();
-  const head = `
-    <div class="sub-tabs">
-      <span class="sub-tab ${eventsSubTab==='wb'?'active':''}" data-sub="wb">🐲 世界Boss</span>
-      <span class="sub-tab ${eventsSubTab==='daily'?'active':''}" data-sub="daily">📅 日常</span>
-      <span class="sub-tab ${eventsSubTab==='season'?'active':''}" data-sub="season">🏁 赛季</span>
-    </div>`;
-  let body = '';
-  if (eventsSubTab === 'wb') body = renderWorldBossSub();
-  else if (eventsSubTab === 'daily') body = renderDailySub();
-  else if (eventsSubTab === 'season') body = renderSeasonSub();
-  root.innerHTML = head + body;
-  if (eventsSubTab === 'wb' && typeof bindWorldBossTooltips === 'function') bindWorldBossTooltips(root);
+  const open = EVENT_PAGES.filter(p => questAccountLevel() >= p.minLvl);
+  const page = open.find(p => p.key === eventsSubTab || p.pages?.some(x => x.key === eventsSubTab)) || open[0];
+  const leaf = page.pages ? (page.pages.find(x => x.key === eventsSubTab) || page.pages[0]) : page;
+  eventsSubTab = leaf.key;
+  root.innerHTML = eventPageTabs(open, page) + (page.pages ? eventPageTabs(page.pages, leaf) : '') + leaf.render();
+  if (leaf.key === 'wb' && typeof bindWorldBossTooltips === 'function') bindWorldBossTooltips(root);
 }
 
 function renderWorldBossSub() {
@@ -987,34 +865,6 @@ function renderWorldBossSub() {
       </div>
     </div>`;
   }
-  html += '</div>';
-  return html;
-}
-
-function renderDailySub() {
-  const cd = Math.max(0, Math.ceil((state.daily.resetAt - Date.now())/1000));
-  let html = `<div class="prog-summary muted">日常重置: <b>${fmtCd(cd)}</b> · 周连击 <b>${state.daily.weekStreak||0}/7</b>
-    ${(state.daily.weekStreak||0)>=7 ? '<button class="gold" data-action="claimweekly" style="margin-left:8px">领周宝箱</button>':''}
-  </div>`;
-  html += '<div class="daily-list">';
-  (state.daily.tasks||[]).forEach((t, i) => {
-    const pct = Math.min(100, t.cur/t.goal*100);
-    const r = t.reward||{};
-    const rwdTxt = `${r.gem||0}💎 ${r.honor||0}🏅 ${r.essence||0}✨`;
-    const btn = t.claimed
-      ? `<span class="muted">✓已领</span>`
-      : t.cur >= t.goal
-        ? `<button class="gold" data-action="claimdaily" data-idx="${i}">领取</button>`
-        : `<span class="muted" style="font-size:10px">${fmt(t.cur)}/${fmt(t.goal)}</span>`;
-    html += `<div class="daily-item ${t.claimed?'ach-claimed':(t.cur>=t.goal?'ach-ready':'')}">
-      <div class="daily-main">
-        <div class="daily-name">${t.name}</div>
-        <div class="muted" style="font-size:10px">${rwdTxt}</div>
-        <div class="bar xp" style="height:6px;margin-top:2px"><i style="width:${pct}%"></i></div>
-      </div>
-      <div class="daily-act">${btn}</div>
-    </div>`;
-  });
   html += '</div>';
   return html;
 }

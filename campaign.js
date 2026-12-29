@@ -339,6 +339,7 @@ function campaignRunStageAction(stage) {
   if (action.type === 'tab') { campaignGotoTab(action.tab); return; }
   if (action.type === 'dungeon') {
     campaignGotoTab('dungeon');
+    if (typeof setDungeonDifficulty === 'function') setDungeonDifficulty(action.key);   // 主线要求普通难度
     if (typeof renderDungeon === 'function') renderDungeon();
     campaignFocusElement(`[data-dungeon-key="${action.key}"]`);
     return;

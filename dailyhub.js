@@ -38,21 +38,6 @@ function collectDailyTasks() {
     });
   }
 
-  // 公会捐献
-  if (typeof ensureGuildState === 'function' && typeof GUILD_DONATIONS !== 'undefined' && typeof account !== 'undefined' && account) {
-    if (typeof guildRefreshDaily === 'function') guildRefreshDaily();
-    const g = ensureGuildState();
-    if (g) {
-      const remaining = GUILD_DONATIONS.filter(d => !g.donatedKeys.includes(d.key));
-      const affordable = remaining.some(d => Object.entries(d.cost).every(([r, a]) => (account[r] || 0) >= a));
-      out.push({
-        icon: '🏰', name: '公会', tab: 'guild',
-        status: remaining.length === 0 ? 'done' : (affordable ? 'avail' : 'progress'),
-        detail: remaining.length === 0 ? '今日已捐' : (affordable ? '可捐献' : '货币不足'),
-      });
-    }
-  }
-
   // 轮换黑市
   if (typeof getMarketDeals === 'function' && typeof ensureMarketState === 'function') {
     const m = ensureMarketState();
@@ -68,27 +53,11 @@ function collectDailyTasks() {
     }
   }
 
-  // 事件日常
-  if (typeof ensureEventState === 'function') {
-    ensureEventState();
-    if (typeof checkDailyRollover === 'function') checkDailyRollover();
-    const tasks = (state.daily && Array.isArray(state.daily.tasks)) ? state.daily.tasks : [];
-    if (tasks.length) {
-      const claimable = tasks.some(t => !t.claimed && t.cur >= t.goal);
-      const claimed = tasks.filter(t => t.claimed).length;
-      out.push({
-        icon: '🎯', name: '日常', tab: 'events',
-        status: claimable ? 'avail' : (claimed >= tasks.length ? 'done' : 'progress'),
-        detail: claimable ? '可领奖' : `${claimed}/${tasks.length}`,
-      });
-    }
-  }
-
   // 远征储备
   if (typeof expeditionStorageFull === 'function') {
     const full = expeditionStorageFull();
     out.push({
-      icon: '🚩', name: '远征', tab: 'expedition',
+      icon: '🚩', name: '远征', tab: 'stronghold',
       status: full ? 'avail' : 'progress',
       detail: full ? '储备满可领' : '产出中',
     });
@@ -96,7 +65,7 @@ function collectDailyTasks() {
 
   // 每周宝库(有可领时才显示,周常)
   if (typeof vaultHasReward === 'function' && vaultHasReward()) {
-    out.push({ icon:'🎁', name:'宝库', tab:'vault', status:'avail', detail:'可挑选领取' });
+    out.push({ icon:'🎁', name:'宝库', tab:'quests', status:'avail', detail:'可挑选领取' });
   }
 
   // 生活订单

@@ -215,6 +215,7 @@ function lifeYieldTicks(skillKey, ticks) {
     // 数量: 1 + 等级/30 (向下取整,即 lvl30 给 2 个, lvl60 给 3 个)
     let qty = 1 + Math.floor(s.lvl / 30);
     if (Math.random() < lifeToolGatherBonusChance(skillKey)) qty += 1;
+    if (Math.random() * 100 < (typeof campBonus === 'function' ? campBonus('gatherPct') : 0)) qty += 1;   // 营地·工程工坊
     state.life.mats[tier.matKey] = (state.life.mats[tier.matKey] || 0) + qty;
     yieldsByMat[tier.matName] = (yieldsByMat[tier.matName] || 0) + qty;
     yieldCount += qty;

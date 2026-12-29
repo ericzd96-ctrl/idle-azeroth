@@ -157,46 +157,6 @@ function renderWorldsoulSub() {
     globalThis.enterDungeon = wrappedEnterDungeon;
   }
 
-  const oldRenderEvents = globalThis.renderEvents;
-  if (typeof oldRenderEvents === 'function' && !oldRenderEvents._worldsoulWrapped) {
-    function wrappedRenderEvents() {
-      const root = $('tab-events'); if (!root) return;
-      ensureEventState();
-      checkDailyRollover();
-      checkSeasonRollover();
-      const head = `
-        <div class="sub-tabs">
-          <span class="sub-tab ${eventsSubTab==='wb'?'active':''}" data-sub="wb">🐲 世界Boss</span>
-          <span class="sub-tab ${eventsSubTab==='bounty'?'active':''}" data-sub="bounty">🎯 悬赏</span>
-          <span class="sub-tab ${eventsSubTab==='invasion'?'active':''}" data-sub="invasion">🛡️ 入侵</span>
-          ${typeof renderTimewalkingSub === 'function' ? `<span class="sub-tab ${eventsSubTab==='timewalking'?'active':''}" data-sub="timewalking">🕰️ 时光漫游</span>` : ''}
-          <span class="sub-tab ${eventsSubTab==='dragonTreasure'?'active':''}" data-sub="dragonTreasure">🧭 龙岛宝藏</span>
-          <span class="sub-tab ${eventsSubTab==='worldsoul'?'active':''}" data-sub="worldsoul">🌌 世界之魂</span>
-          ${typeof renderKareshExpeditionSub === 'function' ? `<span class="sub-tab ${eventsSubTab==='kareshExpedition'?'active':''}" data-sub="kareshExpedition">🚩 终局远征</span>` : ''}
-          ${typeof renderPhaseDivingSub === 'function' ? `<span class="sub-tab ${eventsSubTab==='phaseDiving'?'active':''}" data-sub="phaseDiving">🧿 相位潜航</span>` : ''}
-          ${typeof renderKareshEcologySub === 'function' ? `<span class="sub-tab ${eventsSubTab==='kareshEcology'?'active':''}" data-sub="kareshEcology">🌱 生态演替</span>` : ''}
-          <span class="sub-tab ${eventsSubTab==='daily'?'active':''}" data-sub="daily">📅 日常</span>
-          <span class="sub-tab ${eventsSubTab==='season'?'active':''}" data-sub="season">🏁 赛季</span>
-        </div>`;
-      let body = '';
-      if (eventsSubTab === 'wb') body = renderWorldBossSub();
-      else if (eventsSubTab === 'bounty') body = typeof renderBountySub === 'function' ? renderBountySub() : '<div class="prog-summary muted">悬赏载入中...</div>';
-      else if (eventsSubTab === 'invasion') body = typeof renderWorldInvasionSub === 'function' ? renderWorldInvasionSub() : '<div class="prog-summary muted">世界入侵载入中...</div>';
-      else if (eventsSubTab === 'timewalking' && typeof renderTimewalkingSub === 'function') body = renderTimewalkingSub();
-      else if (eventsSubTab === 'dragonTreasure') body = typeof renderDragonTreasureSub === 'function' ? renderDragonTreasureSub() : '<div class="prog-summary muted">龙岛宝藏载入中...</div>';
-      else if (eventsSubTab === 'worldsoul') body = renderWorldsoulSub();
-      else if (eventsSubTab === 'kareshExpedition' && typeof renderKareshExpeditionSub === 'function') body = renderKareshExpeditionSub();
-      else if (eventsSubTab === 'phaseDiving' && typeof renderPhaseDivingSub === 'function') body = renderPhaseDivingSub();
-      else if (eventsSubTab === 'kareshEcology' && typeof renderKareshEcologySub === 'function') body = renderKareshEcologySub();
-      else if (eventsSubTab === 'daily') body = renderDailySub();
-      else body = renderSeasonSub();
-      root.innerHTML = head + body;
-      if (eventsSubTab === 'wb' && typeof bindWorldBossTooltips === 'function') bindWorldBossTooltips(root);
-    }
-    wrappedRenderEvents._worldsoulWrapped = true;
-    globalThis.renderEvents = wrappedRenderEvents;
-  }
-
   document.addEventListener('click', e => {
     const btn = e.target.closest && e.target.closest('button[data-action^="worldsoul"]');
     if (!btn) return;

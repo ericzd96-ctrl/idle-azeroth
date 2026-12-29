@@ -1467,7 +1467,7 @@ function showOfflineModal(dt, kills, gold, xp, drops) {
     if (e && e.acc) {
       const eg = Math.floor(e.acc.gold || 0), ee = Math.floor(e.acc.essence || 0), em = Math.floor(e.acc.gem || 0);
       if (eg + ee + em > 0) {
-        expLine = `<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:6px">🚩 远征军团已攒下 <b>${fmt(eg)}</b>💰 <b>${ee}</b>🔮 <b>${em}</b>💎 <span class="muted" style="font-size:11px">(到远征页领取)</span></div>`;
+        expLine = `<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:6px">🚩 远征军团已攒下 <b>${fmt(eg)}</b>💰 <b>${ee}</b>🔮 <b>${em}</b>💎 <span class="muted" style="font-size:11px">(到营地领取)</span></div>`;
       }
     }
   }
@@ -1665,7 +1665,8 @@ function enterMythic() {
   if (state.mode === 'travel') { log('正在旅行中', 'bad'); return; }
   if (state.mode !== 'world') { log('请先结束当前战斗', 'bad'); return; }
   if (state.tickets < 1) { log('通用券不足', 'bad'); return; }
-  const pool = getLv80Dungeons();
+  // 只抽当前进度够得着的副本
+  const pool = getLv80Dungeons().filter(d => contentReqMet(d.reqLvl));
   if (pool.length === 0) { log('没有80级副本', 'bad'); return; }
   state.tickets -= 1;
   const dg = pool[rng(0, pool.length - 1)];

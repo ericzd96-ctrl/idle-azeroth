@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>艾泽拉斯放置勇者</title>
 <link rel="icon" type="image/jpeg" href="assets/wow/ui/ability_warrior_savageblow.jpg">
-<link rel="stylesheet" href="styles.css?v=20261229slim1">
+<link rel="stylesheet" href="styles.css?v=20261229slim3">
 </head>
 <body>
 <div class="wrap">
@@ -193,13 +193,11 @@
       </button>
       <button type="button" class="tab" data-tab="progression" data-unlock="5" title="成就 · 5级解锁" aria-label="成就"><span data-ui-icon="progression" data-ui-size="sm"></span><span class="tab-label">成就</span></button>
       <button type="button" class="tab" data-tab="events" data-unlock="10" title="活动 · 10级解锁" aria-label="活动"><span data-ui-icon="events" data-ui-size="sm"></span><span class="tab-label">活动</span></button>
-      <button type="button" class="tab" data-tab="expedition" data-unlock="20" title="远征军团 · 20级解锁" aria-label="远征军团">🚩<span class="tab-label">远征</span></button>
       <button type="button" class="tab" data-tab="guild" data-unlock="20" title="公会 · 20级解锁" aria-label="公会">🏰<span class="tab-label">公会</span></button>
-      <button type="button" class="tab" data-tab="stronghold" data-unlock="30" title="要塞建设 · 30级解锁" aria-label="要塞建设">🏗️<span class="tab-label">要塞</span></button>
+      <button type="button" class="tab" data-tab="stronghold" data-unlock="20" title="营地 · 20级解锁" aria-label="营地">🏕️<span class="tab-label">建设</span></button>
       <button type="button" class="tab" data-tab="astrology" data-unlock="40" title="占星命盘 · 40级解锁" aria-label="占星命盘">✨<span class="tab-label">占星</span></button>
       <button type="button" class="tab" data-tab="market" data-unlock="15" title="轮换黑市 · 15级解锁" aria-label="轮换黑市">🛒<span class="tab-label">黑市</span></button>
       <button type="button" class="tab" data-tab="quests" data-unlock="3" title="任务板 · 3级解锁" aria-label="任务板">📋<span class="tab-label">任务</span></button>
-      <button type="button" class="tab" data-tab="vault" data-unlock="20" title="每周宝库 · 20级解锁" aria-label="每周宝库">🎁<span class="tab-label">宝库</span></button>
       <button type="button" class="tab" data-tab="leaderboard" data-unlock="20" title="天梯排行榜 · 20级解锁" aria-label="天梯排行榜">🏆<span class="tab-label">天梯</span></button>
       <button type="button" class="tab" data-tab="ascend" data-unlock="80" title="觉醒 · 80级解锁" aria-label="觉醒"><span data-ui-icon="ascend" data-ui-size="sm"></span><span class="tab-label">觉醒</span></button>
       <button type="button" class="tab" data-tab="paragon" data-unlock="80" title="巅峰系统 · 80级解锁" aria-label="巅峰系统">🌟<span class="tab-label">巅峰</span></button>
@@ -215,11 +213,10 @@
     <div class="tab-panel active" id="tab-map">
       <div id="campaign-root"></div>
       <details class="adventure-optional">
-        <summary><span>支线与委托</span><small>日常、旅途建议与区域悬赏</small></summary>
+        <summary><span>支线与委托</span><small>今日事务与旅途建议</small></summary>
         <div class="adventure-optional-body">
           <div id="daily-hub"></div>
           <div id="next-goal"></div>
-          <div id="zone-bounty-hub"></div>
         </div>
       </details>
       <div class="muted" style="margin-bottom:6px">当前: <b id="cur-location">-</b></div>
@@ -306,32 +303,12 @@
       <div id="dungeon-sub-dungeon">
         <div id="dungeon-sheet-tabs"></div>
         <div id="dungeon-sheet-list">
-          <div class="muted" style="margin-bottom:6px">挑战副本首领，获取传说装备</div>
-          <div class="sub-tabs" style="margin-bottom:6px">
-            <span class="sub-tab active" data-dgmode="normal"><span data-ui-icon="dungeon" data-ui-size="xs"></span>普通副本</span>
-            <span class="sub-tab" data-dgmode="heroic">⭐ 英雄本</span>
-            <span class="sub-tab" data-dgmode="epic5">💠 史诗5人本</span>
-            <span class="sub-tab" data-dgmode="epic"><span data-ui-icon="raid" data-ui-size="xs"></span>史诗团本</span>
-          </div>
-          <div id="dungeon-mode-normal">
-          <div style="display:flex;gap:6px;margin-bottom:6px">
-            <button id="btn-dg-5man" class="active" style="flex:1;padding:4px 8px;font-size:11px"><span data-ui-icon="dungeon" data-ui-size="xs"></span>5人本</button>
-            <button id="btn-dg-raid" style="flex:1;padding:4px 8px;font-size:11px"><span data-ui-icon="raid" data-ui-size="xs"></span>团本</button>
+          <div class="muted" style="margin-bottom:6px">挑战副本首领获取装备。难度越高,装备越好。</div>
+          <div class="dungeon-type-filter">
+            <button id="btn-dg-5man"><span data-ui-icon="dungeon" data-ui-size="xs"></span>5人本</button>
+            <button id="btn-dg-raid"><span data-ui-icon="raid" data-ui-size="xs"></span>团本</button>
           </div>
           <div id="dungeon-list"></div>
-          </div>
-          <div id="dungeon-mode-heroic" style="display:none">
-            <div class="muted" style="margin-bottom:6px">⭐ 80级英雄5人副本 · 掉落带「·英雄」后缀</div>
-            <div id="heroic-dungeon-list"></div>
-          </div>
-          <div id="dungeon-mode-epic5" style="display:none">
-            <div class="muted" style="margin-bottom:6px">💠 80级史诗5人副本 · 掉落带「·史诗」后缀 · 专属坐骑掉率最高</div>
-            <div id="epic5-dungeon-list"></div>
-          </div>
-          <div id="dungeon-mode-epic" style="display:none">
-            <div class="muted" style="margin-bottom:6px">80级史诗团本 · 必掉史诗紫装 / 全部首领超低概率橙装</div>
-            <div id="epic-dungeon-list"></div>
-          </div>
         </div>
         <div id="dungeon-sheet-bounty" style="display:none"><div id="dungeon-bounty-panel"></div></div>
         <div id="dungeon-sheet-contract" style="display:none"><div id="dungeon-contract-panel"></div></div>
@@ -360,8 +337,6 @@
       <div class="muted" style="margin-bottom:6px">世界首领 / 日常 / 赛季</div>
     </div>
 
-    <div class="tab-panel" id="tab-expedition"></div>
-
     <div class="tab-panel" id="tab-guild"></div>
 
     <div class="tab-panel" id="tab-stronghold"></div>
@@ -371,8 +346,6 @@
     <div class="tab-panel" id="tab-market"></div>
 
     <div class="tab-panel" id="tab-quests"></div>
-
-    <div class="tab-panel" id="tab-vault"></div>
 
     <div class="tab-panel" id="tab-leaderboard"></div>
 
@@ -553,7 +526,7 @@
 </div>
 
 <script src="data.js?v=20261229slim1"></script>
-<script src="features.js?v=20261229slim2"></script>
+<script src="features.js?v=20261229slim3"></script>
 <script src="icons.js"></script>
 <script src="ui_icons.js?v=20260908ux1"></script>
 <script src="talents_ext.js?v=20260714o"></script>
@@ -566,11 +539,11 @@
 <script src="story.js?v=20260914story2"></script>
 <script src="state.js?v=20261229slim1"></script>
 <script src="enhance.js?v=20260713b"></script>
-<script src="progression.js?v=20261229slim2"></script>
+<script src="progression.js?v=20261229slim3"></script>
 <script src="class_orders.js?v=20261229slim2"></script>
 <script src="chronicles.js?v=20261229slim2"></script>
 <script src="astrology.js"></script>
-<script src="events.js?v=20261229slim2"></script>
+<script src="events.js?v=20261229slim3"></script>
 <script src="ascend.js?v=20261229slim2"></script>
 <script src="balance_rules.js?v=20261229slim2"></script>
 <script src="combat.js?v=20261229slim2"></script>
@@ -580,43 +553,43 @@
 <script src="companion_ext5.js?v=20260913legend2"></script>
 <script src="companion_gameplay.js?v=20260913gp1"></script>
 <script src="companion_combo.js?v=20260913combo1"></script>
-<script src="world.js?v=20260913gp1"></script>
+<script src="world.js?v=20261229slim3"></script>
 <script src="delves.js"></script>
 <script src="tower.js"></script>
-<script src="life.js?v=20261229slim2"></script>
+<script src="life.js?v=20261229slim3"></script>
 <script src="artifact.js?v=20260714o"></script>
 <script src="relic.js"></script>
 <script src="mount.js?v=20261229slim2"></script>
 <script src="roguelike.js"></script>
-<script src="midgame_ext.js?v=20260713c"></script>
+<script src="midgame_ext.js?v=20261229slim3"></script>
 <script src="companion_ext6.js?v=20260913skill1"></script>
 <script src="companion_ext7.js?v=20260913mech1"></script>
 <script src="dragon_treasures.js"></script>
 <script src="world_invasions.js?v=20260713b"></script>
-<script src="worldsoul.js"></script>
+<script src="worldsoul.js?v=20261229slim3"></script>
 <script src="phase_diving.js?v=20261229slim2"></script>
 <script src="karesh_ecology.js?v=20261229slim2"></script>
 <script src="waystones.js?v=20260713b"></script>
 <script src="karesh_expedition.js"></script>
 <script src="timewalking.js?v=20261229slim2"></script>
 <script src="arena.js?v=20261229slim2"></script>
-<script src="expedition.js"></script>
+<script src="expedition.js?v=20261229slim3"></script>
 <script src="guild.js?v=20261229slim2"></script>
-<script src="stronghold.js?v=20261229slim2"></script>
+<script src="stronghold.js?v=20261229slim3"></script>
 <script src="loadout.js?v=20260713a"></script>
 <script src="market.js"></script>
-<script src="quests.js?v=20260908ux2"></script>
-<script src="vault.js"></script>
+<script src="quests.js?v=20261229slim3"></script>
+<script src="vault.js?v=20261229slim3"></script>
 <script src="paragon.js"></script>
 <script src="leaderboard.js"></script>
-<script src="zone_bounty.js"></script>
-<script src="campaign.js?v=20260914story2"></script>
-<script src="nextgoal.js?v=20261229slim2"></script>
-<script src="dailyhub.js?v=20260908ux2"></script>
+<script src="zone_bounty.js?v=20261229slim3"></script>
+<script src="campaign.js?v=20261229slim3"></script>
+<script src="nextgoal.js?v=20261229slim3"></script>
+<script src="dailyhub.js?v=20261229slim3"></script>
 <script src="passives.js"></script>
 <script src="spd_tuning.js"></script>
-<script src="stat_rules.js"></script>
-<script src="render.js?v=20261229slim2"></script>
-<script src="main.js?v=20261229slim2"></script>
+<script src="stat_rules.js?v=20261229slim3"></script>
+<script src="render.js?v=20261229slim3"></script>
+<script src="main.js?v=20261229slim3"></script>
 </body>
 </html>

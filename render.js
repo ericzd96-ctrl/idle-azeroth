@@ -1026,38 +1026,11 @@ function updateNavBadges() {
   const now = Date.now();
   if (now - _navBadgePaint < 1500) return;
   _navBadgePaint = now;
-  const expTab = document.querySelector('.tab[data-tab="expedition"]');
-  if (expTab) {
-    const full = (typeof expeditionStorageFull === 'function') && expeditionStorageFull();
-    expTab.classList.toggle('has-badge', !!full);
-  }
-  const guildTab = document.querySelector('.tab[data-tab="guild"]');
-  if (guildTab && typeof ensureGuildState === 'function' && typeof account !== 'undefined' && account) {
-    if (typeof guildRefreshDaily === 'function') guildRefreshDaily();
-    const g = ensureGuildState();
-    let avail = false;
-    if (g && typeof GUILD_DONATIONS !== 'undefined') {
-      avail = GUILD_DONATIONS.some(d => !g.donatedKeys.includes(d.key) &&
-        Object.entries(d.cost).every(([r, a]) => (account[r] || 0) >= a));
-    }
-    guildTab.classList.toggle('has-badge', avail);
-  }
-  const marketTab = document.querySelector('.tab[data-tab="market"]');
-  if (marketTab) {
-    marketTab.classList.toggle('has-badge', (typeof marketHasAffordableDeal === 'function') && marketHasAffordableDeal());
-  }
+  const campTab = document.querySelector('.tab[data-tab="stronghold"]');
+  if (campTab) campTab.classList.toggle('has-badge', expeditionStorageFull());
   const questsTab = document.querySelector('.tab[data-tab="quests"]');
   if (questsTab) {
-    questsTab.classList.toggle('has-badge', (typeof questHasClaimable === 'function') && questHasClaimable());
-  }
-  const mapTab = document.querySelector('.tab[data-tab="map"]');
-  if (mapTab) {
-    mapTab.classList.toggle('has-badge', (typeof zoneBountyHasClaimable === 'function') && zoneBountyHasClaimable());
-  }
-  const vaultTab = document.querySelector('.tab[data-tab="vault"]');
-  if (vaultTab) {
-    // vaultHasReward 内部 ensureVaultState 会处理周结算锁入(即使没开宝库页也能按时结算)
-    vaultTab.classList.toggle('has-badge', (typeof vaultHasReward === 'function') && vaultHasReward());
+    questsTab.classList.toggle('has-badge', questHasClaimable() || vaultHasReward() || zoneBountyHasClaimable());
   }
   const paragonTab = document.querySelector('.tab[data-tab="paragon"]');
   if (paragonTab) {
@@ -1070,18 +1043,17 @@ function updateNavBadges() {
     if (typeof renderCampaign === 'function') renderCampaign();
     if (typeof renderNextGoals === 'function') renderNextGoals();
     if (typeof renderDailyHub === 'function') renderDailyHub();
-    if (typeof renderZoneBountyHub === 'function') renderZoneBountyHub();
   }
 }
 
-/* 远征面板可见时,每 ~2s 重渲染让储备数字滚动 */
+/* 营地页可见时,每 ~2s 重渲染让储备数字滚动 */
 function expeditionLiveTick() {
-  const panel = document.getElementById('tab-expedition');
+  const panel = document.getElementById('tab-stronghold');
   if (!panel || !panel.classList.contains('active')) return;
   const now = Date.now();
   if (now - _expLivePaint < 2000) return;
   _expLivePaint = now;
-  if (typeof renderExpedition === 'function') renderExpedition();
+  if (typeof renderStronghold === 'function') renderStronghold();
 }
 let _lastNonFocusMonPaint = 0;
 let _compMiniHeadSig = '';
@@ -2899,6 +2871,7 @@ function updateBattleVisuals() {
     const typeTag = isRaid ? '<span style=\"color:#fbbf24\">[团本]</span>' : '<span style=\"color:#6ee7b7\">[5人本]</span>';
     const dungeonIconHtml = (typeof dungeonIcon === 'function') ? dungeonIcon(dg.key, dg.name, 16, dg.icon) : dg.icon;
     const contract = (state.dungeonState.contractLevel > 0 && typeof dungeonContractInfo === 'function') ? dungeonContractInfo(state.dungeonState.contractLevel) : null;
+    const contractTag = contract ? ` <span style="color:#fcd34d">${contract.icon || '📜'}${contract.name}</span>` : '';
     const alert = (typeof dungeonAlertInfo === 'function') ? dungeonAlertInfo(state.dungeonState) : null;
     const timerStatus = (typeof dungeonTimerStatus === 'function') ? dungeonTimerStatus(state.dungeonState) : null;
     const mechanicTags = dungeonProgressMechanicTags(state.dungeonState, contract, alert, timerStatus);
@@ -4703,7 +4676,6 @@ function updateSkillBarCd() {
 
 function renderMap() {
   if (typeof renderCampaign === 'function') renderCampaign();
-  if (typeof renderZoneBountyHub === 'function') renderZoneBountyHub();
   const mapCur = getMap();
   if (mapCur) {
     const subCur = mapCur.sub[state.currentSubzone];
@@ -6584,6 +6556,44 @@ function renderCompanion() {
 }
 
 let dgFilter = 'all'; // 'all' | '5man' | 'raid'
+
+/* 同一副本的各难度: 基础版 + 英雄/史诗变体(key 后缀见 data.js baseDungeonKey) */
+const DUNGEON_DIFFICULTIES = [
+  { suffix:'',        name:'普通' },
+  { suffix:'_heroic', name:'英雄' },
+  { suffix:'_epic5',  name:'史诗' },
+  { suffix:'_epic',   name:'史诗' },
+];
+const _dungeonPick = {};   // { 基础key: 玩家手动选的难度key }
+let _dungeonByKey = null;
+function dungeonVariants(baseKey) {
+  if (!_dungeonByKey || _dungeonByKey.size !== DUNGEONS.length) _dungeonByKey = new Map(DUNGEONS.map(d => [d.key, d]));
+  return DUNGEON_DIFFICULTIES.map(x => ({ name:x.name, dg:_dungeonByKey.get(baseKey + x.suffix) })).filter(x => x.dg);
+}
+/* 默认难度: 能进入且装等达到推荐值的最高档 */
+function dungeonDefaultVariant(baseKey) {
+  const list = dungeonVariants(baseKey);
+  const ilvl = averageEquippedItemLevel();
+  for (let i = list.length - 1; i > 0; i--) {
+    if (dungeonAccessInfo(list[i].dg).ok && ilvl >= dungeonRecommendedItemLevel(list[i].dg)) return list[i].dg;
+  }
+  return list[0].dg;
+}
+function setDungeonDifficulty(key) {
+  _dungeonPick[baseDungeonKey(key)] = key;
+  renderDungeon();
+}
+function dungeonDifficultyHtml(dg) {
+  const list = dungeonVariants(baseDungeonKey(dg.key));
+  if (list.length < 2) return '';
+  return `<div class="dungeon-diffs" role="group" aria-label="难度">${list.map(v => {
+    const access = dungeonAccessInfo(v.dg);
+    const cd = (state.dungeonCd[v.dg.key] || 0) > Date.now();
+    const bounty = typeof dungeonBountyTargetFor === 'function' ? dungeonBountyTargetFor(v.dg.key) : null;
+    const mark = !access.ok ? ' 🔒' : (cd ? ' ⏳' : (bounty && !bounty.claimed ? ' 🎯' : ''));
+    return `<button type="button" class="${v.dg === dg ? 'active' : ''}" data-action="dgdiff" data-key="${v.dg.key}" aria-pressed="${v.dg === dg}" title="${access.ok ? v.name : (access.reason || access.short || '进度不足').replace(/"/g, '')}">${v.name}${mark}</button>`;
+  }).join('')}</div>`;
+}
 let dungeonSheetTab = 'list';
 const DUNGEON_SHEET_TABS = [
   { key:'list', label:'列表', icon:'🏰' },
@@ -7764,13 +7774,7 @@ function openDungeonInfo(dungeonKey) {
 
 function renderDungeon() {
   const dl = $('dungeon-list');
-  const epicDl = $('epic-dungeon-list');
-  const heroicDl = $('heroic-dungeon-list');
-  const epic5Dl = $('epic5-dungeon-list');
   if (dl) dl.innerHTML = '';
-  if (epicDl) epicDl.innerHTML = '';
-  if (heroicDl) heroicDl.innerHTML = '';
-  if (epic5Dl) epic5Dl.innerHTML = '';
   renderDungeonSheetTabs();
   renderDungeonBountyPanel();
   renderDungeonContractPanel();
@@ -7782,7 +7786,8 @@ function renderDungeon() {
   if (btn5) { btn5.classList.toggle('active', dgFilter === 'all' || dgFilter === '5man'); }
   if (btnR) { btnR.classList.toggle('active', dgFilter === 'all' || dgFilter === 'raid'); }
   const _now = Date.now();
-  const sortedDungeons = [...DUNGEONS].sort((a, b) => {
+  // 每个副本只出一张卡;按默认难度排序,切换难度时卡片不会跳位置
+  const sortedDungeons = DUNGEONS.filter(d => baseDungeonKey(d.key) === d.key).map(d => dungeonDefaultVariant(d.key)).sort((a, b) => {
     // CD 中的副本统一排到列表最下方(可立即挑战的优先展示)
     const aCd = (state.dungeonCd && state.dungeonCd[a.key] || 0) > _now;
     const bCd = (state.dungeonCd && state.dungeonCd[b.key] || 0) > _now;
@@ -7798,14 +7803,10 @@ function renderDungeon() {
     return (a.powerLvl || a.reqLvl || 0) - (b.powerLvl || b.reqLvl || 0);
   });
   const normalDungeons = sortedDungeons.filter(dg => {
-    if (dg.epicRaid || dg.heroic || dg.epic5) return false;   // 英雄/史诗5人本归入专属页
     if (dgFilter === '5man') return dg.type !== 'raid';
     if (dgFilter === 'raid') return dg.type === 'raid';
     return true;
   });
-  const epicDungeons = sortedDungeons.filter(dg => !!dg.epicRaid);
-  const heroicDungeons = sortedDungeons.filter(dg => !!dg.heroic);
-  const epic5Dungeons = sortedDungeons.filter(dg => !!dg.epic5);
   const renderDungeonCard = (dg, target) => {
     if (!target) return;
     const cdEnd = state.dungeonCd[dg.key] || 0;
@@ -7886,6 +7887,7 @@ function renderDungeon() {
         <span>${bountyBadge}${firstClearBadge}<span class="pill">${typeof contentReqLabel === 'function' ? contentReqLabel(dg.reqLvl) : `等级${dg.reqLvl}`}</span></span>
       </div>
       ${artBanner}
+      ${dungeonDifficultyHtml(dg)}
       <div class="muted">${typeLabel}${dg.desc}${raidProgressLine}</div>
       <div class="dungeon-card-brief">
         <span>${(dg.bosses||[]).length}名首领</span>
@@ -7909,21 +7911,12 @@ function renderDungeon() {
     bindInlineTipElements(div);
     target.appendChild(div);
   };
-  for (const dg of normalDungeons) renderDungeonCard(dg, dl);
-  for (const dg of epicDungeons) renderDungeonCard(dg, epicDl);
-  for (const dg of heroicDungeons) renderDungeonCard(dg, heroicDl);
-  for (const dg of epic5Dungeons) renderDungeonCard(dg, epic5Dl);
-  if (heroicDl && !heroicDungeons.length) {
-    heroicDl.innerHTML = '<div class="muted" style="text-align:center;padding:12px">暂无英雄副本(达到对应等级后开放)</div>';
-  }
-  if (epic5Dl && !epic5Dungeons.length) {
-    epic5Dl.innerHTML = '<div class="muted" style="text-align:center;padding:12px">暂无史诗5人本(达到对应等级后开放)</div>';
+  for (const base of normalDungeons) {
+    const picked = _dungeonPick[baseDungeonKey(base.key)];
+    renderDungeonCard((picked && getDungeonDef(picked)) || base, dl);
   }
   if (dl && !normalDungeons.length) {
-    dl.innerHTML = '<div class="muted" style="text-align:center;padding:12px">当前筛选下暂无普通副本</div>';
-  }
-  if (epicDl && !epicDungeons.length) {
-    epicDl.innerHTML = '<div class="muted" style="text-align:center;padding:12px">暂无史诗团本</div>';
+    dl.innerHTML = '<div class="muted" style="text-align:center;padding:12px">当前筛选下暂无副本</div>';
   }
 }
 
@@ -8020,11 +8013,8 @@ function processDirty() {
   if (typeof questLiveTick === 'function') questLiveTick();
   if (typeof paragonLiveTick === 'function') paragonLiveTick();
   if (typeof lifeBuffTick === 'function') lifeBuffTick();
-  if (isDirty('expedition')&&typeof renderExpedition==='function') { renderExpedition(); clearDirty('expedition'); }
-  if (isDirty('guild')&&typeof renderGuild==='function') { renderGuild(); clearDirty('guild'); }
-  if (isDirty('market')&&typeof renderMarket==='function') { renderMarket(); clearDirty('market'); }
+  if (isDirty('stronghold')) { renderStronghold(); clearDirty('stronghold'); }
   if (isDirty('quests')&&typeof renderQuests==='function') { renderQuests(); clearDirty('quests'); }
-  if (isDirty('vault')&&typeof renderVault==='function') { renderVault(); clearDirty('vault'); }
   if (isDirty('paragon')&&typeof renderParagon==='function') { renderParagon(); clearDirty('paragon'); }
   if (isDirty('stage'))     { clearDirty('stage'); /* stage 信息已在 updateBattleVisuals 处理 */ }
 }
