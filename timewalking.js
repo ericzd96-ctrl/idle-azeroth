@@ -13,8 +13,8 @@ const TIMEWALKING_MISSION_COUNT = 5;
 const TIMEWALKING_DISTORTION_OFFER_COUNT = 4;
 const TIMEWALKING_DISTORTION_ACTIVE_LIMIT = 3;
 const TIMEWALKING_RESEARCH = [
-  { key:'bronze_attunement', icon:'⏳', name:'青铜调谐', baseCost:8, max:5, gain:{ atkPct:1, hpPct:1 }, desc:'稳定旧时代战斗节奏,每级永久提高攻击与生命。' },
-  { key:'paradox_weave', icon:'🧵', name:'悖论织线', baseCost:10, max:5, gain:{ defPct:1, mastery:1 }, desc:'修补破碎时间线的纤维,每级永久提高防御与精通。' },
+  { key:'bronze_attunement', icon:'⏳', name:'青铜调谐', baseCost:8, max:5, gain:{ xpMult:2 }, desc:'稳定旧时代的训练节奏,每级永久提高经验获取。' },
+  { key:'paradox_weave', icon:'🧵', name:'悖论织线', baseCost:10, max:5, gain:{ goldMult:2 }, desc:'修补破碎时间线的纤维,每级永久提高金币获取。' },
   { key:'chronicle_gilding', icon:'📚', name:'编年史镀金', baseCost:12, max:4, gain:{ goldMult:2, dropMult:2 }, desc:'把旧时代战利品重新登记入册,每级永久提高金币与掉率。' },
 ];
 const TIMEWALKING_COLLECTIONS = [

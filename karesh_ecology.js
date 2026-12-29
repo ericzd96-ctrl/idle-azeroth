@@ -1,11 +1,12 @@
 /* karesh_ecology.js - Eco-Dome Succession and Devourer Pressure */
 const ECO_WEEKLY_GOAL = 100;
+const ECO_BONUS_CAP = 10;   // 每类资源加成上限(%)
 const ECO_SPECIES = [
-  { key:'bees', name:'斯托颂蜜蜂', icon:'🐝', cost:18, stability:12, pressure:1, reward:{ samples:4, gold:52000, gem:8, essence:8 }, bonus:{ haste:0.4 } },
-  { key:'thorntails', name:'影月刺尾蛇', icon:'🐍', cost:22, stability:15, pressure:2, reward:{ samples:5, gold:68000, gem:10, essence:10 }, bonus:{ atkPct:0.8 } },
-  { key:'rays', name:'欧恩哈拉风鳐', icon:'🦅', cost:26, stability:18, pressure:2, reward:{ samples:6, gold:86000, gem:12, essence:12 }, bonus:{ spdPct:0.6 } },
-  { key:'hydrobites', name:'水化幼体', icon:'🦎', cost:30, stability:22, pressure:3, reward:{ samples:7, gold:108000, gem:15, essence:15 }, bonus:{ hpPct:1.0 } },
-  { key:'starlotus', name:'群星莲冠', icon:'🌺', cost:34, stability:24, pressure:3, reward:{ samples:8, gold:132000, gem:18, essence:18 }, bonus:{ mastery:0.6, vers:0.5 } },
+  { key:'bees', name:'斯托颂蜜蜂', icon:'🐝', cost:18, stability:12, pressure:1, reward:{ samples:4, gold:52000, gem:8, essence:8 }, bonus:{ xpMult:1 } },
+  { key:'thorntails', name:'影月刺尾蛇', icon:'🐍', cost:22, stability:15, pressure:2, reward:{ samples:5, gold:68000, gem:10, essence:10 }, bonus:{ goldMult:1 } },
+  { key:'rays', name:'欧恩哈拉风鳐', icon:'🦅', cost:26, stability:18, pressure:2, reward:{ samples:6, gold:86000, gem:12, essence:12 }, bonus:{ dropMult:1 } },
+  { key:'hydrobites', name:'水化幼体', icon:'🦎', cost:30, stability:22, pressure:3, reward:{ samples:7, gold:108000, gem:15, essence:15 }, bonus:{ goldMult:1 } },
+  { key:'starlotus', name:'群星莲冠', icon:'🌺', cost:34, stability:24, pressure:3, reward:{ samples:8, gold:132000, gem:18, essence:18 }, bonus:{ xpMult:1, dropMult:1 } },
 ];
 
 function ecoWeekId(now) {
@@ -50,9 +51,7 @@ function ecoBonus() {
     if (!rank) continue;
     for (const [k, v] of Object.entries(sp.bonus || {})) out[k] = (out[k] || 0) + v * rank;
   }
-  const total = ecoRank();
-  if (total >= 4) out.mastery = (out.mastery || 0) + 1.5;
-  if (total >= 8) out.vers = (out.vers || 0) + 1.2;
+  for (const k of Object.keys(out)) out[k] = Math.min(ECO_BONUS_CAP, out[k]);
   return out;
 }
 
@@ -165,7 +164,7 @@ function renderKareshEcologySub() {
     return `<div class="eco-species ${r ? 'active' : ''}">
       <div class="eco-species-head"><b>${sp.icon} ${sp.name}</b><span class="pill">Rank ${r}</span></div>
       <div class="muted">放归成本 ${sp.cost} 样本 · 稳定+${sp.stability} · 压力+${sp.pressure}</div>
-      <div class="eco-sync">属性成长: ${Object.entries(sp.bonus || {}).map(([k,v]) => `${k}+${v}`).join(' · ')}</div>
+      <div class="eco-sync">每级加成: ${Object.entries(sp.bonus || {}).map(([k,v]) => fmtMod(k, v)).join(' · ')}</div>
       <button class="${can ? 'gold' : ''}" data-action="ecorelease" data-key="${sp.key}" ${can ? '' : 'disabled'}>放归</button>
     </div>`;
   }).join('');
@@ -183,7 +182,7 @@ function renderKareshEcologySub() {
       <div><div class="eco-bar-label"><span>生态稳定</span><span>${stabilityPct}%</span></div><div class="bar xp eco-stability"><i style="width:${stabilityPct}%"></i></div></div>
       <div><div class="eco-bar-label"><span>周常进度</span><span>${eco.weekly || 0}/${ECO_WEEKLY_GOAL}</span></div><div class="bar xp eco-weekly"><i style="width:${weeklyPct}%"></i></div></div>
     </div>
-    <div class="eco-note">账号加成: 攻击+${(bonus.atkPct || 0).toFixed(1)}% · 生命+${(bonus.hpPct || 0).toFixed(1)}% · 急速+${(bonus.haste || 0).toFixed(1)} · 精通+${(bonus.mastery || 0).toFixed(1)}。演替越高,生态圆顶与法力熔炉敌人会随吞噬压力增强。</div>
+    <div class="eco-note">账号加成: 经验+${bonus.xpMult || 0}% · 金币+${bonus.goldMult || 0}% · 掉率+${bonus.dropMult || 0}% (每类上限 ${ECO_BONUS_CAP}%)。演替越高,生态圆顶与法力熔炉敌人会随吞噬压力增强。</div>
     <div class="eco-actions">
       <button data-action="ecocollect" class="primary">采集样本</button>
       <button data-action="ecodefend" class="${pressure > 0 ? 'danger' : ''}">防卫圆顶</button>

@@ -57,28 +57,28 @@ const LIFE_RECIPES = [
   // 钓鱼 + 草药: 食物 buff
   { key:'xpFeast', name:'智者炖鱼', icon:'🍲', desc:'10 分钟内 +20% 经验获取',
     cost:{ salmon:2, peacebloom:2 }, minLvl:{fishing:15, herb:15}, action:'buff', buffKey:'lifeXpFeast', buffDur:600000, buffMod:{xpMult:20} },
-  { key:'mightFeast', name:'力量盛宴', icon:'🍖', desc:'10 分钟内 +15% 攻击',
-    cost:{ tuna:1, sungrass:2 }, minLvl:{fishing:30, herb:30}, action:'buff', buffKey:'lifeMightFeast', buffDur:600000, buffMod:{atkPct:15} },
+  { key:'mightFeast', name:'寻宝盛宴', icon:'🍖', desc:'10 分钟内 +15% 掉率',
+    cost:{ tuna:1, sungrass:2 }, minLvl:{fishing:30, herb:30}, action:'buff', buffKey:'lifeMightFeast', buffDur:600000, buffMod:{dropMult:15} },
   { key:'fortuneFeast', name:'幸运盛宴', icon:'🥗', desc:'10 分钟内 +25% 金币/掉率',
     cost:{ shark:1, mageroyal:2 }, minLvl:{fishing:45, herb:45}, action:'buff', buffKey:'lifeFortuneFeast', buffDur:600000, buffMod:{goldMult:25, dropMult:25} },
-  // ⚗️ 战斗合剂(炼金):长时(数小时)、更强、彼此互斥(同时只能 1 瓶);与盛宴/食物可叠加。mod 走扩展后的生活块。
-  { key:'flaskMight',   name:'力量合剂',   icon:'⚗️', desc:'2 小时内 +10% 攻击', flask:true,
-    cost:{ sungrass:3, iron:4, essence:30 },        minLvl:{herb:25}, action:'buff', buffKey:'lifeFlaskMight',   buffDur:7200000,  buffMod:{atkPct:10} },
-  { key:'flaskGiant',   name:'巨人合剂',   icon:'⚗️', desc:'2 小时内 +12% 生命 +6% 防御', flask:true,
-    cost:{ sungrass:3, copper:6, essence:30 },      minLvl:{herb:25}, action:'buff', buffKey:'lifeFlaskGiant',   buffDur:7200000,  buffMod:{hpPct:12, defPct:6} },
-  { key:'flaskBerserk', name:'狂战合剂',   icon:'🧪', desc:'3 小时内 +12% 攻击 +6 暴击 +12% 暴伤', flask:true,
-    cost:{ mageroyal:3, mithril:3, essence:60 },    minLvl:{herb:40, mining:40}, action:'buff', buffKey:'lifeFlaskBerserk', buffDur:10800000, buffMod:{atkPct:12, crit:6, critdPct:12} },
-  { key:'flaskStone',   name:'磐石合剂',   icon:'🧪', desc:'3 小时内 +16% 生命 +10% 防御 +6 全能', flask:true,
-    cost:{ mageroyal:3, salmon:4, essence:60 },     minLvl:{herb:40, fishing:40}, action:'buff', buffKey:'lifeFlaskStone',  buffDur:10800000, buffMod:{hpPct:16, defPct:10, vers:6} },
-  { key:'flaskMaster',  name:'大师合剂',   icon:'🌟', desc:'4 小时内 +14% 攻击 +10 精通 +15% 暴伤', flask:true,
-    cost:{ mageroyal:5, thorium:3, essence:120 },   minLvl:{herb:55, mining:55}, action:'buff', buffKey:'lifeFlaskMaster', buffDur:14400000, buffMod:{atkPct:14, mastery:10, critdPct:15} },
-  { key:'flaskUndying', name:'不灭合剂',   icon:'🌟', desc:'4 小时内 +20% 生命 +12% 防御 +6 吸血 +8 精通', flask:true,
-    cost:{ mageroyal:5, shark:3, essence:120 },     minLvl:{herb:55, fishing:55}, action:'buff', buffKey:'lifeFlaskUndying', buffDur:14400000, buffMod:{hpPct:20, defPct:12, leech:6, mastery:8} },
+  // ⚗️ 药剂(炼金):持续数小时,彼此互斥(同时只能 1 瓶),与盛宴可叠加。只给经验/金币/掉率。
+  { key:'flaskMight',   name:'淘金药剂',   icon:'⚗️', desc:'2 小时内 +10% 金币', flask:true,
+    cost:{ sungrass:3, iron:4, essence:30 },        minLvl:{herb:25}, action:'buff', buffKey:'lifeFlaskMight',   buffDur:7200000,  buffMod:{goldMult:10} },
+  { key:'flaskGiant',   name:'求知药剂',   icon:'⚗️', desc:'2 小时内 +10% 经验', flask:true,
+    cost:{ sungrass:3, copper:6, essence:30 },      minLvl:{herb:25}, action:'buff', buffKey:'lifeFlaskGiant',   buffDur:7200000,  buffMod:{xpMult:10} },
+  { key:'flaskBerserk', name:'猎宝药剂',   icon:'🧪', desc:'3 小时内 +15% 掉率', flask:true,
+    cost:{ mageroyal:3, mithril:3, essence:60 },    minLvl:{herb:40, mining:40}, action:'buff', buffKey:'lifeFlaskBerserk', buffDur:10800000, buffMod:{dropMult:15} },
+  { key:'flaskStone',   name:'丰饶药剂',   icon:'🧪', desc:'3 小时内 +15% 金币 +5% 经验', flask:true,
+    cost:{ mageroyal:3, salmon:4, essence:60 },     minLvl:{herb:40, fishing:40}, action:'buff', buffKey:'lifeFlaskStone',  buffDur:10800000, buffMod:{goldMult:15, xpMult:5} },
+  { key:'flaskMaster',  name:'贤者药剂',   icon:'🌟', desc:'4 小时内 +20% 经验 +10% 掉率', flask:true,
+    cost:{ mageroyal:5, thorium:3, essence:120 },   minLvl:{herb:55, mining:55}, action:'buff', buffKey:'lifeFlaskMaster', buffDur:14400000, buffMod:{xpMult:20, dropMult:10} },
+  { key:'flaskUndying', name:'富豪药剂',   icon:'🌟', desc:'4 小时内 +25% 金币 +10% 掉率', flask:true,
+    cost:{ mageroyal:5, shark:3, essence:120 },     minLvl:{herb:55, fishing:55}, action:'buff', buffKey:'lifeFlaskUndying', buffDur:14400000, buffMod:{goldMult:25, dropMult:10} },
 ];
 
 const LIFE_SKILL_PITCH = {
   mining: '矿石可直接熔炼成精华，是装备成长的稳定补给线。',
-  fishing: '鱼类是盛宴主料，负责把后台产出转成战斗收益。',
+  fishing: '鱼类是盛宴主料，负责把后台产出转成刷怪收益。',
   herb: '草药决定盛宴档位，越高阶的增益越依赖草药等级。',
 };
 
@@ -295,7 +295,7 @@ function lifeCraft(recipeKey) {
 function collectLifeMod() {
   ensureLifeState();
   const now = Date.now();
-  const out = { atkPct:0, hpPct:0, defPct:0, critdPct:0, crit:0, leech:0, vers:0, mastery:0, regFlat:0, xpMult:0, goldMult:0, dropMult:0 };
+  const out = { xpMult:0, goldMult:0, dropMult:0 };
   const powerMult = lifeBuffPowerMult();
   for (const recipe of LIFE_RECIPES) {
     if (recipe.action !== 'buff') continue;
@@ -745,7 +745,7 @@ function renderLifeCraftTab(activeBuffs) {
   const recipeGroups = [
     { title:'✨ 熔炼台', items:LIFE_RECIPES.filter(x => x.action === 'essence') },
     { title:'🍽️ 盛宴台 (食物 · 短时,可叠加)', items:LIFE_RECIPES.filter(x => x.action === 'buff' && !x.flask) },
-    { title:'⚗️ 炼金台 (合剂 · 长时,同时仅 1 瓶)', items:LIFE_RECIPES.filter(x => x.action === 'buff' && x.flask) },
+    { title:'⚗️ 炼金台 (药剂 · 长时,同时仅 1 瓶)', items:LIFE_RECIPES.filter(x => x.action === 'buff' && x.flask) },
   ];
   for (const group of recipeGroups) {
     html += `<div class="ascend-box"><div class="detail-label">${group.title}</div>`;

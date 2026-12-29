@@ -4,25 +4,25 @@
 
 const STRONGHOLD_MAX_LEVEL = 5;
 const STRONGHOLD_BUILDINGS = [
-  { key:'command_hall', icon:'🏰', name:'指挥大厅', role:'统筹远征行动', base:{gold:18000, essence:12, honor:120}, mod:{xpMult:2, mastery:1}, title:'要塞统帅',
+  { key:'command_hall', icon:'🏰', name:'指挥大厅', role:'统筹远征行动', base:{gold:18000, essence:12, honor:120}, mod:{xpMult:1}, title:'要塞统帅',
     req5:{ label:'领取 5 个职业大厅委托', cur:()=>strongholdCountClaimed('classOrders'), goal:5 } },
-  { key:'barracks', icon:'⚔️', name:'军营', role:'训练常备作战队伍', base:{gold:16000, essence:10, honor:180}, mod:{atkPct:1, hpPct:1}, title:'军团训练官',
+  { key:'barracks', icon:'⚔️', name:'军营', role:'训练常备作战队伍', base:{gold:16000, essence:10, honor:180}, mod:{xpMult:1}, title:'军团训练官',
     req5:{ label:'累计击败 10000 个敌人', cur:()=>accStronghold().killsTotal||0, goal:10000 } },
-  { key:'forge', icon:'🔥', name:'战争熔炉', role:'强化武器与护甲工艺', base:{gold:22000, essence:18, honor:90}, mod:{atkPct:1, defPct:1}, title:'战争铸匠',
+  { key:'forge', icon:'🔥', name:'战争熔炉', role:'回收并重铸战场军械', base:{gold:22000, essence:18, honor:90}, mod:{dropMult:1}, title:'战争铸匠',
     req5:{ label:'完成 50 次宝石/附魔/重铸', cur:()=>((accStronghold().gemsInserted||0)+(accStronghold().enchantsApplied||0)+(accStronghold().rerollsDone||0)), goal:50 } },
-  { key:'mage_tower', icon:'🔮', name:'法师塔', role:'研究奥术与资源回路', base:{gold:24000, essence:24, honor:60}, mod:{mastery:3, mpPct:1}, title:'高塔研究员',
+  { key:'mage_tower', icon:'🔮', name:'法师塔', role:'研究奥术与资源回路', base:{gold:24000, essence:24, honor:60}, mod:{xpMult:1}, title:'高塔研究员',
     req5:{ label:'抄录 12 篇编年史', cur:()=>strongholdCountClaimed('chronicles'), goal:12 } },
-  { key:'infirmary', icon:'➕', name:'战地医馆', role:'提升持续作战和恢复能力', base:{gold:15000, essence:16, honor:80}, mod:{hpPct:2, regFlat:2}, title:'战地医官',
+  { key:'infirmary', icon:'➕', name:'战地医馆', role:'救治伤员,缩短休整时间', base:{gold:15000, essence:16, honor:80}, mod:{xpMult:1}, title:'战地医官',
     req5:{ label:'通关 30 次副本', cur:()=>accStronghold().dungeonClearsTotal||0, goal:30 } },
-  { key:'treasury', icon:'💰', name:'金库', role:'整理税收、仓储与采购', base:{gold:26000, essence:8, honor:60}, mod:{goldMult:3, costReduction:1}, title:'王城财务官',
-    req5:{ label:'投资 4 条贸易航线', cur:()=>strongholdTradeRoutes(), goal:4 } },
-  { key:'scouting_post', icon:'🧭', name:'侦察哨站', role:'标记宝藏、稀有目标和前线情报', base:{gold:20000, essence:14, honor:140}, mod:{dropMult:2, crit:1}, title:'远眺哨兵',
+  { key:'treasury', icon:'💰', name:'金库', role:'整理税收、仓储与采购', base:{gold:26000, essence:8, honor:60}, mod:{goldMult:2}, title:'王城财务官',
+    req5:{ label:'累计获得 1000000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:1000000 } },
+  { key:'scouting_post', icon:'🧭', name:'侦察哨站', role:'标记宝藏、稀有目标和前线情报', base:{gold:20000, essence:14, honor:140}, mod:{dropMult:1}, title:'远眺哨兵',
     req5:{ label:'寻获 25 个龙岛宝藏', cur:()=>strongholdCountClaimed('dragonTreasures'), goal:25 } },
-  { key:'workshop', icon:'⚙️', name:'工程工坊', role:'改良技能装置和战斗节奏', base:{gold:21000, essence:20, honor:80}, mod:{haste:1, cdReduction:1}, title:'首席工程师',
+  { key:'workshop', icon:'⚙️', name:'工程工坊', role:'承接工程订单,补贴军费', base:{gold:21000, essence:20, honor:80}, mod:{goldMult:1}, title:'首席工程师',
     req5:{ label:'累计获得 500000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:500000 } },
-  { key:'harbor', icon:'⚓', name:'远洋码头', role:'开辟远洋补给和贸易转运', base:{gold:30000, essence:16, honor:120}, mod:{goldMult:2, dropMult:1}, title:'远洋督运官',
-    req5:{ label:'投资 8 条贸易航线', cur:()=>strongholdTradeRoutes(), goal:8 } },
-  { key:'observatory', icon:'✨', name:'观星台', role:'预测入侵、首领和资源潮汐', base:{gold:28000, essence:26, honor:100}, mod:{mastery:2, xpMult:1, dropMult:1}, title:'群星观测者',
+  { key:'harbor', icon:'⚓', name:'远洋码头', role:'开辟远洋补给和贸易转运', base:{gold:30000, essence:16, honor:120}, mod:{goldMult:1, dropMult:1}, title:'远洋督运官',
+    req5:{ label:'累计获得 2000000 金币', cur:()=>accStronghold().lifetimeGold||0, goal:2000000 } },
+  { key:'observatory', icon:'✨', name:'观星台', role:'预测入侵、首领和资源潮汐', base:{gold:28000, essence:26, honor:100}, mod:{xpMult:1, dropMult:1}, title:'群星观测者',
     req5:{ label:'完成 5 次世界入侵', cur:()=>strongholdInvasions(), goal:5 } },
 ];
 
@@ -49,9 +49,6 @@ function strongholdTotalUpgrades() {
 
 function strongholdCountClaimed(field) {
   return Object.keys(accStronghold()[field]?.claimed || {}).length;
-}
-function strongholdTradeRoutes() {
-  return Object.keys(accStronghold().market?.routes?.invested || {}).length;
 }
 function strongholdInvasions() {
   const inv = accStronghold().worldInvasions || {};
@@ -114,11 +111,14 @@ function strongholdSpend(cost) {
   state.honor -= cost.honor;
   if (cost.gem) state.gem -= cost.gem;
 }
-function strongholdApplyMod(mod) {
-  const acc = accStronghold();
-  for (const [k, v] of Object.entries(mod || {})) {
-    acc.permanentStats[k] = (acc.permanentStats[k] || 0) + v;
+/* 由建筑等级直接推导,不再累加进 permanentStats */
+function collectStrongholdMod() {
+  const out = { xpMult:0, goldMult:0, dropMult:0 };
+  for (const b of STRONGHOLD_BUILDINGS) {
+    const lvl = strongholdBuildingLevel(b.key);
+    for (const [k, v] of Object.entries(b.mod || {})) out[k] += v * lvl;
   }
+  return out;
 }
 
 function upgradeStrongholdBuilding(key) {
@@ -136,7 +136,6 @@ function upgradeStrongholdBuilding(key) {
   strongholdSpend(cost);
   sh.buildings[key] = nextLevel;
   sh.totalUpgrades = strongholdTotalUpgrades();
-  strongholdApplyMod(building.mod);
   if (nextLevel >= STRONGHOLD_MAX_LEVEL && typeof unlockTitle === 'function') unlockTitle(building.title);
   if (typeof recomputeStats === 'function') recomputeStats();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
@@ -156,11 +155,9 @@ function renderStronghold() {
   sh.totalUpgrades = strongholdTotalUpgrades();
   const total = STRONGHOLD_BUILDINGS.length * STRONGHOLD_MAX_LEVEL;
   const maxed = STRONGHOLD_BUILDINGS.filter(b => strongholdBuildingLevel(b.key) >= STRONGHOLD_MAX_LEVEL).length;
-  const strongKeys = new Set(STRONGHOLD_BUILDINGS.flatMap(b => Object.keys(b.mod || {})));
-  const statText = Object.entries(acc.permanentStats || {})
-    .filter(([k]) => strongKeys.has(k))
+  const statText = Object.entries(collectStrongholdMod())
+    .filter(([, v]) => v)
     .map(([k, v]) => typeof fmtMod === 'function' ? fmtMod(k, v) : `${k}+${v}`)
-    .slice(0, 8)
     .join(' · ') || '暂无要塞加成';
 
   let html = `

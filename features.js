@@ -22,7 +22,7 @@ const NAV_GROUPS = [
 ];
 
 /* 只依赖某个系统的成就分类: 系统关闭后无法完成,一并移除 */
-const FEATURE_ACHIEVEMENT_CATS = { astrology:'占星' };
+const FEATURE_ACHIEVEMENT_CATS = { astrology:'占星', market:'贸易' };
 
 function featureEnabled(key) { return FEATURES[key] !== false; }
 

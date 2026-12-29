@@ -13,8 +13,7 @@
      * 图鉴击杀数、声望
      * 称号、赛季积分
    - 每次觉醒永久获得 1 点【光辉值】:
-     * 每点 +1% 全属性 (str/agi/int/spi/sta 同时 +1%)
-     * 每点 +1% 全维度伤害与生命
+     * 每点 +1% 经验与金币获取
    - 每 5 点解锁一个里程碑词条
    ========================================================= */
 
@@ -27,15 +26,15 @@ function ascendCost(n) {
 
 /* 觉醒里程碑(每5/10级解锁一个特殊永久增益) */
 const ASCEND_MILESTONES = [
-  { lvl:1,  name:'初登仙途',  desc:'+1% 全属性 (基础)',              mod:{atkPct:1,hpPct:1,defPct:1} },
-  { lvl:5,  name:'光辉乍现',  desc:'+10% 经验/金币加成',             mod:{xpMult:10, goldMult:10} },
-  { lvl:10, name:'神性觉醒',  desc:'+10% 装备掉率, +5 精通',         mod:{dropMult:10, mastery:5} },
-  { lvl:15, name:'圣光加持',  desc:'+20% 攻速, +5 精通',             mod:{spdPct:20, mastery:5} },
-  { lvl:20, name:'神域之门',  desc:'+15% 攻击, +15% 生命',           mod:{atkPct:15, hpPct:15} },
-  { lvl:25, name:'万象归一',  desc:'+15% 攻击, +15% 生命, +10 精通', mod:{atkPct:15,hpPct:15,mastery:10} },
-  { lvl:30, name:'神格降世',  desc:'+30% 攻击/生命/防御',             mod:{atkPct:30,hpPct:30,defPct:30} },
-  { lvl:40, name:'万古不朽',  desc:'触发觉醒大师专属称号',           title:'觉醒大师', mod:{atkPct:20,hpPct:20,defPct:20} },
-  { lvl:50, name:'诸神黄昏',  desc:'终极称号 + 50% 全面提升',         title:'诸神黄昏', mod:{atkPct:50,hpPct:50,defPct:30,mastery:20} },
+  { lvl:1,  name:'初登仙途',  desc:'+2% 经验, +2% 金币',             mod:{xpMult:2, goldMult:2} },
+  { lvl:5,  name:'光辉乍现',  desc:'+10% 经验, +10% 金币',           mod:{xpMult:10, goldMult:10} },
+  { lvl:10, name:'神性觉醒',  desc:'+10% 装备掉率',                  mod:{dropMult:10} },
+  { lvl:15, name:'圣光加持',  desc:'+15% 经验',                      mod:{xpMult:15} },
+  { lvl:20, name:'神域之门',  desc:'+15% 金币',                      mod:{goldMult:15} },
+  { lvl:25, name:'万象归一',  desc:'+10% 装备掉率',                  mod:{dropMult:10} },
+  { lvl:30, name:'神格降世',  desc:'+15% 经验, +15% 金币',           mod:{xpMult:15, goldMult:15} },
+  { lvl:40, name:'万古不朽',  desc:'专属称号, +10% 装备掉率',        title:'觉醒大师', mod:{dropMult:10} },
+  { lvl:50, name:'诸神黄昏',  desc:'终极称号, +20% 经验/金币/掉率',  title:'诸神黄昏', mod:{xpMult:20, goldMult:20, dropMult:20} },
 ];
 
 function ensureAscendState() {
@@ -49,12 +48,8 @@ function ensureAscendState() {
 function ascendBonus() {
   ensureAscendState();
   const l = account.ascendLvl || 0;
-  // 基础: 每点 +1% atk/hp/def
-  const out = {
-    atkPct: l * 1, hpPct: l * 1, defPct: l * 1,
-    critdPct: 0, spdPct: 0, crit: 0, leech: 0, vers: 0, mastery: 0,
-    xpMult: 0, goldMult: 0, dropMult: 0,
-  };
+  // 基础: 每点 +1% 经验/金币
+  const out = { xpMult:l, goldMult:l, dropMult:0 };
   // 已解锁的里程碑叠加
   for (const m of ASCEND_MILESTONES) {
     if (l >= m.lvl) {
@@ -113,7 +108,7 @@ function doAscend() {
     }
     account.ascendMilestones[account.ascendLvl] = true;
   } else {
-    log(`🌟 觉醒 ${account.ascendLvl} 阶 (+1% 全属性)`, 'legend');
+    log(`🌟 觉醒 ${account.ascendLvl} 阶 (+1% 经验与金币)`, 'legend');
   }
   // 坐骑里程碑(觉醒级)
   if (typeof mountOnAscendLvl==='function') mountOnAscendLvl(account.ascendLvl);
@@ -231,15 +226,6 @@ function renderAscend() {
   // 当前总加成
   const b = ascendBonus();
   const bonusLines = [];
-  if (b.atkPct) bonusLines.push(`+${b.atkPct}% 攻击`);
-  if (b.hpPct) bonusLines.push(`+${b.hpPct}% 生命`);
-  if (b.defPct) bonusLines.push(`+${b.defPct}% 防御`);
-  if (b.critdPct) bonusLines.push(`+${b.critdPct}% 暴伤`);
-  if (b.spdPct) bonusLines.push(`+${b.spdPct}% 攻速`);
-  if (b.crit) bonusLines.push(`+${b.crit}% 暴击`);
-  if (b.leech) bonusLines.push(`+${b.leech}% 吸血`);
-  if (b.vers) bonusLines.push(`+${b.vers}% 全能`);
-  if (b.mastery) bonusLines.push(`+${b.mastery} 精通`);
   if (b.xpMult) bonusLines.push(`+${b.xpMult}% 经验`);
   if (b.goldMult) bonusLines.push(`+${b.goldMult}% 金币`);
   if (b.dropMult) bonusLines.push(`+${b.dropMult}% 装备掉率`);
@@ -275,7 +261,7 @@ function renderAscend() {
   root.innerHTML = html;
 }
 
-/* 接入 recomputeStats — 通过把ascend mod合并到talents-like累加 */
+/* 觉醒只提供资源加成,由 stat_rules.js 的 collectResourceBonus 汇总 */
 function collectAscendMod() {
   return ascendBonus();
 }

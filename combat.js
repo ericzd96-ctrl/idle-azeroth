@@ -5870,6 +5870,25 @@ function recomputeStats() {
   let costReduction=0, executeBonus=0, reflectDmg=0;
   let armorPen=0, dodge=0, stunChance=0;   // 趣味天赋:破甲/闪避/击晕
   const talentFx = [];
+  // 所有百分比/扁平加成共用这一个入口;xpMult/goldMult/dropMult 不是属性,由 collectResourceBonus 消费
+  const addMod = (k, v) => {
+    switch (k) {
+      case 'atkPct': atkPct+=v; break;        case 'hpPct': hpPct+=v; break;
+      case 'defPct': defPct+=v; break;        case 'spdPct': spdPct+=v; break;
+      case 'critdPct': critdPct+=v; break;    case 'mpPct': mpPct+=v; break;
+      case 'crit': critFlat+=v; break;        case 'regFlat': regFlat+=v; break;
+      case 'strPct': attrPct.str+=v; break;   case 'agiPct': attrPct.agi+=v; break;
+      case 'intPct': attrPct.int+=v; break;   case 'spiPct': attrPct.spi+=v; break;
+      case 'staPct': attrPct.sta+=v; break;   case 'leech': leech+=v; break;
+      case 'vers': vers+=v; break;            case 'mastery': mastery+=v; break;
+      case 'haste': haste+=v; break;          case 'cdReduction': cdReduction+=v; break;
+      case 'buffDuration': buffDuration+=v; break; case 'extraAtk': extraAtk+=v; break;
+      case 'healBonus': healBonus+=v; break;  case 'dotBonus': dotBonus+=v; break;
+      case 'costReduction': costReduction+=v; break; case 'executeBonus': executeBonus+=v; break;
+      case 'reflectDmg': reflectDmg+=v; break; case 'armorPen': armorPen+=v; break;
+      case 'dodge': dodge+=v; break;          case 'stunChance': stunChance+=v; break;
+    }
+  };
 
   _snapSrc();
   for (const [treeKey, tals] of Object.entries(state.talents)) {
@@ -5889,22 +5908,7 @@ function recomputeStats() {
       }
       if (!t.mod) continue;
       for (const [k, v] of Object.entries(t.mod)) {
-        const total = v * rank;
-        if (k==='atkPct') atkPct+=total; else if (k==='critdPct') critdPct+=total;
-        else if (k==='hpPct') hpPct+=total; else if (k==='defPct') defPct+=total;
-        else if (k==='spdPct') spdPct+=total; else if (k==='mpPct') mpPct+=total;
-        else if (k==='crit') critFlat+=total; else if (k==='regFlat') regFlat+=total;
-        else if (k==='strPct') attrPct.str+=total; else if (k==='agiPct') attrPct.agi+=total;
-        else if (k==='intPct') attrPct.int+=total; else if (k==='spiPct') attrPct.spi+=total;
-        else if (k==='staPct') attrPct.sta+=total;
-        else if (k==='leech') leech+=total; else if (k==='vers') vers+=total;
-        else if (k==='mastery') mastery+=total; else if (k==='cdReduction') cdReduction+=total;
-        else if (k==='buffDuration') buffDuration+=total; else if (k==='extraAtk') extraAtk+=total;
-        else if (k==='healBonus') healBonus+=total; else if (k==='dotBonus') dotBonus+=total;
-        else if (k==='costReduction') costReduction+=total; else if (k==='executeBonus') executeBonus+=total;
-        else if (k==='reflectDmg') reflectDmg+=total;
-        else if (k==='armorPen') armorPen+=total; else if (k==='dodge') dodge+=total;
-        else if (k==='stunChance') stunChance+=total;
+        addMod(k, v * rank);
       }
     }
   }
@@ -5915,289 +5919,15 @@ function recomputeStats() {
     if (!(expire > Date.now())) continue;
     const aura = talentAuraMeta(auraKey);
     if (!aura || !aura.mod) continue;
-    for (const [k, v] of Object.entries(aura.mod)) {
-      if (k==='atkPct') atkPct+=v; else if (k==='critdPct') critdPct+=v;
-      else if (k==='hpPct') hpPct+=v; else if (k==='defPct') defPct+=v;
-      else if (k==='spdPct') spdPct+=v; else if (k==='mpPct') mpPct+=v;
-      else if (k==='crit') critFlat+=v; else if (k==='regFlat') regFlat+=v;
-      else if (k==='strPct') attrPct.str+=v; else if (k==='agiPct') attrPct.agi+=v;
-      else if (k==='intPct') attrPct.int+=v; else if (k==='spiPct') attrPct.spi+=v;
-      else if (k==='staPct') attrPct.sta+=v;
-      else if (k==='leech') leech+=v; else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v; else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='buffDuration') buffDuration+=v; else if (k==='extraAtk') extraAtk+=v;
-      else if (k==='healBonus') healBonus+=v; else if (k==='dotBonus') dotBonus+=v;
-      else if (k==='costReduction') costReduction+=v; else if (k==='executeBonus') executeBonus+=v;
-      else if (k==='reflectDmg') reflectDmg+=v;
-      else if (k==='armorPen') armorPen+=v; else if (k==='dodge') dodge+=v;
-      else if (k==='stunChance') stunChance+=v;
-    }
+    for (const [k, v] of Object.entries(aura.mod)) addMod(k, v);
   }
   _saveSrc('天赋触发');
-  // 永久属性加成(成就奖励)— 接入与 talent.mod 同 schema
-  _snapSrc();
-  if (typeof collectProgressionBonus === 'function') {
-    const p = collectProgressionBonus();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v; else if (k==='critdPct') critdPct+=v;
-      else if (k==='hpPct') hpPct+=v; else if (k==='defPct') defPct+=v;
-      else if (k==='spdPct') spdPct+=v; else if (k==='mpPct') mpPct+=v;
-      else if (k==='crit') critFlat+=v; else if (k==='regFlat') regFlat+=v;
-      else if (k==='strPct') attrPct.str+=v; else if (k==='agiPct') attrPct.agi+=v;
-      else if (k==='intPct') attrPct.int+=v; else if (k==='spiPct') attrPct.spi+=v;
-      else if (k==='staPct') attrPct.sta+=v;
-      else if (k==='leech') leech+=v; else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v; else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='extraAtk') extraAtk+=v; else if (k==='healBonus') healBonus+=v;
-      else if (k==='dotBonus') dotBonus+=v; else if (k==='costReduction') costReduction+=v;
-      else if (k==='executeBonus') executeBonus+=v; else if (k==='reflectDmg') reflectDmg+=v;
-    }
+  // 神器 / 巅峰 / 被动 / 随从:来源清单见 stat_rules.js,其余系统不提供战力
+  for (const src of POWER_SOURCES) {
+    _snapSrc();
+    for (const [k, v] of Object.entries(src.collect() || {})) if (v) addMod(k, v);
+    _saveSrc(src.name);
   }
-  _saveSrc('成就');
-  // 占星命盘 — 星座节点加成, xp/gold/dropMult 由 killMonster 消费
-  _snapSrc();
-  if (typeof collectAstrologyMod === 'function') {
-    const p = collectAstrologyMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v; else if (k==='critdPct') critdPct+=v;
-      else if (k==='hpPct') hpPct+=v; else if (k==='defPct') defPct+=v;
-      else if (k==='spdPct') spdPct+=v; else if (k==='mpPct') mpPct+=v;
-      else if (k==='crit') critFlat+=v; else if (k==='regFlat') regFlat+=v;
-      else if (k==='leech') leech+=v; else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v; else if (k==='haste') haste+=v;
-      else if (k==='cdReduction') cdReduction+=v; else if (k==='buffDuration') buffDuration+=v;
-      else if (k==='dotBonus') dotBonus+=v; else if (k==='costReduction') costReduction+=v;
-      else if (k==='executeBonus') executeBonus+=v; else if (k==='reflectDmg') reflectDmg+=v;
-      else if (k==='armorPen') armorPen+=v; else if (k==='dodge') dodge+=v;
-    }
-  }
-  _saveSrc('占星');
-  // 觉醒(光辉值)加成 — 同 schema 但额外有 xpMult/goldMult/dropMult 由 combat 单独读取
-  _snapSrc();
-  if (typeof collectAscendMod === 'function') {
-    const p = collectAscendMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v; else if (k==='critdPct') critdPct+=v;
-      else if (k==='hpPct') hpPct+=v; else if (k==='defPct') defPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v; else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      // xpMult/goldMult/dropMult 在战斗中单独消费
-    }
-  }
-  _saveSrc('觉醒');
-  // 生活技能 buff(食物/药水)— 同 schema,xpMult/goldMult/dropMult 由 combat 消费
-  _snapSrc();
-  if (typeof collectLifeMod === 'function') {
-    const p = collectLifeMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='regFlat') regFlat+=v;
-      // xpMult/goldMult/dropMult 在 killMonster 消费
-    }
-  }
-  _saveSrc('生活');
-  // 神器 — 同 schema,xpMult/goldMult/dropMult 由 combat 消费
-  _snapSrc();
-  if (typeof collectArtifactMod === 'function') {
-    const p = collectArtifactMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='regFlat') regFlat+=v;
-      else if (k==='strPct') attrPct.str+=v;
-      else if (k==='agiPct') attrPct.agi+=v;
-      else if (k==='intPct') attrPct.int+=v;
-      else if (k==='spiPct') attrPct.spi+=v;
-      else if (k==='staPct') attrPct.sta+=v;
-      else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='buffDuration') buffDuration+=v;
-      else if (k==='extraAtk') extraAtk+=v;
-      else if (k==='healBonus') healBonus+=v;
-      else if (k==='dotBonus') dotBonus+=v;
-      else if (k==='costReduction') costReduction+=v;
-      else if (k==='executeBonus') executeBonus+=v;
-      else if (k==='reflectDmg') reflectDmg+=v;
-      else if (k==='armorPen') armorPen+=v;
-      else if (k==='dodge') dodge+=v;
-      else if (k==='stunChance') stunChance+=v;
-    }
-  }
-  _saveSrc('神器');
-  // 幻象挑战能力 — 同 schema，仅在幻象挑战中生效
-  _snapSrc();
-  if (typeof collectRoguelikeMod === 'function') {
-    const p = collectRoguelikeMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='regFlat') regFlat+=v;
-      else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='extraAtk') extraAtk+=v;
-      else if (k==='healBonus') healBonus+=v;
-      else if (k==='dotBonus') dotBonus+=v;
-      else if (k==='costReduction') costReduction+=v;
-      else if (k==='executeBonus') executeBonus+=v;
-      else if (k==='reflectDmg') reflectDmg+=v;
-      else if (k==='armorPen') armorPen+=v;
-      else if (k==='dodge') dodge+=v;
-      else if (k==='stunChance') stunChance+=v;
-    }
-  }
-  _saveSrc('幻象');
-  // 坐骑 — 同 schema
-  _snapSrc();
-  if (typeof collectMountMod === 'function') {
-    const p = collectMountMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-    }
-  }
-  _saveSrc('坐骑');
-  // 竞技场(PvP 段位 + 荣誉商店)— 同 schema
-  _snapSrc();
-  if (typeof collectArenaMod === 'function') {
-    const p = collectArenaMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='extraAtk') extraAtk+=v;
-      else if (k==='costReduction') costReduction+=v;
-    }
-  }
-  _saveSrc('竞技场');
-  // 公会科技/成员(账号共享)— 同 schema,xpMult/goldMult/dropMult 由 killMonster 消费
-  _snapSrc();
-  if (typeof collectGuildMod === 'function') {
-    const p = collectGuildMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      // xpMult/goldMult/dropMult 在 killMonster 消费
-    }
-  }
-  _saveSrc('公会');
-  // 巅峰系统(满级无限成长)— 标准 schema,xp/gold/dropMult 由 killMonster 消费
-  _snapSrc();
-  if (typeof collectParagonMod === 'function') {
-    const p = collectParagonMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='regFlat') regFlat+=v;
-      else if (k==='cdReduction') cdReduction+=v;
-      else if (k==='extraAtk') extraAtk+=v;
-      else if (k==='healBonus') healBonus+=v;
-      else if (k==='dotBonus') dotBonus+=v;
-      else if (k==='costReduction') costReduction+=v;
-      else if (k==='executeBonus') executeBonus+=v;
-      else if (k==='reflectDmg') reflectDmg+=v;
-      else if (k==='armorPen') armorPen+=v;
-      else if (k==='dodge') dodge+=v;
-      else if (k==='stunChance') stunChance+=v;
-      // xpMult/goldMult/dropMult 在 killMonster 消费
-    }
-  }
-  _saveSrc('巅峰');
-  // 被动技能(按等级解锁)— 同 schema
-  _snapSrc();
-  if (typeof collectPassiveMod === 'function') {
-    const p = collectPassiveMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-    }
-  }
-  _saveSrc('被动');
-  // 随从(专属/定位/收藏/羁绊)— 同 schema(额外含 regFlat)
-  _snapSrc();
-  if (typeof collectCompanionMod === 'function') {
-    const p = collectCompanionMod();
-    for (const [k, v] of Object.entries(p)) {
-      if (!v) continue;
-      if (k==='atkPct') atkPct+=v;
-      else if (k==='hpPct') hpPct+=v;
-      else if (k==='defPct') defPct+=v;
-      else if (k==='critdPct') critdPct+=v;
-      else if (k==='spdPct') spdPct+=v;
-      else if (k==='crit') critFlat+=v;
-      else if (k==='leech') leech+=v;
-      else if (k==='vers') vers+=v;
-      else if (k==='mastery') mastery+=v;
-      else if (k==='regFlat') regFlat+=v;
-    }
-  }
-  _saveSrc('随从');
   for (const k of Object.keys(attrs)) attrs[k] = Math.floor(attrs[k] * (1 + attrPct[k]/100));
   state._attrs = attrs;
 
@@ -7547,8 +7277,9 @@ function spawnDungeonMonster(){
   const _tm = DG_TIER_MON[_dgTier];
   if (_tm) {
     const m = isBoss ? (isFinalBoss ? _tm.final : _tm.boss) : _tm.trash;
-    mon.hpMax = Math.floor(mon.hpMax * m.hp); mon.hp = mon.hpMax;
-    mon.atk = Math.floor(mon.atk * m.atk);
+    const tune = GameBalanceRules.dungeonTierTuning(_dgTier);
+    mon.hpMax = Math.floor(mon.hpMax * m.hp * tune.hp); mon.hp = mon.hpMax;
+    mon.atk = Math.floor(mon.atk * m.atk * tune.atk);
     mon.def = Math.floor(mon.def * m.def);
     if (_dgTier >= 2) {   // 团本/史诗团本额外给奖励(英雄本的回报来自更高品质装备梯队)
       mon.goldReward = Math.floor(mon.goldReward * (isBoss ? 1.5 : 1.25));
@@ -10689,8 +10420,6 @@ function tickBattle(now){
     let ap=state.hero.atk;
     if(state.hero.executeBonus>0&&mon.hp<mon.hpMax*0.3)ap=Math.floor(ap*(1+state.hero.executeBonus/100));
     if(state.hero.vers>0)ap=Math.floor(ap*(1+state.hero.vers/100));
-    const zb=(typeof progressionCombatBonus==='function')?progressionCombatBonus(mon.name):{dmgMult:1};
-    if(zb.dmgMult!==1)ap=Math.floor(ap*zb.dmgMult);
     ap=Math.floor(ap*masteryDmgMult());   // 精通:伤害增幅(dmgAmp 专精)
     const autoArtifactFx = activeArtifactDamageFx(mon, null);
     if(autoArtifactFx.length) artifactProcVisual(autoArtifactFx[0], mon, { now, target:'monster', tag:'auto' });
@@ -10956,37 +10685,12 @@ function onMonsterDeath(mon){
       }
     }
   }
-  // 声望/图鉴/最高伤害等加成
-  const bonus=(typeof progressionCombatBonus==='function')?progressionCombatBonus(mon.name):{xpMult:1,goldMult:1,dropMult:1,dmgMult:1};
-  // 觉醒里程碑的 xpMult/goldMult/dropMult 是百分比加成,这里乘进去
-  const ab=(typeof collectAscendMod==='function')?collectAscendMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (ab.xpMult||0)/100;
-  bonus.goldMult*= 1 + (ab.goldMult||0)/100;
-  bonus.dropMult*= 1 + (ab.dropMult||0)/100;
-  const lb=(typeof collectLifeMod==='function')?collectLifeMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (lb.xpMult||0)/100;
-  bonus.goldMult*= 1 + (lb.goldMult||0)/100;
-  bonus.dropMult*= 1 + (lb.dropMult||0)/100;
-  const af=(typeof collectArtifactMod==='function')?collectArtifactMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (af.xpMult||0)/100;
-  bonus.goldMult*= 1 + (af.goldMult||0)/100;
-  bonus.dropMult*= 1 + (af.dropMult||0)/100;
-  const mm=(typeof collectMountMod==='function')?collectMountMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (mm.xpMult||0)/100;
-  bonus.goldMult*= 1 + (mm.goldMult||0)/100;
-  bonus.dropMult*= 1 + (mm.dropMult||0)/100;
-  const gm=(typeof collectGuildMod==='function')?collectGuildMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (gm.xpMult||0)/100;
-  bonus.goldMult*= 1 + (gm.goldMult||0)/100;
-  bonus.dropMult*= 1 + (gm.dropMult||0)/100;
-  const pgm=(typeof collectParagonMod==='function')?collectParagonMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (pgm.xpMult||0)/100;
-  bonus.goldMult*= 1 + (pgm.goldMult||0)/100;
-  bonus.dropMult*= 1 + (pgm.dropMult||0)/100;
-  const astm=(typeof collectAstrologyMod==='function')?collectAstrologyMod():{xpMult:0,goldMult:0,dropMult:0};
-  bonus.xpMult  *= 1 + (astm.xpMult||0)/100;
-  bonus.goldMult*= 1 + (astm.goldMult||0)/100;
-  bonus.dropMult*= 1 + (astm.dropMult||0)/100;
+  // 声望/图鉴/副本专精按目标与场景计算;其余系统的经验/金币/掉率先相加再乘一次
+  const bonus=(typeof progressionCombatBonus==='function')?progressionCombatBonus(mon.name):{xpMult:1,goldMult:1,dropMult:1};
+  const resBonus=collectResourceBonus();
+  bonus.xpMult  *= 1 + resBonus.xpMult/100;
+  bonus.goldMult*= 1 + resBonus.goldMult/100;
+  bonus.dropMult*= 1 + resBonus.dropMult/100;
   const olp=overLevelPenalty(mon);   // 越级惩罚(对级=1)
   let xp=calcXP(mon);xp=Math.floor(xp*bonus.xpMult);
   const worldLocalBonus = (state.mode === 'world' || state.mode === 'boss') && typeof worldRenownBonuses === 'function'

@@ -46,7 +46,22 @@
     return [0, 0.55, 0.60, 0.65, 0.72, 0.78, 0.84, 0.90, 0.95, 1][heroLevel];
   }
 
+  /* 高难副本怪物系数(乘在 DG_TIER_MON 之上)。
+     战力收敛到装备/天赋/随从/巅峰后,原数值对应的约 5 倍杂项战力已不存在,因此按档下调。
+     1=英雄 4=史诗5人 2=团本 3=史诗团本 */
+  const DUNGEON_TIER_TUNING = {
+    1: { hp:0.45, atk:0.50 },
+    4: { hp:0.38, atk:0.40 },
+    2: { hp:0.27, atk:0.29 },
+    3: { hp:0.27, atk:0.28 },
+  };
+  function dungeonTierTuning(tier) {
+    return DUNGEON_TIER_TUNING[tier] || { hp:1, atk:1 };
+  }
+
   const rules = Object.freeze({
+    DUNGEON_TIER_TUNING,
+    dungeonTierTuning,
     NEW_PLAYER_PROTECTION_MAX_LEVEL,
     wildMonsterHpMultiplier,
     worldPackSize,

@@ -4,8 +4,8 @@
    规则:
    - account.mounts = { key: { obtained:true, fav?:bool } } 账号共享
    - state.activeMount = key 当前出战(每角色可选不同)
-   - 收藏被动: 每拥有 1 只 +0.5% 金币, +0.5% 掉率, +0.2% 攻击(账号)
-   - 当前坐骑: 提供该坐骑定义的 mod
+   - 收藏被动: 每拥有 1 只 +0.2% 金币, +0.1% 掉率(账号)
+   - 当前坐骑: 按品质提供金币/掉率,见 stat_rules.js 的 MOUNT_TIER_BONUS(加载期覆盖下方 mod)
    - 来源: 起始坐骑 / 无尽塔里程碑 / 世界Boss / 觉醒 / 商店
    ========================================================= */
 
@@ -68,16 +68,15 @@ if (typeof globalThis !== 'undefined') {
   globalThis.WORLD_BOSS_MOUNT_DROPS = WORLD_BOSS_MOUNT_DROPS;
 }
 
-/* 坐骑收藏里程碑(拥有 N 只自动激活;mod 在 collectMountMod 直接加,不被 spd_tuning 剥离,
-   故可用 critdPct 等;避免 spdPct(里程碑不在 walk 容器,不会被归一化)) */
+/* 坐骑收藏里程碑(拥有 N 只自动激活) */
 const MOUNT_MILESTONES = [
-  { n:5,  mod:{ atkPct:3, hpPct:3 } },
-  { n:10, mod:{ atkPct:5, hpPct:5, critdPct:8 } },
-  { n:15, mod:{ atkPct:8, hpPct:8, critdPct:12, goldMult:10 } },
-  { n:18, mod:{ atkPct:12, hpPct:12, critdPct:15, dropMult:15 }, title:'坐骑大师' },
-  { n:30, mod:{ atkPct:16, hpPct:16, critdPct:20, dropMult:20 }, title:'珍兽收藏家' },
-  { n:50, mod:{ atkPct:22, hpPct:22, defPct:8, mastery:12, dropMult:30 }, title:'百骑统御者' },
-  { n:75, mod:{ atkPct:30, hpPct:30, defPct:12, mastery:20, dropMult:45 }, title:'群星驭者' },
+  { n:5,  mod:{ goldMult:2 } },
+  { n:10, mod:{ goldMult:2, dropMult:2 } },
+  { n:15, mod:{ xpMult:3 } },
+  { n:18, mod:{ dropMult:3 }, title:'坐骑大师' },
+  { n:30, mod:{ goldMult:4 }, title:'珍兽收藏家' },
+  { n:50, mod:{ dropMult:5 }, title:'百骑统御者' },
+  { n:75, mod:{ xpMult:5, goldMult:5, dropMult:5 }, title:'群星驭者' },
 ];
 
 const MOUNT_TIER = {
@@ -177,9 +176,7 @@ function mountCheckReputation() {
 /* ---------- 加成 ---------- */
 function collectMountMod() {
   ensureMountState();
-  const out = { atkPct:0, hpPct:0, defPct:0, spdPct:0, critdPct:0,
-                crit:0, leech:0, vers:0, mastery:0,
-                xpMult:0, goldMult:0, dropMult:0 };
+  const out = { xpMult:0, goldMult:0, dropMult:0 };
   // 当前坐骑
   if (state.activeMount) {
     const m = MOUNTS.find(x => x.key === state.activeMount);
@@ -190,9 +187,8 @@ function collectMountMod() {
   // 收藏被动(线性)
   const ownedCount = Object.values(account.mounts||{}).filter(m => m && m.obtained).length;
   if (ownedCount > 0) {
-    out.atkPct  += ownedCount * 0.2;
-    out.goldMult += ownedCount * 0.5;
-    out.dropMult += ownedCount * 0.5;
+    out.goldMult += ownedCount * 0.2;
+    out.dropMult += ownedCount * 0.1;
   }
   // 收藏里程碑(达标自动激活)
   for (const ms of MOUNT_MILESTONES) {
@@ -240,7 +236,7 @@ function renderMounts() {
   let html = `<div class="ascend-box">
     <div style="font-weight:bold">🐎 坐骑收藏 <span class="muted" style="font-size:11px">(账号共享)</span></div>
     <div class="muted" style="font-size:11px;margin:4px 0">已收集 <b style="color:var(--accent)">${ownedCount}</b>/${total}</div>
-    <div class="muted" style="font-size:10px">收藏被动: +${(ownedCount*0.2).toFixed(1)}% 攻击 · +${(ownedCount*0.5).toFixed(1)}% 金币 · +${(ownedCount*0.5).toFixed(1)}% 掉率</div>`;
+    <div class="muted" style="font-size:10px">收藏被动: +${(ownedCount*0.2).toFixed(1)}% 金币 · +${(ownedCount*0.1).toFixed(1)}% 掉率</div>`;
   // 收藏里程碑
   html += `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">`;
   for (const ms of MOUNT_MILESTONES) {

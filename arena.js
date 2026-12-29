@@ -9,29 +9,23 @@
 
 const ARENA_TIERS = [
   { key:'unranked', name:'未定级', icon:'🎗️', min:0,    mod:{}, reward:{} },
-  { key:'bronze',   name:'青铜',   icon:'🥉', min:100,  mod:{atkPct:2, hpPct:2}, reward:{ honor:300, seals:2, essence:2 } },
-  { key:'silver',   name:'白银',   icon:'🥈', min:300,  mod:{atkPct:4, hpPct:4}, reward:{ honor:600, seals:3, essence:3 } },
-  { key:'gold',     name:'黄金',   icon:'🥇', min:600,  mod:{atkPct:6, hpPct:6, crit:2}, reward:{ honor:1000, seals:5, gem:5 } },
-  { key:'plat',     name:'铂金',   icon:'💠', min:1000, mod:{atkPct:8, hpPct:8, crit:3, critdPct:5}, reward:{ honor:1600, seals:7, gem:8, essence:5 } },
-  { key:'diamond',  name:'钻石',   icon:'💎', min:1500, mod:{atkPct:10, hpPct:10, defPct:5, crit:4, critdPct:8, vers:3}, reward:{ honor:2400, seals:10, gem:12, essence:8 } },
-  { key:'master',   name:'大师',   icon:'🏆', min:2100, mod:{atkPct:13, hpPct:13, defPct:8, crit:5, critdPct:10, vers:4}, reward:{ honor:3600, seals:14, gem:18, essence:12 } },
-  { key:'glad',     name:'角斗士', icon:'⚔️', min:2700, mod:{atkPct:16, hpPct:16, defPct:10, crit:6, critdPct:14, vers:5, leech:3}, reward:{ honor:5200, seals:20, gem:30, essence:18, tickets:1 } },
+  { key:'bronze',   name:'青铜',   icon:'🥉', min:100,  mod:{goldMult:1}, reward:{ honor:300, seals:2, essence:2 } },
+  { key:'silver',   name:'白银',   icon:'🥈', min:300,  mod:{goldMult:2}, reward:{ honor:600, seals:3, essence:3 } },
+  { key:'gold',     name:'黄金',   icon:'🥇', min:600,  mod:{goldMult:3, dropMult:1}, reward:{ honor:1000, seals:5, gem:5 } },
+  { key:'plat',     name:'铂金',   icon:'💠', min:1000, mod:{goldMult:4, dropMult:2}, reward:{ honor:1600, seals:7, gem:8, essence:5 } },
+  { key:'diamond',  name:'钻石',   icon:'💎', min:1500, mod:{goldMult:6, dropMult:3}, reward:{ honor:2400, seals:10, gem:12, essence:8 } },
+  { key:'master',   name:'大师',   icon:'🏆', min:2100, mod:{goldMult:8, dropMult:4}, reward:{ honor:3600, seals:14, gem:18, essence:12 } },
+  { key:'glad',     name:'角斗士', icon:'⚔️', min:2700, mod:{goldMult:10, dropMult:6}, reward:{ honor:5200, seals:20, gem:30, essence:18, tickets:1 } },
 ];
 
 const ARENA_VENDOR = [
-  { key:'wpn',  name:'角斗武器精通', icon:'🗡️', desc:'+1% 攻击 / 级', stat:'atkPct',  per:1, max:20, baseCost:2000 },
-  { key:'res',  name:'角斗韧性',     icon:'🛡️', desc:'+1% 生命 / 级', stat:'hpPct',   per:1, max:20, baseCost:2000 },
-  { key:'bul',  name:'角斗壁垒',     icon:'🧱', desc:'+2% 防御 / 级', stat:'defPct',  per:2, max:10, baseCost:3000 },
-  { key:'let',  name:'角斗致命',     icon:'💥', desc:'+2% 暴伤 / 级', stat:'critdPct',per:2, max:15, baseCost:2500 },
-  { key:'ver',  name:'角斗全能',     icon:'✴️', desc:'+1 全能 / 级',  stat:'vers',    per:1, max:10, baseCost:4000 },
+  { key:'spoils', name:'角斗赏金', icon:'💰', desc:'+1% 金币 / 级', stat:'goldMult', per:1, max:10, baseCost:3000 },
+  { key:'lore',   name:'角斗见闻', icon:'📖', desc:'+1% 经验 / 级', stat:'xpMult',   per:1, max:10, baseCost:3000 },
 ];
 
 const ARENA_ARSENAL = [
-  { key:'tempo',   name:'竞技节奏', icon:'⏱️', desc:'+2% 技能急速 / 级', stat:'cdReduction', per:2, max:6, baseCost:5 },
-  { key:'assault', name:'压制战法', icon:'⚔️', desc:'+2% 额外攻击 / 级', stat:'extraAtk', per:2, max:6, baseCost:6 },
-  { key:'siphon',  name:'鲜血虹吸', icon:'🩸', desc:'+1% 吸血 / 级',   stat:'leech', per:1, max:8, baseCost:6 },
-  { key:'focus',   name:'冷酷算计', icon:'🎯', desc:'+1 精通 / 级',     stat:'mastery', per:1, max:8, baseCost:5 },
-  { key:'reserve', name:'战术节能', icon:'🔋', desc:'+2% 减耗 / 级',   stat:'costReduction', per:2, max:5, baseCost:7 },
+  { key:'trophy', name:'征服战利', icon:'🎁', desc:'+1% 掉率 / 级', stat:'dropMult', per:1, max:10, baseCost:5 },
+  { key:'tribute', name:'征服贡金', icon:'🪙', desc:'+1% 金币 / 级', stat:'goldMult', per:1, max:10, baseCost:5 },
 ];
 
 const ARENA_DAILY_REWARDS = [
@@ -801,11 +795,7 @@ function arenaBuyArsenal(key) {
 }
 
 function collectArenaMod() {
-  const out = {
-    atkPct:0, hpPct:0, defPct:0, spdPct:0, critdPct:0,
-    crit:0, leech:0, vers:0, mastery:0, cdReduction:0, extraAtk:0, costReduction:0,
-    xpMult:0, goldMult:0, dropMult:0
-  };
+  const out = { xpMult:0, goldMult:0, dropMult:0 };
   if (!state || !state.arena) return out;
   const tier = arenaTierFor(state.arena.rating);
   for (const [k, v] of Object.entries(tier.mod || {})) out[k] = (out[k] || 0) + v;

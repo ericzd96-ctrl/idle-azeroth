@@ -426,11 +426,11 @@ const ACHIEVEMENTS = [
 
 /* ============ 图鉴 ============ */
 /* state.bestiary = { "🐺野狼幼崽": count, ... } */
-/* 每个怪物分三档,达到给该怪物的 dmg/xp 永久百分比加成 */
+/* 每个怪物分三档,达到后击杀该怪物获得更多经验 */
 const BESTIARY_TIERS = [
-  { count:100,    label:'熟悉',   dmgBonus:1, xpBonus:1 },
-  { count:1000,   label:'精通',   dmgBonus:3, xpBonus:2 },
-  { count:10000,  label:'宿敌',   dmgBonus:6, xpBonus:4 },
+  { count:100,    label:'熟悉',   xpBonus:1 },
+  { count:1000,   label:'精通',   xpBonus:2 },
+  { count:10000,  label:'宿敌',   xpBonus:4 },
 ];
 function getBestiaryTier(killCount) {
   let best = null;
@@ -440,7 +440,7 @@ function getBestiaryTier(killCount) {
 function bestiaryBonusFor(mobName) {
   const c = (accEns().bestiary||{})[mobName] || 0;
   const t = getBestiaryTier(c);
-  return t ? { dmgPct:t.dmgBonus, xpPct:t.xpBonus } : { dmgPct:0, xpPct:0 };
+  return t ? { xpPct:t.xpBonus } : { xpPct:0 };
 }
 
 /* ============ 声望 ============ */
@@ -454,12 +454,12 @@ const REPUTATION_FACTIONS = {
   '龙岛':   { icon:'🐲', color:'#22d3ee' },
 };
 const REPUTATION_TIERS = [
-  { rep:0,      name:'冷漠',   xpPct:0,  goldPct:0, dropPct:0, dmgPct:0 },
-  { rep:1000,   name:'中立',   xpPct:3,  goldPct:0, dropPct:0, dmgPct:0 },
-  { rep:5000,   name:'友善',   xpPct:5,  goldPct:5, dropPct:0, dmgPct:0 },
-  { rep:15000,  name:'尊敬',   xpPct:8,  goldPct:8, dropPct:5, dmgPct:0 },
-  { rep:40000,  name:'崇敬',   xpPct:10, goldPct:10,dropPct:10,dmgPct:5 },
-  { rep:100000, name:'崇拜',   xpPct:15, goldPct:15,dropPct:15,dmgPct:10 },
+  { rep:0,      name:'冷漠',   xpPct:0,  goldPct:0, dropPct:0 },
+  { rep:1000,   name:'中立',   xpPct:3,  goldPct:0, dropPct:0 },
+  { rep:5000,   name:'友善',   xpPct:5,  goldPct:5, dropPct:0 },
+  { rep:15000,  name:'尊敬',   xpPct:8,  goldPct:8, dropPct:5 },
+  { rep:40000,  name:'崇敬',   xpPct:10, goldPct:10,dropPct:10 },
+  { rep:100000, name:'崇拜',   xpPct:15, goldPct:15,dropPct:15 },
 ];
 function getRepTier(rep) {
   let best = REPUTATION_TIERS[0];
@@ -499,11 +499,11 @@ function claimRepCache(fac) {
 /* 获取当前地图所在势力的加成 */
 function progressionZoneMultiplier() {
   const map = (typeof getMap==='function') ? getMap() : null;
-  if (!map) return { xpPct:0, goldPct:0, dropPct:0, dmgPct:0 };
+  if (!map) return { xpPct:0, goldPct:0, dropPct:0 };
   const fac = map.faction;
   const rep = (accEns().reputation||{})[fac] || 0;
   const t = getRepTier(rep);
-  return { xpPct:t.xpPct, goldPct:t.goldPct, dropPct:t.dropPct, dmgPct:t.dmgPct };
+  return { xpPct:t.xpPct, goldPct:t.goldPct, dropPct:t.dropPct };
 }
 
 /* ============ 永久属性加成(成就奖励 + 赛季奖励,全部在 account) ============ */
@@ -604,7 +604,6 @@ function collectDungeonMasteryMod() {
     xpMult: Math.min(25, totalLevel * 0.45),
     goldMult: Math.min(30, totalLevel * 0.55),
     dropMult: Math.min(16, totalLevel * 0.25),
-    dmgPct: Math.min(24, totalLevel * 0.35),
     totalLevel,
   };
 }
@@ -634,7 +633,7 @@ function renderDungeonMasteryPanel() {
   root.innerHTML = `<div class="dungeon-mastery-panel">
     <div class="dungeon-mastery-title">
       <span>📚 副本专精档案</span>
-      <span class="muted">总等级 ${mod.totalLevel} · 副本内 XP +${mod.xpMult.toFixed(1)}% · 金币 +${mod.goldMult.toFixed(1)}% · 掉率 +${mod.dropMult.toFixed(1)}% · 伤害 +${mod.dmgPct.toFixed(1)}%</span>
+      <span class="muted">总等级 ${mod.totalLevel} · 副本内 XP +${mod.xpMult.toFixed(1)}% · 金币 +${mod.goldMult.toFixed(1)}% · 掉率 +${mod.dropMult.toFixed(1)}%</span>
     </div>
     <div class="dungeon-mastery-grid">${rows}</div>
   </div>`;
@@ -766,7 +765,7 @@ function claimAchievement(key) {
   if (r.gem)  parts.push(r.gem+'💎');
   if (r.honor)parts.push(r.honor+'🏅');
   if (r.title)parts.push('称号「'+r.title+'」');
-  if (r.stat) parts.push('+永久属性');
+  if (r.stat) parts.push(Object.entries(r.stat).map(([k,v])=>fmtMod(k, v)).join(' '));
   log(`🎁 领取 [${a.name}] 奖励: ${parts.join(' ')}`, 'legend');
   if (typeof recomputeStats==='function') recomputeStats();
   markDirty('progression','hero');
@@ -879,7 +878,7 @@ function renderBesSubtab() {
   for (const [name, n] of entries) {
     const t = getBestiaryTier(n);
     const next = BESTIARY_TIERS.find(x=>n<x.count);
-    const tierTxt = t ? `<span class="r-${t.dmgBonus>=6?'epic':(t.dmgBonus>=3?'rare':'uncommon')}">${t.label} +${t.dmgBonus}%伤害 +${t.xpBonus}%经验</span>` : '<span class="muted">未熟悉</span>';
+    const tierTxt = t ? `<span class="r-${t.xpBonus>=4?'epic':(t.xpBonus>=2?'rare':'uncommon')}">${t.label} +${t.xpBonus}%经验</span>` : '<span class="muted">未熟悉</span>';
     const nextTxt = next ? `<span class="muted">下阶 ${fmt(next.count)}</span>` : `<span class="r-legend">极致</span>`;
     html += `<div class="bes-item">
       <div class="bes-name">${name}</div>
@@ -899,7 +898,7 @@ function renderRepSubtab() {
     const rep = acc.reputation[curFac]||0;
     const t = getRepTier(rep);
     const curIcon = (typeof symbolIcon === 'function') ? symbolIcon(REPUTATION_FACTIONS[curFac]?.icon || '', 16, curFac, REPUTATION_FACTIONS[curFac]?.icon || '') : (REPUTATION_FACTIONS[curFac]?.icon || '');
-    html += `<div class="prog-summary muted">当前地图势力: <b>${curIcon} ${curFac}</b> · 阶级 <span style="color:var(--gold)">${t.name}</span> · 加成: +${t.xpPct}%XP +${t.goldPct}%金币 +${t.dropPct}%掉率 +${t.dmgPct}%伤害 (所有角色合并)</div>`;
+    html += `<div class="prog-summary muted">当前地图势力: <b>${curIcon} ${curFac}</b> · 阶级 <span style="color:var(--gold)">${t.name}</span> · 加成: +${t.xpPct}%XP +${t.goldPct}%金币 +${t.dropPct}%掉率 (所有角色合并)</div>`;
   }
   html += '<div class="rep-list">';
   for (const [fac, info] of Object.entries(REPUTATION_FACTIONS)) {
@@ -916,7 +915,7 @@ function renderRepSubtab() {
         <span style="color:var(--gold);font-size:11px">${t.name} ${nxtTxt}</span>
       </div>
       <div class="bar xp" style="height:7px;margin:3px 0"><i style="width:${pct}%;background:${info.color}"></i></div>
-      <div class="muted" style="font-size:11px">+${t.xpPct}%XP · +${t.goldPct}%金 · +${t.dropPct}%掉率 · +${t.dmgPct}%伤害</div>
+      <div class="muted" style="font-size:11px">+${t.xpPct}%XP · +${t.goldPct}%金 · +${t.dropPct}%掉率</div>
       ${rep >= repExaltedRep() ? (() => {
         const avail = repCachesAvailable(fac);
         const toNext = REP_CACHE_STEP - ((rep - repExaltedRep()) % REP_CACHE_STEP);
@@ -931,16 +930,15 @@ function renderRepSubtab() {
 }
 
 /* ============ 把图鉴/声望/永久属性接入战斗 ============ */
-/* 返回 (xpMult, goldMult, dropMult, dmgMult) for current mob */
+/* 返回 (xpMult, goldMult, dropMult) for current mob */
 function progressionCombatBonus(mobName) {
   const z = progressionZoneMultiplier();
   const b = bestiaryBonusFor(mobName||'');
   const dungeonActive = state && (state.mode === 'dungeon' || state.mode === 'mythic');
-  const dm = dungeonActive && typeof collectDungeonMasteryMod === 'function' ? collectDungeonMasteryMod() : {xpMult:0,goldMult:0,dropMult:0,dmgPct:0};
+  const dm = dungeonActive && typeof collectDungeonMasteryMod === 'function' ? collectDungeonMasteryMod() : {xpMult:0,goldMult:0,dropMult:0};
   return {
     xpMult:  1 + (z.xpPct + b.xpPct + dm.xpMult) / 100,
     goldMult:1 + (z.goldPct + dm.goldMult) / 100,
     dropMult:1 + (z.dropPct + dm.dropMult) / 100,
-    dmgMult: 1 + (z.dmgPct + b.dmgPct + dm.dmgPct) / 100,
   };
 }

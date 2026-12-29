@@ -67,7 +67,7 @@ function collectNextGoals() {
     if (typeof guildRefreshDaily === 'function') guildRefreshDaily();
     const g = ensureGuildState();
     if (g && GUILD_DONATIONS.some(d => !g.donatedKeys.includes(d.key) && Object.entries(d.cost).every(([r, a]) => (account[r] || 0) >= a)))
-      goals.push({ prio: 55, icon: '🏰', text: '公会今日还能捐献,攒贡献点换永久加成', tab: 'guild' });
+      goals.push({ prio: 55, icon: '🏰', text: '公会今日还能捐献,攒贡献点换经验、金币与掉率加成', tab: 'guild' });
   }
 
   // 任务已完成可领奖

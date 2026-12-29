@@ -44,13 +44,7 @@ function ensurePhaseDivingState() {
 
 function phaseWrapBonus() {
   const rank = ensurePhaseDivingState().wrapsRank || 1;
-  return {
-    atkPct: rank * 2,
-    hpPct: rank * 2,
-    defPct: rank * 1.5,
-    mastery: Math.max(0, rank - 1) * 1.2,
-    haste: Math.max(0, rank - 1) * 0.8
-  };
+  return { xpMult: rank, goldMult: rank, dropMult: Math.max(0, rank - 1) };
 }
 
 function phaseInstabilityLevel() {
@@ -158,7 +152,7 @@ function phaseUpgradeWraps() {
   p.wrapsRank += 1;
   p.instability = Math.min(60, (p.instability || 0) + 2);
   if (typeof recomputeStats === 'function') recomputeStats();
-  if (typeof log === 'function') log(`🧣 Reshii Wraps 升至 Rank ${p.wrapsRank},角色属性提升,相位不稳定+2`, 'legend');
+  if (typeof log === 'function') log(`🧣 Reshii Wraps 升至 Rank ${p.wrapsRank},资源加成提升,相位不稳定+2`, 'legend');
   if (typeof saveState === 'function') saveState();
   if (typeof markDirty === 'function') markDirty('events', 'hero', 'dungeon');
   return true;
@@ -200,7 +194,7 @@ function renderPhaseDivingSub() {
       <div><div class="phase-bar-label"><span>相位稳定度</span><span>${p.stability || 0}/${stabilityMax}</span></div><div class="bar xp phase-stability"><i style="width:${stabilityPct}%"></i></div></div>
       <div><div class="phase-bar-label"><span>周常进度</span><span>${p.weekly || 0}/${PHASE_WEEKLY_GOAL}</span></div><div class="bar xp phase-weekly"><i style="width:${weeklyPct}%"></i></div></div>
     </div>
-    <div class="phase-note">斗篷属性: 攻击+${bonus.atkPct}% · 生命+${bonus.hpPct}% · 防御+${bonus.defPct}% · 精通+${bonus.mastery.toFixed(1)}。不稳定会强化卡雷什副本与雷沙诺尔。</div>
+    <div class="phase-note">斗篷加成: 经验+${bonus.xpMult}% · 金币+${bonus.goldMult}% · 掉率+${bonus.dropMult}%。不稳定会强化卡雷什副本与雷沙诺尔。</div>
     <div class="phase-actions">
       <button data-action="phasescout" class="${(p.stability || 0) >= 12 ? 'primary' : ''}" ${(p.stability || 0) >= 12 ? '' : 'disabled'}>相位巡游</button>
       <button data-action="phaseweekly" class="${(p.weekly || 0) >= PHASE_WEEKLY_GOAL && !p.weeklyClaimed ? 'gold' : ''}" ${(p.weekly || 0) >= PHASE_WEEKLY_GOAL && !p.weeklyClaimed ? '' : 'disabled'}>${p.weeklyClaimed ? '周常已领' : '领取周常'}</button>

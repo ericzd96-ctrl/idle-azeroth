@@ -185,7 +185,7 @@ function renderClassOrderSubtab() {
   const clsName = (typeof CLASSES !== 'undefined' && CLASSES[clsKey]?.name) || clsKey;
   return `<div class="prog-summary muted">
       ${theme.icon} <b style="color:${theme.color}">${theme.hall}</b> · 当前职业 ${clsName} · 委托 <b>${claimed}/${missions.length}</b> · 全账号 <b>${totalClaimed}/${classOrderAllMissions().length}</b> · 可领取 <b style="color:var(--legend)">${ready}</b>
-      <div style="font-size:10px;margin-top:3px">每个职业 5 条委托,切换到对应职业后可领取。奖励含资源、永久属性与职业称号。</div>
+      <div style="font-size:10px;margin-top:3px">每个职业 5 条委托,切换到对应职业后可领取。奖励含资源与职业称号。</div>
     </div>
     <div class="class-order-grid">${missions.map(renderClassOrderMission).join('')}</div>`;
 }

@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    - 世界Boss: 阶段守关 + 终局巨型怪物,8h CD,掉橙装碎片+精华
    - 日常: 每日3条随机任务,完成给资源,7连解周宝箱
-   - 赛季: 14天一赛季,从战斗中累计积分,段位结算给永久属性+称号
+   - 赛季: 14天一赛季,从战斗中累计积分,段位结算给永久资源加成+称号
    ========================================================= */
 
 /* ============ 世界Boss / 阶段守关 / 稀有精英 ============ */
@@ -305,8 +305,8 @@ function currentXpGate() {
 const WORLD_BOSS_STAGE_HP_BUFF = 2.55;
 const WORLD_BOSS_STAGE_ATK_BUFF = 1.20;
 const WORLD_BOSS_STAGE_DEF_BUFF = 1.08;
-const WORLD_BOSS_APEX_HP_BUFF = 10.2;
-const WORLD_BOSS_APEX_ATK_BUFF = 5.9;
+const WORLD_BOSS_APEX_HP_BUFF = 5.0;    // 战力收敛到四个来源后由 10.2 下调
+const WORLD_BOSS_APEX_ATK_BUFF = 1.9;   // 同上,由 5.9 下调
 const WORLD_BOSS_APEX_DEF_BUFF = 2.35;
 function buildWorldBossMonsterData(wb) {
   const boss = wb || {};
@@ -754,12 +754,12 @@ function claimWeeklyChest() {
 const SEASON_DAYS = 14;
 const SEASON_TIERS = [
   { key:'iron',    name:'青铜',   minPts:0,      icon:'🥉', stat:null },
-  { key:'silver',  name:'白银',   minPts:5000,   icon:'🥈', stat:{atkPct:1} },
-  { key:'gold',    name:'黄金',   minPts:15000,  icon:'🥇', stat:{atkPct:2,hpPct:1} },
-  { key:'platinum',name:'铂金',   minPts:40000,  icon:'💠', stat:{atkPct:2,hpPct:2,crit:1} },
-  { key:'diamond', name:'钻石',   minPts:90000,  icon:'💎', stat:{atkPct:3,hpPct:3,crit:1,critdPct:5} },
-  { key:'master',  name:'大师',   minPts:200000, icon:'🏆', stat:{atkPct:4,hpPct:4,crit:2,critdPct:10},   title:'赛季大师' },
-  { key:'king',    name:'王者',   minPts:500000, icon:'👑', stat:{atkPct:6,hpPct:6,crit:3,critdPct:15,leech:3}, title:'赛季王者' },
+  { key:'silver',  name:'白银',   minPts:5000,   icon:'🥈', stat:{goldMult:1} },
+  { key:'gold',    name:'黄金',   minPts:15000,  icon:'🥇', stat:{goldMult:1,xpMult:1} },
+  { key:'platinum',name:'铂金',   minPts:40000,  icon:'💠', stat:{goldMult:2,xpMult:1} },
+  { key:'diamond', name:'钻石',   minPts:90000,  icon:'💎', stat:{goldMult:2,xpMult:2} },
+  { key:'master',  name:'大师',   minPts:200000, icon:'🏆', stat:{goldMult:3,xpMult:2,dropMult:1},   title:'赛季大师' },
+  { key:'king',    name:'王者',   minPts:500000, icon:'👑', stat:{goldMult:3,xpMult:3,dropMult:2}, title:'赛季王者' },
 ];
 
 function getSeasonTier(pts) {

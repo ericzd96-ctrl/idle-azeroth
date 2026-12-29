@@ -3,36 +3,31 @@
    ----------------------------------------------------------
    - 每日捐献(消耗金币/精华)→ 公会贡献点 + 公会经验
    - 公会经验升级 → 解锁 NPC 成员(被动加成)
-   - 公会科技树:花贡献点研究 → 账号级永久属性加成
-   - collectGuildMod() 接入 combat.js recomputeStats / killMonster
+   - 公会科技树:花贡献点研究 → 账号级经验/金币/掉率加成
+   - collectGuildMod() 由 stat_rules.js 的 collectResourceBonus 汇总
    ========================================================= */
 
 const GUILD_MAX_LEVEL = 25;
 
 /* 公会科技(每级一份 mod,collectGuildMod 按已研究等级累加) */
 const GUILD_TECHS = [
-  { key:'might',    name:'军备库',   icon:'⚔️', max:5, mod:{ atkPct:2 },           desc:'攻击力' },
-  { key:'bulwark',  name:'锻甲坊',   icon:'🛡️', max:5, mod:{ hpPct:2, defPct:2 },  desc:'生命与防御' },
-  { key:'fortune',  name:'金库',     icon:'💰', max:5, mod:{ goldMult:5 },         desc:'金币获取' },
-  { key:'scholar',  name:'藏书阁',   icon:'📚', max:5, mod:{ xpMult:5 },           desc:'经验获取' },
-  { key:'treasure', name:'寻宝指南', icon:'🎁', max:5, mod:{ dropMult:5 },         desc:'装备掉率' },
-  { key:'precision',name:'演武场',   icon:'🎯', max:5, mod:{ crit:1 },             desc:'暴击' },
-  { key:'runes',    name:'符文台',   icon:'🔮', max:5, mod:{ mastery:2 },          desc:'精通' },
-  { key:'swift',    name:'驯兽栏',   icon:'💨', max:3, mod:{ spdPct:3 },           desc:'攻速' },
+  { key:'fortune',  name:'金库',     icon:'💰', max:10, mod:{ goldMult:2 }, desc:'金币获取' },
+  { key:'scholar',  name:'藏书阁',   icon:'📚', max:10, mod:{ xpMult:2 },   desc:'经验获取' },
+  { key:'treasure', name:'寻宝指南', icon:'🎁', max:10, mod:{ dropMult:2 }, desc:'装备掉率' },
 ];
 
 /* NPC 成员:公会等级到达即加入,提供小幅被动 */
 const GUILD_MEMBERS = [
-  { lvl:1,  name:'巡逻兵 马库斯',   icon:'🗡️', mod:{ atkPct:1 } },
-  { lvl:2,  name:'铁匠 高尔',       icon:'🔨', mod:{ defPct:1 } },
+  { lvl:1,  name:'巡逻兵 马库斯',   icon:'🗡️', mod:{ xpMult:1 } },
+  { lvl:2,  name:'铁匠 高尔',       icon:'🔨', mod:{ dropMult:1 } },
   { lvl:3,  name:'商人 莉娜',       icon:'💰', mod:{ goldMult:2 } },
-  { lvl:5,  name:'大法师 安东尼达斯',icon:'🧙', mod:{ mastery:2 } },
-  { lvl:7,  name:'游侠 维蕾萨',     icon:'🏹', mod:{ crit:1 } },
-  { lvl:10, name:'大主教 本尼迪塔斯',icon:'⛪', mod:{ hpPct:2 } },
+  { lvl:5,  name:'大法师 安东尼达斯',icon:'🧙', mod:{ xpMult:2 } },
+  { lvl:7,  name:'游侠 维蕾萨',     icon:'🏹', mod:{ dropMult:2 } },
+  { lvl:10, name:'大主教 本尼迪塔斯',icon:'⛪', mod:{ goldMult:2 } },
   { lvl:13, name:'大法师 卡德加',   icon:'✨', mod:{ xpMult:3 } },
-  { lvl:16, name:'先知 萨尔',       icon:'⚡', mod:{ atkPct:2, hpPct:2 } },
-  { lvl:20, name:'圣光使者 乌瑟尔', icon:'🌟', mod:{ atkPct:3, defPct:3 } },
-  { lvl:25, name:'大酋长',          icon:'👑', mod:{ atkPct:4, hpPct:4, goldMult:5 } },
+  { lvl:16, name:'先知 萨尔',       icon:'⚡', mod:{ dropMult:2, goldMult:2 } },
+  { lvl:20, name:'圣光使者 乌瑟尔', icon:'🌟', mod:{ xpMult:3, dropMult:3 } },
+  { lvl:25, name:'大酋长',          icon:'👑', mod:{ xpMult:4, goldMult:5, dropMult:4 } },
 ];
 
 /* 每日捐献(每项每天可做一次)*/
@@ -87,7 +82,7 @@ function guildUnlockedMembers() {
 
 /* 公会加成 = 科技(按研究等级)+ 已解锁成员被动 */
 function collectGuildMod() {
-  const out = { atkPct:0, hpPct:0, defPct:0, critdPct:0, spdPct:0, crit:0, leech:0, vers:0, mastery:0, xpMult:0, goldMult:0, dropMult:0 };
+  const out = { xpMult:0, goldMult:0, dropMult:0 };
   const g = (typeof account !== 'undefined' && account) ? account.guild : null;
   if (!g) return out;
   if (g.tech) for (const t of GUILD_TECHS) {
@@ -100,7 +95,7 @@ function collectGuildMod() {
   return out;
 }
 
-function guildTechCost(t, rank) { return Math.floor(30 + rank * 28 + (t.key === 'fortune' || t.key === 'scholar' || t.key === 'treasure' ? 12 : 0)); }
+function guildTechCost(t, rank) { return Math.floor(42 + rank * 28); }
 
 function researchGuildTech(key) {
   const g = ensureGuildState(); if (!g) return;
@@ -179,7 +174,7 @@ function renderGuild() {
   panel.innerHTML = `
     <div style="margin-bottom:8px">
       <div style="font-weight:bold;font-size:15px">🏰 公会 · Lv.${g.level}${g.level >= GUILD_MAX_LEVEL ? '(满级)' : ''}</div>
-      <div class="muted" style="font-size:11px;margin-top:2px">每日捐献攒贡献点 → 研究公会科技 → 全账号永久加成。升级解锁 NPC 成员。</div>
+      <div class="muted" style="font-size:11px;margin-top:2px">每日捐献攒贡献点 → 研究公会科技 → 全账号经验、金币与掉率加成。升级解锁 NPC 成员。</div>
     </div>
 
     <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--panel-2)">
