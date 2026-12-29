@@ -71,7 +71,7 @@
       };
       const s0 = pick(0), s1 = pick(1), s2 = pick(2), s3 = pick(3), s4 = pick(4);
       const idState = core.payoff && core.payoff.state ? (Array.isArray(core.payoff.state) ? core.payoff.state[0] : core.payoff.state) : identity.state;
-      const idLabel = identity.label;
+      const idLabel = idState === 'dot' ? '持续伤害' : ((typeof MONSTER_STATE_META === 'object' && MONSTER_STATE_META[idState]?.name) || identity.label);
 
       /* 经典7层结构: 每层3个天赋 */
       const talents = [

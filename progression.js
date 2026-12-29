@@ -616,9 +616,6 @@ function renderDungeonMasteryPanel() {
   </div>`;
 }
 
-/* ============ 钩子 ============ */
-/* ensureProgState 兼容旧调用方,内部确保 account 已就绪 */
-function ensureProgState() { accEns(); }
 
 /* 怪死了 — 所有计数走 account */
 function progressionOnKill(mon) {

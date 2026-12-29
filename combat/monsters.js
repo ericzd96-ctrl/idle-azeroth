@@ -158,9 +158,6 @@ function pickMonSkills(name, kind, lvl, count){
   }
   return picks;
 }
-function pickMonSkill(name, kind, lvl){
-  return pickMonSkills(name, kind, lvl, 1)[0] || null;
-}
 const MON_SUPPORT_SKILLS = [
   {name:'低吼', icon:'📯', desc:'6秒攻击提高20%', minLvl:1, atkBuffSecs:6, atkBuffPct:20, cd:12000, tags:['beast','soldier','generic']},
   {name:'硬皮', icon:'🪵', desc:'6秒防御提高20%', minLvl:1, defBuffSecs:6, defBuffPct:20, cd:13000, tags:['beast','tank','generic']},
@@ -363,11 +360,6 @@ function heroPetTalentMods(){
 function allySummonAttackSpeed(unit){
   let spd = Math.max(0.45, unit?.spd || 1);
   if(allySummonFrenzyActive(unit)) spd *= unit.frenzySpdMul || 1;
-  // 兽群羁绊同步提升猎人宠物攻速(每层 +4%)
-  if(unit?._ownerType === 'hero'){
-    const bondStacks = skillAuraStacks('h_beastBond');
-    if(bondStacks > 0) spd *= 1 + bondStacks * 0.04;
-  }
   return spd;
 }
 function allySummonDamageMult(unit, mon, skill, now){
@@ -383,11 +375,6 @@ function allySummonDamageMult(unit, mon, skill, now){
   applyBonus(unit);
   applyBonus(skill);
   if(allySummonFrenzyActive(unit)) mult *= 1 + (unit.frenzyAtkBonus || 0);
-  // 兽群羁绊反向联动: 每层羁绊同步强化猎人自己的召唤物(人宠合一天赋提高每层收益)
-  if(unit?._ownerType === 'hero'){
-    const bondStacks = skillAuraStacks('h_beastBond');
-    if(bondStacks > 0) mult *= 1 + bondStacks * (0.06 + (heroPetTalentMods().petBondPct || 0) / 100);
-  }
   return mult;
 }
 function allySummonSkillDisplay(unit){
@@ -568,7 +555,7 @@ function activeCompanionIsTank(){
 function pickMonsterAttackTarget(now){
   // 坦克随从在场且存活时,会主动护卫并高可靠吸仇恨
   const tankPresent = companionTargetable() && activeCompanionIsTank();
-  const guardActive = tankPresent && ((state._compGuardUntil || 0) > now || companionTacticKey() === 'guard');
+  const guardActive = tankPresent && ((state._compGuardUntil || 0) > now);
   if(tankPresent && (guardActive ? Math.random()<0.96 : Math.random()<0.88)){
     state._compGuardUntil = Math.max(state._compGuardUntil || 0, now + (guardActive ? 3200 : 1800));
     return { kind:'companion', guard:guardActive };

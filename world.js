@@ -376,18 +376,10 @@ function enterDungeon(key) {
   const contract = (typeof dungeonContractInfo === 'function') ? dungeonContractInfo(contractLevel) : null;
   const themeAffixes = (typeof getDungeonThemeAffixes === 'function') ? getDungeonThemeAffixes(dg) : [];
   const baseAffixes = getDungeonAffixes(dg);
-  const trials = (typeof getDungeonContractTrials === 'function') ? getDungeonContractTrials(dg, contractLevel) : [];
-  const environments = (typeof getDungeonEnvironments === 'function') ? getDungeonEnvironments(dg, contractLevel) : [];
-  const cataclysms = (typeof getDungeonCataclysms === 'function') ? getDungeonCataclysms(dg, contractLevel) : [];
-  const combatRooms = (typeof getDungeonCombatRooms === 'function') ? getDungeonCombatRooms(dg, contractLevel) : [];
   const timer = (typeof createDungeonTimer === 'function') ? createDungeonTimer(dg, contractLevel) : null;
-  state.dungeonState = { key, wave: 1, loot: [], affixes: themeAffixes.concat(baseAffixes, trials), themeAffixes, trials, environments, cataclysms, combatRooms, timer, contractLevel, contract, alertLevel: 0, maxAlert: 0 };
+  state.dungeonState = { key, wave: 1, loot: [], affixes: themeAffixes.concat(baseAffixes), themeAffixes, timer, contractLevel, contract, alertLevel: 0, maxAlert: 0 };
   if (contractLevel > 0 && contract) log(`${contract.icon || '📜'} 已启用 ${contract.name}: ${contract.desc}`, 'legend');
   if (themeAffixes.length) log(`🧭 副本主题: ${themeAffixes.map(a => `${a.icon || '🧭'}${a.name}`).join(' · ')}`, 'bad');
-  if (trials.length) log(`🔥 契约试炼: ${trials.map(t => `${t.icon || '🔥'}${t.name}`).join(' · ')}`, 'legend');
-  if (environments.length) log(`🧭 副本环境: ${environments.map(e => `${e.icon || '🧭'}${e.name}`).join(' · ')}`, 'bad');
-  if (cataclysms.length) log(`🌪️ 环境灾变: ${cataclysms.map(e => `${e.icon || '🌪️'}${e.name}`).join(' · ')}`, 'bad');
-  if (combatRooms.length) log(`🎲 战斗房间: ${combatRooms.map(r => `${r.icon || '🎲'}${r.name}`).join(' · ')}`, 'bad');
   if (timer) log(`⏳ 限时挑战: ${timer.label} 内通关奖励+${Math.round((timer.rewardMult - 1) * 100)}%,超时后每15秒叠加压迫`, 'legend');
   // 进入副本:全量刷新所有技能CD(英雄/天赋/神器/随从)+清理身上的 buff/debuff/护盾(含随从护盾与随从buff/debuff)
   if (typeof resetCombatState === 'function') resetCombatState();
@@ -423,14 +415,6 @@ function dungeonContractInfo(level) {
   return DUNGEON_CONTRACTS[Math.max(0, Math.min(3, Math.floor(level || 0)))] || DUNGEON_CONTRACTS[0];
 }
 
-const DUNGEON_ENVIRONMENTS = [
-  { key:'trapHall', name:'机关回廊', icon:'🪤', desc:'战斗中每11秒触发陷阱,造成最大生命6%伤害。', mod:{trapTickMs:11000, trapDamagePct:0.06} },
-  { key:'poisonMiasma', name:'腐毒雾气', icon:'☣️', desc:'治疗效果降低18%,并周期性施加毒性持续伤害。', mod:{healReduction:0.18, poisonTickMs:9000, poisonDpsPct:0.018, poisonMs:4200} },
-  { key:'manaFlux', name:'魔力紊乱', icon:'💧', desc:'攻击速度降低6%,并周期性燃烧12%最大资源。', mod:{heroSpd:-0.06, drainTickMs:10000, resourceDrainPct:0.12} },
-  { key:'collapsingVault', name:'塌陷穹顶', icon:'🪨', desc:'战斗中每14秒落石,造成伤害并短暂打断行动。', mod:{ceilingTickMs:14000, ceilingDamagePct:0.07, stunMs:700} },
-  { key:'wardedSanctum', name:'守护圣所', icon:'🔷', desc:'敌人每16秒获得小型吸收盾。', mod:{shieldTickMs:16000, monsterShieldPct:0.055} },
-  { key:'dreadFog', name:'恐惧黑雾', icon:'🌫️', desc:'受到伤害提高10%,并周期性陷入虚弱。', mod:{vulnerableTaken:true, weakenTickMs:13000, weakenMs:5000} },
-];
 
 const DUNGEON_THEME_AFFIX_POOL = {
   fire: { key:'theme_fire', name:'熔火压迫', icon:'🔥', desc:'火焰、熔炉或邪能主题副本的常驻压力:敌人攻击提高,并周期性触发火山伤害。', mod:{trashDmg:0.06, bossDmg:0.08, volcanic:true}, themeAffix:true },
@@ -512,97 +496,10 @@ function dungeonAffixMeta(affix) {
   return parts.slice(0, 4).join(' · ') || '常驻战斗规则';
 }
 
-function getDungeonEnvironments(dg, contractLevel) {
-  const level = Math.max(0, Math.min(3, Math.floor(contractLevel || 0)));
-  if (!dg || level <= 0) return [];
-  const count = level >= 3 ? 2 : 1;
-  const day = Math.floor(Date.now() / 86400000);
-  let seed = ((dg.reqLvl || 1) * 313 + level * 1291 + (day % 100000) * 577) % 2147483647;
-  const key = dg.key || '';
-  for (let i = 0; i < key.length; i++) seed = (seed * 43 + key.charCodeAt(i)) % 2147483647;
-  seed = seed || 1;
-  const pool = DUNGEON_ENVIRONMENTS.slice();
-  for (let i = pool.length - 1; i > 0; i--) {
-    seed = (seed * 16807) % 2147483647;
-    const j = seed % (i + 1);
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, Math.min(count, pool.length)).map(e => ({ ...e, dungeonEnvironment:true }));
-}
 
-const DUNGEON_CATACLYSMS = [
-  { key:'moltenFront', name:'熔火前线', icon:'🌋', tags:['fire','forge','dragon','orc'], cdMs:18500, desc:'周期爆发熔火脉冲,造成伤害和灼烧;火焰/熔炉主题敌人更厚。', mod:{ dmgPct:0.052, burnDpsPct:0.012, burnMs:5200, trashHp:0.035, bossDmg:0.030 } },
-  { key:'voidCollapse', name:'虚空坍缩', icon:'🌌', tags:['void','oldgod','shadow','ethereal'], cdMs:20500, desc:'虚空周期压缩战场,施加易伤/虚弱并为敌人套相位护盾。', mod:{ dmgPct:0.040, debuff:'vulnerable', debuffMs:5200, shieldPct:0.030, bossHp:0.035 } },
-  { key:'stormLattice', name:'风暴矩阵', icon:'⚡', tags:['storm','air','titan','mech'], cdMs:17000, desc:'雷霆链击玩家并燃烧资源;机械/泰坦敌人攻势更快。', mod:{ dmgPct:0.043, drainPct:0.13, silenceMs:1100, trashDmg:0.035, bossDmg:0.025 } },
-  { key:'necroticWake', name:'死寒复苏', icon:'💀', tags:['undead','plague','shadow','blood'], cdMs:22000, desc:'死寒压低治疗并周期召来亡者残片;亡灵主题首领生命更高。', mod:{ dmgPct:0.035, debuff:'decay2', debuffMs:5600, summonTheme:'undead', summonHpPct:0.13, bossHp:0.045, trashHp:0.030 } },
-  { key:'tidalLock', name:'深潮封锁', icon:'🌊', tags:['water','naga','nature'], cdMs:19000, desc:'潮汐封锁降低攻速并制造寒意护盾,适合拖慢爆发节奏。', mod:{ dmgPct:0.038, debuff:'chill', debuffMs:6200, shieldPct:0.022, trashDef:0.035, bossDef:0.030 } },
-  { key:'royalSiege', name:'王庭攻城', icon:'🏹', tags:['fortress','martial','noble','pirate'], cdMs:18000, desc:'箭雨与号令轮流压场,小怪获得攻城协同,首领周期护盾。', mod:{ dmgPct:0.042, shieldPct:0.025, trashDmg:0.040, bossDef:0.025 } },
-  { key:'wildBloom', name:'野性疯长', icon:'🌿', tags:['nature','beast','spider','heal'], cdMs:21000, desc:'野性藤蔓持续滋生,治疗敌人并束缚玩家节奏。', mod:{ healPct:0.026, debuff:'root', debuffMs:1700, trashHp:0.045, bossHp:0.030 } },
-  { key:'timeFracture', name:'时序裂口', icon:'⏳', tags:['time','arcane','ethereal','mythic'], cdMs:20000, desc:'时间线周期错位,加速敌人并压缩玩家资源窗口。', mod:{ dmgPct:0.034, drainPct:0.11, hastePct:0.18, trashDmg:0.030, bossDmg:0.030 } },
-];
 
-function dungeonCataclysmScore(def, tags, text) {
-  let score = 0;
-  for (const tag of def.tags || []) if (tags.includes(tag)) score += tag === 'mythic' ? 2 : 5;
-  if (def.key === 'timeFracture' && tags.includes('time')) score += 4;
-  if (def.key === 'moltenFront' && /火|炎|熔|龙|黑石|凤凰/.test(text)) score += 4;
-  if (def.key === 'voidCollapse' && /虚空|古神|低语|暗影|梦魇|镜/.test(text)) score += 4;
-  if (def.key === 'stormLattice' && /雷|风暴|泰坦|机械|奥丁|电/.test(text)) score += 4;
-  if (def.key === 'necroticWake' && /亡|天灾|巫妖|瘟疫|血|墓|骨/.test(text)) score += 4;
-  if (def.key === 'tidalLock' && /潮|海|水|娜迦|深渊/.test(text)) score += 4;
-  if (def.key === 'royalSiege' && /王|城|要塞|军|港|海盗|攻城/.test(text)) score += 4;
-  if (def.key === 'wildBloom' && /兽|蛛|自然|梦境|生命|森林/.test(text)) score += 4;
-  return score;
-}
 
-function getDungeonCataclysms(dg, contractLevel, opts) {
-  if (!dg) return [];
-  const mythicLevel = Math.max(0, opts?.mythicLevel || 0);
-  const level = Math.max(0, Math.floor(contractLevel || 0));
-  if (level <= 0 && mythicLevel <= 0) return [];
-  const tags = (typeof dungeonTraitTagsForDungeon === 'function') ? dungeonTraitTagsForDungeon(dg.key) : [];
-  if (dg.epic5 && !tags.includes('mythic')) tags.push('mythic');
-  const affixes = Array.isArray(opts?.affixes) ? opts.affixes : (typeof getDungeonThemeAffixes === 'function' ? getDungeonThemeAffixes(dg) : []);
-  for (const af of affixes) for (const tag of (af.tags || [])) if (!tags.includes(tag)) tags.push(tag);
-  const text = [
-    dg.name || '', dg.key || '', ...(dg.bosses || []).flatMap(b => [b.name || '', b.emoji || '', ...((b.skills || []).map(s => `${s.name || ''} ${s.desc || ''}`))]),
-    ...affixes.map(a => `${a.name || ''} ${a.desc || ''}`)
-  ].join(' ');
-  const count = mythicLevel >= 15 ? 3 : mythicLevel >= 7 ? 2 : level >= 3 ? 2 : 1;
-  const pressure = Math.min(2.6, 1 + level * 0.10 + mythicLevel * 0.045);
-  const scored = DUNGEON_CATACLYSMS
-    .map(def => ({ def, score:dungeonCataclysmScore(def, tags, text) }))
-    .sort((a, b) => b.score - a.score || a.def.key.localeCompare(b.def.key));
-  const picked = scored.filter(x => x.score > 0).concat(scored.filter(x => x.score <= 0)).slice(0, Math.min(count, DUNGEON_CATACLYSMS.length));
-  return picked.map((x, i) => ({
-    ...x.def,
-    cataclysm:true,
-    pressure:+(pressure + i * 0.08).toFixed(2),
-    meta:`灾变×${(pressure + i * 0.08).toFixed(2)}`,
-    mod:{ ...(x.def.mod || {}) }
-  }));
-}
 
-const DUNGEON_COMBAT_ROOMS = [
-  { key:'ambushPoint', name:'伏击岔路', icon:'🗡️', tags:['pirate','martial','speed','beast','spider'], desc:'小怪波次有概率额外出现伏击者,开场数秒敌人攻速提高。', mod:{ambushChance:0.45, openerHasteMs:6500, openerHastePct:0.22} },
-  { key:'relicCache', name:'失控圣物库', icon:'🔮', tags:['arcane','titan','mech','noble'], desc:'战斗中会出现限时圣物;击破可获得资源和必暴,放任则强化敌人。', mod:{relicTickMs:22000, relicDurationMs:9500} },
-  { key:'flameJets', name:'烈焰喷口', icon:'🔥', tags:['fire','forge','dragon'], desc:'地面周期喷火造成伤害,若已被灼烧则额外延长灼烧。', mod:{flameTickMs:10500, flameDamagePct:0.045, burnDpsPct:0.011, burnMs:3800} },
-  { key:'bloodAltar', name:'鲜血祭坛', icon:'🩸', tags:['blood','undead','troll','ritual','shadow'], desc:'首领战会出现祭坛;祭坛存活时会周期治疗敌人。', mod:{altarBoss:true, altarTickMs:16000, altarDurationMs:18000, altarHealPct:0.045} },
-  { key:'stormConduit', name:'风暴导管', icon:'⚡', tags:['storm','air','titan','mech'], desc:'导管会周期链击玩家;资源较高时额外沉默并燃烧资源。', mod:{stormTickMs:13500, stormDamagePct:0.04, drainPct:0.14, silenceMs:1200} },
-  { key:'cursedTreasure', name:'诅咒宝箱', icon:'🎁', tags:['pirate','noble','ethereal','troll'], desc:'部分波次出现宝箱守卫;击败可获得额外金币,但守卫会保护其他敌人。', mod:{treasureEvery:3, guardShieldPct:0.04, bonusGoldPct:0.18} },
-  { key:'frostLocks', name:'寒霜锁链', icon:'🧊', tags:['undead','water','naga','fortress'], desc:'周期施加冰缚;玩家被冰缚时敌人获得小护盾。', mod:{frostTickMs:16500, chillMs:5200, shieldPct:0.028} },
-  { key:'shadowMaze', name:'暗影迷宫', icon:'🪞', tags:['shadow','void','oldgod','arcane'], desc:'迷宫周期召出幻影,并让玩家短暂易伤或恐惧。', mod:{mazeTickMs:21000, illusionDurationMs:12000, vulnerableMs:4200, fearMs:900} },
-  { key:'siegeGallery', name:'攻城长廊', icon:'🏹', tags:['martial','orc','fortress','noble'], desc:'箭雨周期落下,并在小怪波次派出攻城射手。', mod:{arrowTickMs:12000, arrowDamagePct:0.038, shooterChance:0.35} },
-  { key:'unstablePortal', name:'不稳定传送门', icon:'🌀', tags:['void','arcane','ethereal','time'], desc:'传送门会把额外敌人拉进战场,也会随机扰动首领施法节奏。', mod:{portalTickMs:24000, portalDurationMs:10000, bossCastJitter:true} },
-  { key:'defiasFoundry', name:'迪菲亚铸造间', icon:'⚙️', tags:['pirate','martial','mech','speed'], routeBias:0.25, desc:'矿道工坊会派出攻城射手和宝箱守卫,击败守卫可获得额外金币。', mod:{shooterChance:0.45, treasureEvery:3, guardShieldPct:0.035, bonusGoldPct:0.16} },
-  { key:'scarletReliquary', name:'血色圣物厅', icon:'✨', tags:['holy','fortress','noble'], routeBias:0.25, desc:'修道院圣物会在首领战生成祭坛;祭坛存活时周期治疗敌人。', mod:{altarBoss:true, altarTickMs:15000, altarDurationMs:17000, altarHealPct:0.04} },
-  { key:'blackrockForge', name:'黑石熔炉线', icon:'🌋', tags:['fire','forge','orc','martial'], routeBias:0.25, desc:'熔炉喷口会周期灼烧玩家,黑铁军械还会派出攻城射手。', mod:{flameTickMs:9800, flameDamagePct:0.046, burnDpsPct:0.012, burnMs:4200, shooterChance:0.28} },
-  { key:'trollArena', name:'巨魔竞技台', icon:'🪬', tags:['troll','blood','martial','beast','nature','shadow'], routeBias:0.25, desc:'竞技台开场会提高敌人攻速,并可能派出伏击斗士。', mod:{ambushChance:0.36, openerHasteMs:7600, openerHastePct:0.24, treasureEvery:4, bonusGoldPct:0.12} },
-  { key:'necromancyClass', name:'通灵讲堂', icon:'💀', tags:['undead','shadow','blood','plague'], routeBias:0.25, desc:'通灵讲堂会召出迷宫幻影,首领房间还可能立起鲜血祭坛。', mod:{mazeTickMs:20500, illusionDurationMs:12500, vulnerableMs:4600, fearMs:1000, altarBoss:true, altarTickMs:18000, altarHealPct:0.036} },
-  { key:'titanRelay', name:'泰坦继电厅', icon:'🔷', tags:['titan','mech','arcane','storm'], routeBias:0.25, desc:'泰坦回路会刷出失控圣物,并用风暴导管周期链击玩家资源。', mod:{relicTickMs:21000, relicDurationMs:9500, stormTickMs:14500, stormDamagePct:0.035, drainPct:0.10, silenceMs:900} },
-  { key:'nagaFloodgate', name:'娜迦水闸', icon:'🌊', tags:['naga','water'], routeBias:0.25, desc:'水闸周期施加冰缚并燃烧资源,拖慢战斗节奏。', mod:{frostTickMs:15000, chillMs:5600, shieldPct:0.024, stormTickMs:17000, stormDamagePct:0.028, drainPct:0.09, silenceMs:800} },
-  { key:'webbedNest', name:'蛛网巢室', icon:'🕸️', tags:['spider','poison','beast'], routeBias:0.25, desc:'蛛网巢室更容易触发伏击,并在暗影迷宫中制造幻影干扰。', mod:{ambushChance:0.34, openerHasteMs:6200, openerHastePct:0.18, mazeTickMs:23500, illusionDurationMs:10000, vulnerableMs:3600} },
-];
 
 const DUNGEON_MECHANIC_CODEX = [
   { key:'interrupt', name:'打断优先', icon:'🔇', desc:'首领存在高价值读条时的处理要求。优先打断沉默、资源燃烧、召唤或范围压制技能,通常比单纯抢伤害更能降低翻车率。' },
@@ -624,35 +521,7 @@ const DUNGEON_MECHANIC_CODEX = [
   { key:'firstClear', name:'首通战利品', icon:'🎁', desc:'首次通关副本时的保底奖励。会从尾王掉落池生成一件史诗装备,继承副本来源、装等梯队和副本印记倾向。' },
 ];
 
-function dungeonMechanicCodex() {
-  return DUNGEON_MECHANIC_CODEX.map(x => ({ ...x, dungeonCodex:true }));
-}
 
-function getDungeonCombatRooms(dg, contractLevel) {
-  if (!dg) return [];
-  const level = Math.max(0, Math.min(3, Math.floor(contractLevel || 0)));
-  const count = level >= 3 ? 3 : (level >= 1 ? 2 : 1);
-  const routeTags = (typeof dungeonTraitTagsForDungeon === 'function') ? dungeonTraitTagsForDungeon(dg.key) : [];
-  const day = Math.floor(Date.now() / 86400000);
-  let seed = ((dg.reqLvl || 1) * 811 + (dg.waves || 1) * 193 + level * 997 + (day % 100000) * 389) % 2147483647;
-  const key = dg.key || '';
-  for (let i = 0; i < key.length; i++) seed = (seed * 47 + key.charCodeAt(i)) % 2147483647;
-  seed = seed || 1;
-  const score = room => (room.tags || []).filter(tag => routeTags.includes(tag)).length + (room.routeBias || 0);
-  const withRoll = room => {
-    seed = (seed * 16807) % 2147483647;
-    return { room, score:score(room), roll:seed };
-  };
-  const preferredEntries = routeTags.length ? DUNGEON_COMBAT_ROOMS.filter(room => score(room) > 0).map(withRoll) : [];
-  const preferredKeys = new Set(preferredEntries.map(entry => entry.room.key));
-  const genericEntries = DUNGEON_COMBAT_ROOMS.filter(room => !preferredKeys.has(room.key)).map(withRoll);
-  const entries = preferredEntries.length ? preferredEntries.concat(genericEntries) : DUNGEON_COMBAT_ROOMS.map(withRoll);
-  entries.sort((a, b) => (b.score - a.score) || (a.roll - b.roll));
-  return entries.slice(0, Math.min(count, entries.length)).map(({ room:r }) => {
-    const matchedTags = (r.tags || []).filter(tag => routeTags.includes(tag));
-    return { ...r, matchedTags, routeMatched:matchedTags.length > 0, dungeonCombatRoom:true };
-  });
-}
 
 function createDungeonTimer(dg, contractLevel) {
   const level = Math.max(0, Math.min(3, Math.floor(contractLevel || 0)));
@@ -758,34 +627,7 @@ function getDungeonBossCouncilMembers(bossData) {
   return [];
 }
 
-const DUNGEON_CONTRACT_TRIALS = [
-  { key:'trialPatrol', name:'铁卫巡逻', desc:'非首领战有概率加入一名巡逻增援;小怪攻击+12%。', icon:'🚨', mod:{addPatrol:true, trashDmg:0.12} },
-  { key:'trialBulwark', name:'重甲戒严', desc:'小怪防御+18%;首领防御+12%。', icon:'🛡️', mod:{trashDef:0.18, bossDef:0.12} },
-  { key:'trialExecution', name:'处决号令', desc:'首领攻击+18%;战斗40秒后首领进入狂暴,额外攻击+35%。', icon:'⏱️', mod:{bossDmg:0.18, bossEnrage:true} },
-  { key:'trialSpellbind', name:'咒缚首领', desc:'首领生命+18%,并周期性获得奥术吸收盾。', icon:'🔮', mod:{bossHp:0.18, arcane:true} },
-  { key:'trialAshfall', name:'爆裂余烬', desc:'战斗中周期性受到火山伤害;击败怪物后触发崩裂。', icon:'🌋', mod:{volcanic:true, bursting:true} },
-  { key:'trialWither', name:'衰败领域', desc:'你的治疗效果降低25%,并周期性承受暗影折磨。', icon:'💀', mod:{healReduction:0.25, afflicted:true} },
-  { key:'trialBloodTax', name:'血税追猎', desc:'非首领怪物生命+22%,低生命时更容易暴怒。', icon:'🩸', mod:{trashHp:0.22, raging:true} },
-  { key:'trialGale', name:'乱流禁区', desc:'你的攻击速度-10%,首领攻击+10%。', icon:'💨', mod:{heroSpd:-0.10, bossDmg:0.10} },
-];
 
-function getDungeonContractTrials(dg, contractLevel) {
-  const level = Math.max(0, Math.min(3, Math.floor(contractLevel || 0)));
-  if (!dg || level <= 0) return [];
-  const count = Math.min(level, DUNGEON_CONTRACT_TRIALS.length);
-  const day = Math.floor(Date.now() / 86400000);
-  let seed = ((dg.reqLvl || 1) * 193 + level * 1543 + (day % 100000) * 787) % 2147483647;
-  const key = dg.key || '';
-  for (let i = 0; i < key.length; i++) seed = (seed * 37 + key.charCodeAt(i)) % 2147483647;
-  seed = seed || 1;
-  const pool = DUNGEON_CONTRACT_TRIALS.slice();
-  for (let i = pool.length - 1; i > 0; i--) {
-    seed = (seed * 16807) % 2147483647;
-    const j = seed % (i + 1);
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, count).map(t => ({ ...t, contractTrial:true }));
-}
 
 const DUNGEON_BOSS_PHASE_EVENTS = [
   { key:'phaseShield', name:'壁垒重构', icon:'🛡️', desc:'获得最大生命12%的护盾,并提高防御10秒。', mod:{shieldPct:0.12, defBuffSecs:10, defBuffPct:28} },
@@ -837,38 +679,7 @@ function dungeonContractRewardMult(ds) {
   return (dungeonContractInfo(lvl).reward || 1) * timerBonus;
 }
 
-function dungeonAlertInfo(ds) {
-  const contractLevel = Math.max(0, Math.min(3, Math.floor(ds?.contractLevel || 0)));
-  const level = Math.max(0, Math.floor(ds?.alertLevel || 0));
-  if (!contractLevel || !level) {
-    return { level, hp:1, atk:1, def:1, haste:1, eliteChance:0, reward:1, label:'平静' };
-  }
-  const pressure = level * contractLevel;
-  return {
-    level,
-    hp: 1 + Math.min(0.42, pressure * 0.018),
-    atk: 1 + Math.min(0.55, pressure * 0.025),
-    def: 1 + Math.min(0.30, pressure * 0.014),
-    haste: 1 + Math.min(0.22, pressure * 0.010),
-    eliteChance: Math.min(0.42, 0.05 + level * 0.025 + contractLevel * 0.045),
-    reward: 1 + Math.min(0.30, pressure * 0.010),
-    label: level >= 9 ? '封锁' : level >= 6 ? '戒严' : level >= 3 ? '警戒' : '搜寻',
-  };
-}
 
-function advanceDungeonAlert(ds, defeatedBoss) {
-  if (!ds || state.mode !== 'dungeon') return null;
-  const contractLevel = Math.max(0, Math.min(3, Math.floor(ds.contractLevel || 0)));
-  if (!contractLevel) return null;
-  const gain = defeatedBoss ? 2 : 1;
-  ds.alertLevel = Math.min(12, Math.max(0, Math.floor(ds.alertLevel || 0)) + gain);
-  ds.maxAlert = Math.max(ds.maxAlert || 0, ds.alertLevel);
-  const info = dungeonAlertInfo(ds);
-  if (ds.alertLevel === gain || ds.alertLevel % 3 === 0 || defeatedBoss) {
-    log(`🚨 副本警戒提升至 ${info.level} (${info.label}): 敌人生命/攻击/防御/速度提高,并可能派出精英守卫`, 'bad');
-  }
-  return info;
-}
 
 function grantDungeonContractChest(dg, ds) {
   const lvl = Math.max(0, Math.min(3, Math.floor(ds?.contractLevel || 0)));
@@ -1044,27 +855,7 @@ function dungeonClearCodexTip(key, meta) {
   });
 }
 
-function dungeonBossChallengeMeta(seal) {
-  if (!seal) return '';
-  const count = `${seal.completed || 0}/${seal.started || 0}`;
-  if (seal.key === 'swiftKill' || seal.seconds) return `${count} · ${seal.seconds || 55}秒内击杀`;
-  if (seal.key === 'healthyFinish' || seal.hpPct) return `${count} · 收尾生命≥${Math.round((seal.hpPct || 0.35) * 100)}%`;
-  if (seal.target) return `${count} · 目标${seal.target}次`;
-  return count;
-}
 
-function dungeonBossChallengeSealTip(seal) {
-  return dungeonClearInlineTip({
-    name: seal?.name || 'Boss挑战',
-    icon: seal?.icon || '🏆',
-    desc: seal?.desc || '首领额外挑战目标。完成后会在通关结算中追加荣誉、金币、钻石或其他奖励。',
-    meta: dungeonBossChallengeMeta(seal),
-  }, {
-    fallbackIcon: 'achievement_bg_killxenemies_generalsroom',
-    color: (seal?.completed || 0) > 0 ? '#fde68a' : '#cbd5e1',
-    metaVisible: true,
-  });
-}
 
 function dungeonBountyClearTip(target, rewardText) {
   return dungeonClearInlineTip({
@@ -1215,9 +1006,6 @@ function onDungeonClear(dg) {
   const affixHitHtml = dungeonStateSnapshot?.affixHits
     ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('词缀触发', '🧭', '主题压力与副本词缀在本次战斗中实际触发的次数,例如毒雾、护盾、陷阱、资源燃烧或斩杀脉冲。', `${dungeonStateSnapshot.affixHits || 0}次`, 'spell_arcane_starfire', '#67e8f9')} 触发</div>`
     : '';
-  const cataclysmHtml = dungeonStateSnapshot?.cataclysms?.length
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('环境灾变', '🌪️', '副本环境周期性爆发的高压机制,会造成伤害、资源压力、护盾、召唤或治疗。', `${dungeonStateSnapshot.cataclysmHits || 0}次`, 'spell_nature_earthquake', '#fb7185')}: ${dungeonStateSnapshot.cataclysms.map(c => dungeonClearInlineTip(c, { fallbackIcon:'spell_nature_earthquake', color:'#fb7185' })).join(' · ')}</div>`
-    : '';
   const contractInfo = dungeonContractInfo(dungeonStateSnapshot?.contractLevel || 0);
   const timerStatus = dungeonStateSnapshot?.timer ? dungeonTimerStatus(dungeonStateSnapshot, dungeonStateSnapshot.timer.clearedAt || Date.now()) : null;
   const timerTip = timerStatus
@@ -1228,43 +1016,10 @@ function onDungeonClear(dg) {
   const timerHtml = timerStatus
     ? `<div class="muted" style="font-size:12px">${timerTip}: ${dungeonStateSnapshot.timer.onTime ? `达成 · 奖励 ×${(dungeonStateSnapshot.timer.rewardMult || 1).toFixed(2)}` : `超时 · 压迫 ${dungeonStateSnapshot.timer.overtimeStacks || 0}层 · 脉冲 ${dungeonStateSnapshot.timer.overtimePulses || 0}次`}</div>`
     : '';
-  const bossMechanicHtml = dungeonStateSnapshot?.bossMechanicsTriggered && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('Boss专属机制', '🎭', '首领自带的额外机制,可能包含特殊读条、召唤、区域压力或阶段变化。', `${dungeonStateSnapshot.bossMechanicsTriggered || 0}次`, 'spell_shadow_shadowfury', '#f0abfc')} 触发</div>`
-    : '';
-  const bossDirectorHtml = dungeonStateSnapshot?.bossDirectorEvents && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('Boss流程机制', '🎬', '战斗导演事件,会按节奏插入额外压力,例如点名、召唤、范围压制或爆发窗口。', `${dungeonStateSnapshot.bossDirectorEvents || 0}次`, 'achievement_boss_illidan', '#93c5fd')} 触发</div>`
-    : '';
-  const bossTacticHtml = dungeonStateSnapshot?.bossTacticEvents && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('Boss战术', '🎭', '首领战术事件,通常需要打断、转火、击破目标或用防御覆盖。', `${dungeonStateSnapshot.bossTacticEvents || 0}次`, 'ability_warrior_battleshout', '#fca5a5')} 触发${dungeonStateSnapshot.bossTacticObjectivesBroken ? ` · 战术目标击破 ${dungeonStateSnapshot.bossTacticObjectivesBroken}` : ''}</div>`
-    : '';
-  const bossWeakpointHtml = dungeonStateSnapshot?.bossWeakpointEvents && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('Boss弱点', '💠', '弱点出现后及时击破可制造首领破绽,并记录额外战斗表现。', `${dungeonStateSnapshot.bossWeakpointsBroken || 0}/${dungeonStateSnapshot.bossWeakpointsSpawned || 0}`, 'inv_misc_gem_diamond_02', '#fde68a')} 出现 ${dungeonStateSnapshot.bossWeakpointsSpawned || 0} 次</div>`
-    : '';
-  const bossChallengeHtml = dungeonStateSnapshot?.bossChallengesStarted && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearCodexTip('bossChallenge', `${dungeonStateSnapshot.bossChallengesCompleted || 0}/${dungeonStateSnapshot.bossChallengesStarted || 0}`)} 完成${dungeonStateSnapshot.bossChallengeBonusGold ? ` · 奖励 +${dungeonStateSnapshot.bossChallengeBonusGold}金币` : ''}${dungeonStateSnapshot.bossChallengeBonusGems ? ` · +${dungeonStateSnapshot.bossChallengeBonusGems}钻石` : ''}${dungeonStateSnapshot.bossChallengeSeals ? `<div style="margin-top:4px">${Object.values(dungeonStateSnapshot.bossChallengeSeals).map(dungeonBossChallengeSealTip).join(' · ')}</div>` : ''}</div>`
-    : '';
-  const bossGrandHtml = dungeonStateSnapshot?.bossGrandMechanicsAssigned && !(dungeonStateSnapshot?.contractLevel > 0)
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('扩展Boss机制库', '🌌', '大规模首领机制池。每次副本会分配若干项并在战斗中记录实际触发。', `${dungeonStateSnapshot.bossGrandMechanicsTriggered || 0}/${dungeonStateSnapshot.bossGrandMechanicsAssigned || 0}`, 'spell_arcane_arcanetorrent', '#67e8f9')}: 200项</div>`
-    : '';
-  const roomHtml = dungeonStateSnapshot?.combatRooms?.length
-    ? `<div class="muted" style="font-size:12px">${dungeonClearCodexTip('combatRoom', `${dungeonStateSnapshot.roomEvents || 0}次`)}: ${dungeonStateSnapshot.combatRooms.map(r => dungeonClearInlineTip(r, { fallbackIcon:'inv_misc_dice_02', color:'#f9a8d4' })).join(' · ')} · 击破目标 ${dungeonStateSnapshot.roomObjectivesBroken || 0}${dungeonStateSnapshot.roomBonusGold ? ` · 额外金币 +${dungeonStateSnapshot.roomBonusGold}` : ''}</div>`
-    : '';
   const contractSummaryTags = dungeonStateSnapshot?.contractLevel > 0
     ? [
         dungeonClearMetricTip(`契约:${contractInfo.name}`, contractInfo.icon, contractInfo.desc || '副本契约会提高怪物强度并同步提高通关奖励。', `奖励 ×${contractMult.toFixed(2)}`, 'inv_scroll_03', '#f6c453'),
-        dungeonClearCodexTip('alert', `最高 ${dungeonStateSnapshot.maxAlert || dungeonStateSnapshot.alertLevel || 0}`),
         dungeonClearMetricTip('首领阶段', '⚔️', 'Boss 血量跌破指定阈值后触发的阶段事件。', `${dungeonStateSnapshot.bossPhasesTriggered || 0}次`, 'ability_warrior_savageblow', '#fca5a5'),
-        dungeonClearMetricTip('Boss机制', '🎭', '首领自带的额外机制触发次数。', `${dungeonStateSnapshot.bossMechanicsTriggered || 0}次`, 'spell_shadow_shadowfury', '#f0abfc'),
-        dungeonClearMetricTip('流程机制', '🎬', '战斗导演按节奏插入的额外压力。', `${dungeonStateSnapshot.bossDirectorEvents || 0}次`, 'achievement_boss_illidan', '#93c5fd'),
-        dungeonClearMetricTip('Boss战术', '🎭', '需要打断、转火、击破目标或防御覆盖的首领战术。', `${dungeonStateSnapshot.bossTacticEvents || 0}次`, 'ability_warrior_battleshout', '#fca5a5'),
-        dungeonClearMetricTip('扩展机制', '🌌', '扩展Boss机制库在本次副本中的实际触发。', `${dungeonStateSnapshot.bossGrandMechanicsTriggered || 0}次`, 'spell_arcane_arcanetorrent', '#67e8f9'),
-        dungeonClearMetricTip('弱点击破', '💠', '击破首领弱点的次数。', `${dungeonStateSnapshot.bossWeakpointsBroken || 0}/${dungeonStateSnapshot.bossWeakpointsSpawned || 0}`, 'inv_misc_gem_diamond_02', '#fde68a'),
-        dungeonStateSnapshot.bossChallengeSeals
-          ? Object.values(dungeonStateSnapshot.bossChallengeSeals).map(dungeonBossChallengeSealTip).join(' · ')
-          : dungeonClearCodexTip('bossChallenge', `${dungeonStateSnapshot.bossChallengesCompleted || 0}/${dungeonStateSnapshot.bossChallengesStarted || 0}`),
-        dungeonClearCodexTip('combatRoom', `${dungeonStateSnapshot.roomEvents || 0}次`),
-        dungeonClearMetricTip('环境触发', '🧭', '契约环境危害在本次副本中的触发次数。', `${dungeonStateSnapshot.environmentHits || 0}次`, 'spell_frost_arcticwinds', '#67e8f9'),
-        dungeonClearMetricTip('灾变触发', '🌪️', '环境灾变在本次副本中的爆发次数。', `${dungeonStateSnapshot.cataclysmHits || 0}次`, 'spell_nature_earthquake', '#fb7185'),
       ].filter(Boolean).join(' · ')
     : '';
   const contractHtml = dungeonStateSnapshot?.contractLevel > 0
@@ -1277,16 +1032,8 @@ function onDungeonClear(dg) {
     <div class="muted">击败了 ${finalBossName} 等 ${(dg.bosses||[]).length} 名首领</div>
     ${affixHtml}
     ${affixHitHtml}
-    ${cataclysmHtml}
     ${contractHtml}
     ${timerHtml}
-    ${bossMechanicHtml}
-    ${bossDirectorHtml}
-    ${bossTacticHtml}
-    ${bossWeakpointHtml}
-    ${bossChallengeHtml}
-    ${bossGrandHtml}
-    ${roomHtml}
     <div style="margin:10px 0;text-align:left;font-size:13px">
       <div>💰 金币 +${bonusGold}</div>
       <div>💎 钻石 +${bonusGem}</div>
@@ -1471,16 +1218,6 @@ function showOfflineModal(dt, kills, gold, xp, drops) {
   $('modal-offline').classList.add('show');
 }
 
-function showLevelUp() {
-  const c = getCls();
-  $('levelup-text').innerHTML = `
-    <div style="font-size:32px">等级${state.hero.lvl}</div>
-    <div class="muted" style="margin-top:6px">+5 属性点 · +1 天赋点</div>
-    <div class="muted">职业: ${c.name}</div>
-  `;
-  $('modal-levelup').classList.add('show');
-  log(`🎉 升到 等级${state.hero.lvl}!`, 'good');
-}
 
 /* ---------- 大秘境 ---------- */
 function getLv80Dungeons() {
@@ -1662,9 +1399,8 @@ function enterMythic() {
   const selLvl = state.mythicSelectLevel || 1;
   const scale = Math.pow(1.2, selLvl);
   const affixes = getMythicAffixes(selLvl);
-  const cataclysms = (typeof getDungeonCataclysms === 'function') ? getDungeonCataclysms(dg, 3, { mythicLevel: selLvl, affixes }) : [];
   state.mode = 'mythic';
-  state.mythicState = { key: dg.key, wave: 1, loot: [], scale, level: selLvl, affixes, cataclysms,
+  state.mythicState = { key: dg.key, wave: 1, loot: [], scale, level: selLvl, affixes,
     lastVolcanic: 0, lastAfflicted: 0, lastArcane: 0 };
   state.hp = state.hero.hpMax;
   state.resource = state.resourceMax;
@@ -1672,9 +1408,7 @@ function enterMythic() {
   if (typeof clearAllBuffs === 'function') clearAllBuffs();
   spawnDungeonMonster();
   const affixStr = affixes.map(a => a.icon + a.name).join(' ');
-  const cataclysmStr = cataclysms.length ? ` 灾变: ${cataclysms.map(c => c.icon + c.name).join(' ')}` : '';
   log(`🌟 进入大秘境 +${selLvl} [${dg.name}] (×${scale.toFixed(1)}) 词缀: ${affixStr}`, 'legend');
-  if(cataclysmStr) log(`🌪️ 大秘境环境${cataclysmStr}`, 'bad');
   markDirty('ascend', 'stage');
 }
 
@@ -1773,16 +1507,11 @@ function onMythicClear() {
   const lootHtml = uniqueLoot.length > 0
     ? uniqueLoot.map(it => `<div style="font-size:11px">　<span class="${it.cls}">${it.name}${typeof itemEpicRaidBadge==='function'?itemEpicRaidBadge(it,true):''}${it.mythicUnique?' 🌟':''}</span></div>`).join('')
     : '<div class="muted">　无</div>';
-  const cataclysmHtml = ms.cataclysms?.length
-    ? `<div class="muted" style="font-size:12px">${dungeonClearMetricTip('环境灾变', '🌪️', '大秘境环境周期性爆发的高压机制,会造成伤害、资源压力、护盾、召唤或治疗。', `${ms.cataclysmHits || 0}次`, 'spell_nature_earthquake', '#fb7185')}: ${ms.cataclysms.map(c => dungeonClearInlineTip(c, { fallbackIcon:'spell_nature_earthquake', color:'#fb7185' })).join(' · ')}</div>`
-    : '';
-
   const gemReward = rng(10, 25);
   const bountyHtml = grantDungeonBountyReward(dg, { mythicLevel:clearedLevel, loot:uniqueLoot });
   $('dungeon-clear-text').innerHTML = `
     <div style="font-size:18px;margin:8px 0">🌟 大秘境 +${clearedLevel} 通关!</div>
     <div class="muted">随机副本: ${dg.name} · 怪物属性 ×${ms.scale.toFixed(1)}</div>
-    ${cataclysmHtml}
     <div style="margin:10px 0;text-align:left;font-size:13px">
       <div>🌟 大秘境光辉 +1 (觉醒时获得, 当前累积: ${pending})</div>
       <div>💰 金币 +${dg.reqLvl*80}</div>

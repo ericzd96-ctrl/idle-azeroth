@@ -16,7 +16,6 @@ let minuteCounter = 0;
 let mobilePanelOpen = false;
 let _lastMobile = null;
 let _lastLoopRun = 0;
-let _zoomLockInstalled = false;
 let _lastNavSyncLevel = null;
 
 let _loopErrLogged = false;
@@ -26,59 +25,6 @@ function isMobileLayout() {
   return window.innerWidth <= 920;
 }
 
-function installMobileZoomLock() {
-  if (_zoomLockInstalled || typeof document === 'undefined') return;
-  _zoomLockInstalled = true;
-  let lastTouchEnd = 0;
-  const prevent = e => e.preventDefault();
-  const isAppControl = target => {
-    if (!target || !target.closest) return false;
-    return !!target.closest([
-      'button',
-      'select',
-      'input',
-      'textarea',
-      'a',
-      'label',
-      '[role="button"]',
-      '[onclick]',
-      '[data-action]',
-      '[data-tab]',
-      '[data-cmpsub]',
-      '[data-modal-close]',
-      '.tab',
-      '.sub-tab',
-      '.sub-btn',
-      '.skill-btn',
-      '.mon-row',
-      '.race-card',
-      '.class-card',
-      '.faction-card',
-      '.attr-cell',
-      '.equip-slot',
-      '.inv-item',
-      '.buff-chip',
-      '#h-name',
-      '#comp-mini-name'
-    ].join(','));
-  };
-  document.addEventListener('gesturestart', prevent, { passive:false });
-  document.addEventListener('gesturechange', prevent, { passive:false });
-  document.addEventListener('gestureend', prevent, { passive:false });
-  document.addEventListener('dblclick', e => {
-    if (isMobileLayout()) e.preventDefault();
-  }, { passive:false });
-  document.addEventListener('touchend', e => {
-    if (!isMobileLayout()) return;
-    const now = Date.now();
-    if (now - lastTouchEnd < 320 && !isAppControl(e.target)) e.preventDefault();
-    lastTouchEnd = now;
-  }, { passive:false });
-  document.addEventListener('touchmove', e => {
-    if (!isMobileLayout()) return;
-    if (e.touches && e.touches.length > 1) e.preventDefault();
-  }, { passive:false });
-}
 
 function updateHeroMobileToggle() {
   const btn = $('btn-hero-collapse');
@@ -284,8 +230,6 @@ function loop() {
 
       tickBattle(now);
       tickCompanion(now);
-      if (typeof tickCompanionCombo === 'function') tickCompanionCombo(now);
-      if (typeof tickCompanionSupport === 'function') tickCompanionSupport(now, state.currentMonsters && state.currentMonsters[0]);
       if (typeof tickCompanionMissions === 'function') tickCompanionMissions(now);
       if (typeof tickAllySummons === 'function') tickAllySummons(now);
       tickTravel(now);
@@ -629,28 +573,6 @@ function setupDelegation() {
     manualCastSkillFromUi(key, btn);
   });
 
-  // 增益/减益图标 悬浮查看效果(复用 compare-tip)
-  (() => {
-    const bb = $('buff-bar'); if (!bb) return;
-    const tip = $('compare-tip');
-    bb.addEventListener('mouseover', e => {
-      if (!hoverTipsEnabled()) return;
-      const chip = e.target.closest('.buff-chip'); if (!chip) return;
-      tip.querySelector('.compare-head').textContent = chip.dataset.tip || '';
-      tip.querySelector('.compare-body').innerHTML = '';
-      tip.style.display = 'block';
-      positionTip(tip, e);
-    });
-    bb.addEventListener('mousemove', e => { if (!hoverTipsEnabled()) return; if (tip.style.display === 'block') positionTip(tip, e); });
-    bb.addEventListener('mouseout', e => { if (!hoverTipsEnabled()) return; if ((typeof _tipPinned === 'undefined' || !_tipPinned) && (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.buff-chip'))) tip.style.display = 'none'; });
-    // 触屏点击固定
-    bb.addEventListener('click', e => {
-      const chip = e.target.closest('.buff-chip'); if (!chip) return;
-      e.stopPropagation();
-      if (typeof _tipPinned !== 'undefined' && _tipPinned && _tipPinnedOwner === chip) { if (typeof unpinTip === 'function') unpinTip(); }
-      else { if (typeof _tipPinned !== 'undefined' && _tipPinned) { if (typeof unpinTip === 'function') unpinTip(); } tip.querySelector('.compare-head').textContent = chip.dataset.tip || ''; tip.querySelector('.compare-body').innerHTML = ''; tip.style.display = 'block'; positionTip(tip, e); if (typeof _tipPinned !== 'undefined') { _tipPinned = true; _tipPinnedOwner = chip; } }
-    });
-  })();
 
   // 技能栏拖拽排序(仅影响手动快捷栏顺序)
   (() => {
@@ -719,9 +641,8 @@ function setupDelegation() {
     if(act==='startcompmission'){ startCompanionMission(btn.dataset.comp, btn.dataset.mission); return; }
     if(act==='claimcompmission'){ claimCompanionMission(btn.dataset.id); return; }
     if(act==='claimallcompmissions'){ claimAllCompanionMissions(); return; }
-    if(act==='compsupport'){ companionSupportSet(btn.dataset.key); return; }
     const idx=parseInt(btn.dataset.idx, 10);
-    if(act==='usecomp'){if(typeof companionUse==='function') companionUse(idx); else {state.activeCompanion=idx;if(typeof ensureCompanionSupportState==='function')ensureCompanionSupportState();initCompanionHp();recomputeStats();markDirty('companion','hero');log('🐾 随从出战!','good')}}
+    if(act==='usecomp'){if(typeof companionUse==='function') companionUse(idx); else {state.activeCompanion=idx;initCompanionHp();recomputeStats();markDirty('companion','hero');log('🐾 随从出战!','good')}}
     else if(act==='upgradecomp')upgradeCompanion(idx);
     else if(act==='awakencomp')awakenCompanion(idx);
     else if(act==='unequipcomp'){state.activeCompanion=-1;state._compHp=0;recomputeStats();markDirty('companion','hero')}
@@ -809,11 +730,18 @@ function setupDelegation() {
 
 /* ---------- 主按钮 ---------- */
 function setupMainButtons() {
+  // 配装方案:保存 / 应用 / 覆盖 / 重命名 / 删除
+  $('loadout-bar').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]'); if (!btn) return;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const act = { loNew:() => saveLoadout(-1), loApply:() => applyLoadout(idx), loSave:() => saveLoadout(idx), loRename:() => renameLoadout(idx), loDelete:() => deleteLoadout(idx) }[btn.dataset.action];
+    if (act) { act(); renderLoadouts(); }
+  });
   // 点击敌人行 → 手动切换攻击目标(拉满仇恨)
   const monListEl = $('mon-list');
   if (monListEl) {
     monListEl.addEventListener('click', e => {
-      const row = e.target.closest('.mon-row'); if (!row) return;
+      const row = e.target.closest('.unit[data-uid]'); if (!row) return;
       const uid = parseInt(row.dataset.uid, 10);
       if (!isNaN(uid) && typeof setManualFocus === 'function') {
         const focused = setManualFocus(uid);
@@ -850,13 +778,13 @@ function setupMainButtons() {
 
   const combatFxBtn = $('btn-combat-fx');
   if (combatFxBtn) combatFxBtn.addEventListener('click', () => {
-    const modes = ['minimal', 'standard', 'cinematic'];
+    const modes = ['minimal', 'standard'];
     const current = typeof combatFxMode === 'function' ? combatFxMode() : 'standard';
     const next = modes[(modes.indexOf(current) + 1) % modes.length];
     if (account) account.combatFx = next;
     if (typeof applyCombatFxPreference === 'function') applyCombatFxPreference();
     saveState();
-    const labels = { minimal:'精简', standard:'标准', cinematic:'华丽' };
+    const labels = { minimal:'关', standard:'开' };
     log(`✨ 战斗特效已切换为${labels[next]}`, 'info');
   });
 
@@ -1268,7 +1196,7 @@ function startNewGame(name) {
   const cls = CLASSES[pendingClass];
   log(`🌟 ${name}(${cls.name})踏上了艾泽拉斯的征程!`, 'good');
   if (typeof queueStoryActOpening === 'function') queueStoryActOpening('act1');
-  log('🛡️ 新手保护已启用: 前9级会逐步提高怪群规模、野怪耐久与伤害。', 'good');
+  log('🛡️ 新手保护已启用: 前9级怪群规模和野怪耐久逐步提高,野怪伤害到20级才完全恢复。', 'good');
   _lastNavSyncLevel = null;
   syncProgressiveNav(false);
 }

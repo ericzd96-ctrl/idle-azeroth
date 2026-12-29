@@ -1,6 +1,20 @@
 /* combat/companion_data.js — 随从羁绊、觉醒、特质、派遣与好感 */
+
+/* ---------- 随从战斗基准 ---------- */
+let compSkillCd={};   // 随从每个技能的独立冷却就绪时间戳(键=技能下标;_owner 记录当前随从,换随从自动重置)
+const COMP_SKILL_DEFAULT_CD=8;   // 随从技能默认CD(秒,技能未写 cd 时)
+const COMPANION_SKILL_CD_MULT=0.62;   // 随从技能冷却缩短:实际CD=配置CD×62%
+const COMPANION_SKILL_GCD_MS=750;     // 随从技能公共间隔,避免同一帧把所有技能打空
+const COMPANION_COMBAT_QUALITY = { white:0.82, green:1.12, blue:1.42, purple:1.72, orange:2.18 };
+const COMPANION_STAR_GROWTH = 0.22;   // 每星成长
+const COMPANION_SKILL_DMG_BONUS = 2.05;  // 随从技能伤害全局加成
+const COMPANION_ROLE_PROFILE = {
+  tank: { atk:0.78, def:1.34, hp:0.74, spd:0.78, reg:0.66, critd:0.86 },
+  dps:  { atk:1.12, def:0.82, hp:0.56, spd:0.92, reg:0.46, critd:1.05 },
+  heal: { atk:0.72, def:0.94, hp:0.62, spd:0.82, reg:0.66, critd:0.88 },
+};
 const COMPANION_HEAL_SCALE = 1.25;        // 随从治疗统一收口
-const COMPANION_RESONANCE_CD_MS = 60000;  // 羁绊共鸣:收藏羁绊转为低频战斗连携
+  // 羁绊共鸣:收藏羁绊转为低频战斗连携
 const COMPANION_AWAKEN_COST = {
   white:{ gold:80000, essence:205, gem:0, honor:0, statPct:0.15 },
   green:{ gold:160000, essence:325, gem:0, honor:400, statPct:0.20 },
@@ -71,26 +85,26 @@ const COMPANION_UNIQUE_TRAITS = {
   arthas:{ name:'霜之饥渴', icon:'❄️', tags:['dot','control','sustain'], atk:1.03, hp:1.02, specialPower:1.08, desc:'持续伤害和吸血节奏更强,适合磨首领。' },
   jaina:{ name:'寒冰连锁', icon:'🧊', tags:['control','aoe','caster'], crit:4, cdr:0.93, specialPower:1.06, desc:'控场专属冷却更短,冰冻与减速窗口更密。' },
   sylvanas:{ name:'黑暗游侠', icon:'🏹', tags:['execute','dot','mark'], atk:1.04, crit:3, specialPower:1.08, desc:'标记和斩杀型战斗更强,适合收割。' },
-  anduin:{ name:'王储慈悲', icon:'✨', tags:['heal','shield','cleanse'], hp:1.03, healPower:1.15, cdr:0.97, desc:'治疗专属更强,支援位也能稳定救场。' },
+  anduin:{ name:'王储慈悲', icon:'✨', tags:['heal','shield','cleanse'], hp:1.03, healPower:1.15, cdr:0.97, desc:'治疗专属更强,辅助位也能稳定救场。' },
   tyrande:{ name:'月夜指引', icon:'🌙', tags:['mark','heal','boss'], crit:5, healPower:1.06, dungeon:1.04, desc:'标记首领并提供小治疗,副本适配收益更高。' },
-  malfurion:{ name:'梦境根须', icon:'🌱', tags:['heal','cleanse','sustain'], hp:1.04, healPower:1.10, supportPower:1.08, desc:'持续治疗和净化支援更强。' },
-  sw_guard:{ name:'城墙纪律', icon:'🧱', tags:['tank','shield','veteran'], def:1.07, hp:1.04, supportPower:1.12, desc:'低级护卫的支援价值更高,满星后很适合当挡刀位。' },
-  horde_grunt:{ name:'步兵冲锋', icon:'🪓', tags:['execute','control','veteran'], atk:1.06, specialPower:1.06, desc:'低级斩杀支援,残血补刀更有存在感。' },
-  apprentice:{ name:'学徒专注', icon:'✨', tags:['mark','caster','veteran'], crit:4, cdr:0.94, supportPower:1.08, desc:'廉价施法标记位,支援触发更频繁。' },
-  acolyte:{ name:'烛火祷文', icon:'🙏', tags:['heal','cleanse','veteran'], healPower:1.12, supportPower:1.12, cdr:0.96, desc:'低级净化支援,专门克制毒和诅咒。' },
+  malfurion:{ name:'梦境根须', icon:'🌱', tags:['heal','cleanse','sustain'], hp:1.04, healPower:1.10, specialPower:1.08, desc:'持续治疗和净化辅助更强。' },
+  sw_guard:{ name:'城墙纪律', icon:'🧱', tags:['tank','shield','veteran'], def:1.07, hp:1.04, specialPower:1.12, desc:'低级护卫的辅助价值更高,满星后很适合当挡刀位。' },
+  horde_grunt:{ name:'步兵冲锋', icon:'🪓', tags:['execute','control','veteran'], atk:1.06, specialPower:1.06, desc:'低级斩杀辅助,残血补刀更有存在感。' },
+  apprentice:{ name:'学徒专注', icon:'✨', tags:['mark','caster','veteran'], crit:4, cdr:0.94, specialPower:1.08, desc:'廉价施法标记位,辅助触发更频繁。' },
+  acolyte:{ name:'烛火祷文', icon:'🙏', tags:['heal','cleanse','veteran'], healPower:1.12, specialPower:1.12, cdr:0.96, desc:'低级净化辅助,专门克制毒和诅咒。' },
   scout:{ name:'先手侦察', icon:'👁️', tags:['mark','execute','veteran'], crit:5, cdr:0.92, dungeon:1.05, desc:'标记弱点更勤,副本推荐权重更高。' },
-  guard_cap:{ name:'换防口令', icon:'🪖', tags:['tank','shield','summon'], def:1.06, shieldPower:1.10, supportPower:1.08, desc:'护卫和召唤列阵更稳,支援位也能补防线。' },
+  guard_cap:{ name:'换防口令', icon:'🪖', tags:['tank','shield','summon'], def:1.06, shieldPower:1.10, specialPower:1.08, desc:'护卫和召唤列阵更稳,辅助位也能补防线。' },
   al_ranger:{ name:'鹰眼哨戒', icon:'🍃', tags:['mark','summon','aoe'], spd:1.04, crit:3, dungeon:1.05, desc:'多目标侦察和标记更强。' },
-  field_medic:{ name:'绷带条例', icon:'🩹', tags:['heal','cleanse','shield'], healPower:1.14, supportPower:1.10, desc:'急救和护盾支援更强,适合高压地图。' },
+  field_medic:{ name:'绷带条例', icon:'🩹', tags:['heal','cleanse','shield'], healPower:1.14, specialPower:1.10, desc:'急救和护盾辅助更强,适合高压地图。' },
   shaman_app:{ name:'图腾余响', icon:'⚡', tags:['summon','control','aoe'], spd:1.03, cdr:0.95, specialPower:1.06, desc:'图腾牵制更频繁,多目标更有用。' },
   berserker:{ name:'濒血狂热', icon:'🩸', tags:['execute','sustain','veteran'], atk:1.07, critd:8, specialPower:1.08, desc:'越到残血越有威胁,低品质输出位更容易出场。' },
   saurfang:{ name:'老兵裂口', icon:'🩸', tags:['dot','sunder','execute'], atk:1.05, hp:1.02, specialPower:1.08, desc:'流血和破甲兼具,适合打硬目标。' },
   muradin:{ name:'铜须硬骨', icon:'⛰️', tags:['tank','control','sunder'], def:1.08, hp:1.03, cdr:0.96, desc:'控制坦更硬,震地节奏略快。' },
-  maraad:{ name:'纳鲁余辉', icon:'🌟', tags:['heal','shield','cleanse'], healPower:1.08, shieldPower:1.10, supportPower:1.06, desc:'治疗和护盾同时强化。' },
+  maraad:{ name:'纳鲁余辉', icon:'🌟', tags:['heal','shield','cleanse'], healPower:1.08, shieldPower:1.10, specialPower:1.06, desc:'治疗和护盾同时强化。' },
   rexxar:{ name:'兽群默契', icon:'🐻', tags:['summon','boss','sustain'], atk:1.04, hp:1.03, specialPower:1.09, desc:'召唤和首领牵制更强。' },
   valeera:{ name:'无声起手', icon:'☠️', tags:['dot','execute','mark'], crit:6, spd:1.03, cdr:0.95, desc:'开场标记和毒刃频率更高。' },
   kael:{ name:'凤凰余烬', icon:'🦜', tags:['aoe','dot','caster'], atk:1.05, critd:8, specialPower:1.10, desc:'火焰溅射和灼烧更有威力。' },
-  medivh:{ name:'守护者预案', icon:'📜', tags:['boss','tempo','shield'], cdr:0.92, shieldPower:1.08, dungeon:1.05, desc:'首领战节奏支援更快,副本适配更高。' },
+  medivh:{ name:'守护者预案', icon:'📜', tags:['boss','tempo','shield'], cdr:0.92, shieldPower:1.08, dungeon:1.05, desc:'首领战节奏辅助更快,副本适配更高。' },
   azshara:{ name:'女王仪态', icon:'👑', tags:['mark','caster','control'], atk:1.04, crit:4, specialPower:1.07, desc:'标记和控制兼具,施法目标处理更稳。' },
   ragnaros:{ name:'熔核威压', icon:'🔨', tags:['aoe','dot','stun'], atk:1.07, specialPower:1.12, desc:'清场和灼烧爆发更强。' },
   kelthuzad:{ name:'霜墓学识', icon:'⚰️', tags:['control','dot','shield'], cdr:0.95, shieldPower:1.10, specialPower:1.07, desc:'冰甲和寒霜控制更稳定。' },
@@ -100,61 +114,21 @@ const COMPANION_UNIQUE_TRAITS = {
   cairne:{ name:'血蹄沉稳', icon:'🐂', tags:['tank','sustain','shield'], hp:1.08, reg:1.15, shieldPower:1.08, desc:'持续承压能力更强。' },
   bolvar:{ name:'灰烬不灭', icon:'🔥', tags:['tank','shield','cleanse'], def:1.08, hp:1.04, cdr:0.96, desc:'护卫净化更可靠,适合危险副本。' },
   chen:{ name:'酒仙步法', icon:'🍺', tags:['tank','sustain','control'], spd:1.04, def:1.05, cdr:0.95, desc:'化解伤害的频率更高。' },
-  rehgar:{ name:'幽魂链路', icon:'🐺', tags:['heal','summon','cleanse'], healPower:1.12, supportPower:1.08, desc:'链疗和狼群支援更强。' },
+  rehgar:{ name:'幽魂链路', icon:'🐺', tags:['heal','summon','cleanse'], healPower:1.12, specialPower:1.08, desc:'链疗和狼群辅助更强。' },
   velen:{ name:'先知预见', icon:'🔮', tags:['heal','shield','boss'], healPower:1.15, shieldPower:1.10, cdr:0.97, desc:'大额救场更强,尤其适合首领战。' },
   liadrin:{ name:'血骑士誓约', icon:'🌞', tags:['heal','shield','sunder'], atk:1.02, shieldPower:1.12, healPower:1.08, desc:'圣光护盾和反击破甲兼具。' },
   alexstrasza:{ name:'生命女王', icon:'🐉', tags:['heal','sustain','aoe'], hp:1.05, healPower:1.18, specialPower:1.06, desc:'大治疗最强,还能提供灼烧压制。' },
-  cenarius:{ name:'林地脉动', icon:'🌳', tags:['heal','summon','cleanse'], healPower:1.10, supportPower:1.10, cdr:0.96, desc:'净化和召唤牵制更常见。' },
+  cenarius:{ name:'林地脉动', icon:'🌳', tags:['heal','summon','cleanse'], healPower:1.10, specialPower:1.10, cdr:0.96, desc:'净化和召唤牵制更常见。' },
   khadgar:{ name:'时序校准', icon:'⏱️', tags:['tempo','caster','control'], cdr:0.90, spd:1.03, dungeon:1.06, desc:'节奏型随从,协同和专属战斗更频繁。' },
   maiev:{ name:'守望者耐心', icon:'🗡️', tags:['execute','control','mark'], crit:5, specialPower:1.08, cdr:0.95, desc:'等待控制或标记窗口后爆发更高。' },
   grommash:{ name:'战歌血性', icon:'🪓', tags:['execute','boss','tempo'], atk:1.08, critd:10, specialPower:1.10, desc:'高风险高爆发,首领残血阶段压制力强。' },
   voljin:{ name:'洛阿低语', icon:'🧿', tags:['dot','mark','sustain'], crit:4, healPower:1.06, specialPower:1.07, desc:'诅咒和续航兼具,适合持续战。' },
-  akama:{ name:'灰舌暗路', icon:'🌫️', tags:['mark','execute','control'], spd:1.05, crit:4, supportPower:1.07, desc:'伏击和支援标记更灵活。' },
+  akama:{ name:'灰舌暗路', icon:'🌫️', tags:['mark','execute','control'], spd:1.05, crit:4, specialPower:1.07, desc:'伏击和辅助标记更灵活。' },
 };
 /* 随从战术指令已删除: 统一按"均衡"行为战斗(数值乘区恒为 1), 仅保留战友反应 */
 const COMPANION_TACTIC_BALANCED = { label:'均衡', icon:'⚖️', reaction:'均衡协助', atk:1, def:1, hp:1, spd:1, heal:1, shield:1, dmg:1, aggro:0 };
-function companionTacticKey(){ return 'balanced'; }
 function companionTacticMeta(){ return COMPANION_TACTIC_BALANCED; }
-function companionTacticHealMult(){ return 1; }
-function companionTacticShieldMult(){ return 1; }
-function companionTacticDmgMult(){ return 1; }
 function companionSkillCdLeft(i){ return Math.max(0, ((compSkillCd&&compSkillCd[i])||0) - Date.now()); }   // 供 UI 显示剩余CD(毫秒)
-function companionReactionLeftMs(now){ return Math.max(0, (state._compReactionUntil || 0) - (now || Date.now())); }
-function companionResonanceLeftMs(now){ return Math.max(0, (state._compResonanceUntil || 0) - (now || Date.now())); }
-function companionReactionUiState(now){
-  const ts = now || Date.now();
-  const meta = companionTacticMeta();
-  const left = companionReactionLeftMs(ts);
-  return {
-    icon:meta.icon || '🐾',
-    name:meta.reaction || '战友反应',
-    tactic:meta.label || '均衡',
-    desc:companionReactionDesc(companionTacticKey()),
-    cdMs:COMPANION_REACTION_CD_MS,
-    leftMs:left,
-    ready:left <= 0,
-    recent:(state._compReactionLastAt || 0) > ts - 1800
-  };
-}
-function companionResonanceUiState(now){
-  const comp = getActiveCompanion();
-  const tpl = comp && COMPANIONS.find(c=>c.key===comp.key);
-  const info = companionResonanceInfo(tpl);
-  if(!info.rank) return null;
-  const ts = now || Date.now();
-  const left = companionResonanceLeftMs(ts);
-  return {
-    icon:'⚜️',
-    name:info.name,
-    desc:info.desc,
-    rank:info.rank,
-    bondNames:info.bondNames,
-    cdMs:COMPANION_RESONANCE_CD_MS,
-    leftMs:left,
-    ready:left <= 0,
-    recent:(state._compResonanceLastAt || 0) > ts - 1800
-  };
-}
 function companionEffectiveSkillCdMs(sk){
   const base = Math.max(0.5, (sk?.cd || COMP_SKILL_DEFAULT_CD)) * 1000;
   const floor = sk?._signature ? 3000 : 1500;
@@ -162,7 +136,6 @@ function companionEffectiveSkillCdMs(sk){
 }
 function companionEffectiveSkillCdSec(sk){ return +(companionEffectiveSkillCdMs(sk) / 1000).toFixed(1); }
 const COMPANION_USE_UNLOCK_LEVEL = { white:1, green:30, blue:50, purple:60, orange:70 };
-const COMPANION_USE_QUALITY_ORDER = ['white','green','blue','purple','orange'];
 function companionQualityUnlockLevel(qKey){ return COMPANION_USE_UNLOCK_LEVEL[qKey || 'white'] || 1; }
 function companionUseMaxQualityKey(lvl){
   const level = Number.isFinite(lvl) ? lvl : (state.hero?.lvl || 1);
@@ -218,7 +191,6 @@ function companionUse(idx){
     return false;
   }
   state.activeCompanion = idx;
-  if(typeof ensureCompanionSupportState === 'function') ensureCompanionSupportState();
   initCompanionHp();
   recomputeStats();
   markDirty('companion','hero');
@@ -234,10 +206,6 @@ function ensureCompanionUseEligibility(){
     state._compHp = 0;
     changed = true;
   }
-  const beforeSupport = Array.isArray(state.companionSupport) ? state.companionSupport.join('|') : '';
-  if(typeof ensureCompanionSupportState === 'function') ensureCompanionSupportState();
-  const afterSupport = Array.isArray(state.companionSupport) ? state.companionSupport.join('|') : '';
-  if(beforeSupport !== afterSupport) changed = true;
   if(changed){
     recomputeStats();
     markDirty('companion','hero');
@@ -289,68 +257,21 @@ function companionAwakenSkillDef(tpl){
   };
 }
 function companionAwakenSkill(tpl, comp){ return companionIsAwakened(comp) ? companionAwakenSkillDef(tpl) : null; }
-function companionOwnedByKey(key){ return (state.companions || []).find(c => c && c.key === key) || null; }
-function companionSupportMaxSlots(){ return COMPANION_SUPPORT_SLOTS; }
-function ensureCompanionSupportState(){
-  if(!Array.isArray(state.companionSupport)) state.companionSupport = [];
-  const owned = new Set((state.companions || []).map(c => c.key));
-  const activeKey = getActiveCompanion()?.key;
-  const out = [];
-  for(const key of state.companionSupport){
-    if(!key || !owned.has(key) || key === activeKey || out.includes(key)) continue;
-    const tpl = COMPANIONS.find(c => c.key === key);
-    if(tpl && !companionCanUseTpl(tpl)) continue;
-    out.push(key);
-    if(out.length >= companionSupportMaxSlots()) break;
-  }
-  state.companionSupport = out;
-  return out;
-}
-function companionSupportEntries(){
-  return ensureCompanionSupportState().map((key, slot) => {
-    const comp = companionOwnedByKey(key);
-    const tpl = comp && COMPANIONS.find(c => c.key === key);
-    return comp && tpl ? { key, slot, comp, tpl } : null;
-  }).filter(Boolean);
-}
-function companionSupportSet(key){
-  const comp = companionOwnedByKey(key);
-  const tpl = comp && COMPANIONS.find(c => c.key === key);
-  if(!comp || !tpl) return log('🐾 需要先获得这个随从','bad');
-  if(getActiveCompanion()?.key === key) return log('🐾 出战随从不能放入支援位','bad');
-  const arr = ensureCompanionSupportState();
-  if(arr.includes(key)){
-    state.companionSupport = arr.filter(k => k !== key);
-    log(`🐾 ${tpl.name} 已离开支援位`,'good');
-  }else{
-    const gate = companionUseGate(tpl);
-    if(!gate.allowed) return log(`🐾 ${tpl.name} 暂未解锁: ${gate.text}`,'bad');
-    if(arr.length >= companionSupportMaxSlots()) arr.shift();
-    arr.push(key);
-    state.companionSupport = arr;
-    log(`🐾 ${tpl.name} 加入支援位`,'good');
-  }
-  recomputeStats();
-  markDirty('companion','hero');
-  if(typeof saveState === 'function') saveState();
-}
-function companionSupportIsSlotted(key){ return ensureCompanionSupportState().includes(key); }
+
+
+
 function companionVeteranInfo(tpl, comp){
   if(!tpl || !comp) return null;
   const q = (typeof compQuality === 'function') ? compQuality(tpl).key : (tpl.quality || 'white');
   const stars = comp.stars || 1;
-  if(q === 'white' && stars >= 5) return { key:'white', name:'老兵执勤', icon:'🎖️', desc:'白色随从满星后解锁:专属战斗和支援冷却缩短15%,支援强度提高10%。', cdMult:0.85, supportMult:1.10, power:1 };
-  if(q === 'green' && stars >= 5) return { key:'green', name:'精锐老兵', icon:'🏅', desc:'绿色随从满星后解锁:专属战斗和支援冷却缩短10%,支援强度提高16%。', cdMult:0.90, supportMult:1.16, power:1 };
-  if(q === 'blue' && stars >= 5) return { key:'blue', name:'战场专精', icon:'🔷', desc:'蓝色随从满星后解锁:专属战斗强度提高8%,更适合作为机制位。', cdMult:0.94, supportMult:1.08, power:1 };
+  if(q === 'white' && stars >= 5) return { key:'white', name:'老兵执勤', icon:'🎖️', desc:'白色随从满星后解锁:专属战斗冷却缩短15%,支援强度提高10%。', cdMult:0.85, power:1 };
+  if(q === 'green' && stars >= 5) return { key:'green', name:'精锐老兵', icon:'🏅', desc:'绿色随从满星后解锁:专属战斗冷却缩短10%,支援强度提高16%。', cdMult:0.90, power:1 };
+  if(q === 'blue' && stars >= 5) return { key:'blue', name:'战场专精', icon:'🔷', desc:'蓝色随从满星后解锁:专属战斗强度提高8%,更适合作为机制位。', cdMult:0.94, power:1 };
   return null;
 }
 function companionUniqueTrait(keyOrTpl){
   const key = typeof keyOrTpl === 'string' ? keyOrTpl : keyOrTpl?.key;
   return key ? (COMPANION_UNIQUE_TRAITS[key] || null) : null;
-}
-function companionUniqueTraitDesc(keyOrTpl){
-  const trait = companionUniqueTrait(keyOrTpl);
-  return trait ? `${trait.name}:${trait.desc}` : '';
 }
 function companionUniqueTraitTags(tpl){
   const trait = companionUniqueTrait(tpl);
@@ -369,7 +290,6 @@ function companionUniqueTraitSummary(tpl){
   if(trait.healPower) bits.push(`治疗×${trait.healPower}`);
   if(trait.shieldPower) bits.push(`护盾×${trait.shieldPower}`);
   if(trait.specialPower) bits.push(`专属×${trait.specialPower}`);
-  if(trait.supportPower) bits.push(`支援×${trait.supportPower}`);
   if(trait.cdr) bits.push(`冷却×${trait.cdr}`);
   return bits.join(' · ');
 }
@@ -378,12 +298,12 @@ function companionUniqueShieldMult(tpl){ return companionUniqueTrait(tpl)?.shiel
 function companionUniqueSpecialPower(tpl, support){
   const trait = companionUniqueTrait(tpl);
   if(!trait) return 1;
-  return (trait.specialPower || 1) * (support ? (trait.supportPower || 1) : 1);
+  return (trait.specialPower || 1);
 }
 function companionUniqueCooldownMult(tpl, support){
   const trait = companionUniqueTrait(tpl);
   if(!trait) return 1;
-  return (trait.cdr || 1) * (support && trait.supportCdr ? trait.supportCdr : 1);
+  return (trait.cdr || 1);
 }
 function companionCombatSpecial(key){ return COMPANION_COMBAT_SPECIALS[key] || null; }
 function companionCombatSpecialTags(tpl){
@@ -520,7 +440,7 @@ function computeCompanionTemplateStats(comp, tpl, opts){
   const dungeonMult = opts?.ignoreDungeon ? 1 : companionDungeonFitMult(tpl);
   const supportScale = opts?.support ? (opts.supportScale || 1) : 1;
   const veteran = companionVeteranInfo(tpl, comp);
-  const veteranPower = veteran ? (opts?.support ? veteran.supportMult : 1.04) : 1;
+  const veteranPower = veteran ? 1.04 : 1;
   const unique = companionUniqueTrait(tpl);
   const awaken = companionAwakenInfo(comp, tpl);
   const awakenMult = awaken.active ? 1 + awaken.statPct : 1;
@@ -562,16 +482,6 @@ function collectCompanionMod(){
   out.hpPct+=Math.min(owned*0.08,1.8);   // 收藏被动保留存在感,但不再把角色面板顶飞
   if(typeof COMPANION_BONDS!=='undefined'){const ks=new Set(state.companions.map(c=>c.key));
     for(const b of COMPANION_BONDS){if(b.keys.every(k=>ks.has(k)))for(const[k,v]of Object.entries(b.mod))out[k]=(out[k]||0)+v;}}
-  /* 上阵共鸣: 羁绊全员同时上阵(出战+支援)时, 羁绊加成额外+50% */
-  if(typeof COMPANION_BONDS!=='undefined'){
-    const deployed=new Set();
-    const act=state.companions&&state.companions[state.activeCompanion];
-    if(act)deployed.add(act.key);
-    for(const k of(state.companionSupport||[]))deployed.add(k);
-    if(deployed.size){for(const b of COMPANION_BONDS){
-      if(b.keys.every(k=>deployed.has(k))&&b.mod)for(const[k,v]of Object.entries(b.mod))out[k]=(out[k]||0)+v*0.5;
-    }}
-  }
   return out;
 }
 function activeCompanionBonds(){if(typeof COMPANION_BONDS==='undefined'||!state.companions)return[];const ks=new Set(state.companions.map(c=>c.key));return COMPANION_BONDS.filter(b=>b.keys.every(k=>ks.has(k)));}
@@ -593,17 +503,10 @@ function companionResonanceInfo(tpl){
   const challenge = `敌方警觉:怪物生命+${Math.round(rank * 1.5)}%，攻击+${Math.round(rank * 1.2)}%。`;
   return { rank, bonds, bondNames:bonds.map(b=>b.name).join('、'), name, desc:`${effect} 冷却60秒。${challenge}` };
 }
-function companionResonanceChallengeMult(){
-  const comp = getActiveCompanion();
-  const tpl = comp && COMPANIONS.find(c=>c.key===comp.key);
-  const rank = companionResonanceInfo(tpl).rank || 0;
-  return rank > 0 ? { rank, hp:1 + rank * 0.015, atk:1 + rank * 0.012 } : { rank:0, hp:1, atk:1 };
-}
 function companionCombatPressureMult(){
   const comp = getActiveCompanion();
   const tpl = comp && COMPANIONS.find(c=>c.key===comp.key);
-  const supportCount = companionSupportEntries().length;
-  if(!tpl && !supportCount) return { rank:0, hp:1, atk:1, name:'' };
+  if(!tpl) return { rank:0, hp:1, atk:1, name:'' };
   const rank = tpl ? (companionResonanceInfo(tpl).rank || 0) : 0;
   const qKey = tpl && typeof compQuality === 'function' ? compQuality(tpl).key : (tpl?.quality || 'white');
   const qPressure = ({ white:0.020, green:0.040, blue:0.070, purple:0.105, orange:0.155 })[qKey] || 0.02;
@@ -616,15 +519,13 @@ function companionCombatPressureMult(){
   const qualitySkills = tpl && Array.isArray(tpl.skills) ? tpl.skills.filter(s => s && s._qualitySkill).length : 0;
   const totalSkills = tpl && Array.isArray(tpl.skills) ? tpl.skills.length : 0;
   const awaken = companionIsAwakened(comp) ? 1 : 0;
-  const awakenedSupport = companionSupportEntries().filter(entry => companionIsAwakened(entry.comp)).length;
-  const supportPressure = supportCount * 0.012;
   const starPressure = Math.max(0, stars - 1) * 0.018;
   const skillPressure = Math.min(0.18, totalSkills * 0.010 + qualitySkills * 0.012);
   return {
     rank,
-    hp:1.025 + qPressure + starPressure + skillPressure + rank * 0.026 + special * 0.014 + unique * 0.010 + extraSkills * 0.010 + legendSkills * 0.020 + coverageSkills * 0.006 + awaken * 0.120 + awakenedSupport * 0.030 + supportPressure,
-    atk:1.018 + qPressure * 0.62 + starPressure * 0.65 + skillPressure * 0.45 + rank * 0.018 + special * 0.010 + unique * 0.006 + extraSkills * 0.006 + legendSkills * 0.012 + coverageSkills * 0.004 + awaken * 0.070 + awakenedSupport * 0.018 + supportPressure * 0.75,
-    name:rank > 0 ? '羁绊警觉' : (supportCount ? '战团压迫' : '战友压迫')
+    hp:1.025 + qPressure + starPressure + skillPressure + rank * 0.026 + special * 0.014 + unique * 0.010 + extraSkills * 0.010 + legendSkills * 0.020 + coverageSkills * 0.006 + awaken * 0.120,
+    atk:1.018 + qPressure * 0.62 + starPressure * 0.65 + skillPressure * 0.45 + rank * 0.018 + special * 0.010 + unique * 0.006 + extraSkills * 0.006 + legendSkills * 0.012 + coverageSkills * 0.004 + awaken * 0.070,
+    name:rank > 0 ? '羁绊警觉' : '战友压迫'
   };
 }
 function applyCompanionChallengeScaling(mon){

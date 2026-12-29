@@ -57,15 +57,15 @@
   if (U) {
     U.worg_rider =  { name:'狼骑急行', icon:'🐺', tags:['execute','veteran'], spd:1.05, atk:1.05, crit:3, desc:'低级斩杀位, 越战越快。' };
     U.gnome_eng =   { name:'工程彩蛋', icon:'💣', tags:['aoe','mark','veteran'], crit:4, cdr:0.94, specialPower:1.07, desc:'手雷与标记频率更高, 多目标更亮。' };
-    U.scarlet_chap ={ name:' fervent祷文', icon:'📖', tags:['heal','cleanse','veteran'], healPower:1.12, supportPower:1.1, desc:'低级净化治疗支援, 高压图好用。' };
+    U.scarlet_chap ={ name:' fervent祷文', icon:'📖', tags:['heal','cleanse','veteran'], healPower:1.12, specialPower:1.1, desc:'低级净化治疗辅助, 高压图好用。' };
     U.thassarian =  { name:'双符文共鸣', icon:'❄️', tags:['dot','control','sustain'], atk:1.04, specialPower:1.08, cdr:0.95, desc:'冰链与凋零的节奏更密。' };
     U.earthen_ring ={ name:'大地脉络', icon:'🪨', tags:['heal','sustain','shield'], healPower:1.1, reg:1.12, desc:'护持与治疗更厚实。' };
     U.kor_kron =    { name:'督军威仪', icon:'🪖', tags:['tank','sunder','control'], def:1.06, hp:1.03, specialPower:1.07, desc:'承压时反制更有威胁。' };
     U.uther =       { name:'光明使者誓约', icon:'⚖️', tags:['tank','shield','cleanse','boss'], def:1.06, hp:1.05, shieldPower:1.12, cdr:0.95, desc:'首领战和护盾专属更厚, 净化更稳。' };
     U.alleria =     { name:'远征者之眼', icon:'🎯', tags:['mark','aoe','boss'], atk:1.05, crit:4, dungeon:1.05, desc:'标记与首领战收益更高。' };
-    U.brann =       { name:'铜须家的运气', icon:'🗺️', tags:['mark','summon','aoe'], crit:4, specialPower:1.08, cdr:0.94, desc:'支援轰炸更频繁, 多目标更稳。' };
+    U.brann =       { name:'铜须家的运气', icon:'🗺️', tags:['mark','summon','aoe'], crit:4, specialPower:1.08, cdr:0.94, desc:'辅助轰炸更频繁, 多目标更稳。' };
     U.darion =      { name:'灰烬使团', icon:'🖤', tags:['tank','shield','sustain'], def:1.06, hp:1.04, leech:4, shieldPower:1.1, desc:'黑锋的生存与反噬更可靠。' };
-    U.hamuul =      { name:'两界智慧', icon:'🌙', tags:['heal','cleanse','sustain'], healPower:1.12, reg:1.1, supportPower:1.08, desc:'治疗与净化支援更强。' };
+    U.hamuul =      { name:'两界智慧', icon:'🌙', tags:['heal','cleanse','sustain'], healPower:1.12, reg:1.1, specialPower:1.08, desc:'治疗与净化辅助更强。' };
     U.ysera =       { name:'梦境低语', icon:'💤', tags:['heal','shield','sustain'], healPower:1.16, hp:1.05, shieldPower:1.1, desc:'治疗专属厚盾更强, 长战更稳。' };
     U.durotan =     { name:'霜狼重情', icon:'🐺', tags:['execute','sustain','boss'], atk:1.05, hp:1.04, leech:4, desc:'斩杀与首领续航更强。' };
     U.deathwing =   { name:'灭世审判', icon:'🌋', tags:['aoe','dot','stun'], atk:1.06, specialPower:1.12, critd:8, desc:'灼烧与清场爆发更凶。' };

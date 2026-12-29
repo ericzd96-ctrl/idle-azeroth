@@ -53,15 +53,7 @@ function tickBattle(now){
   }
   focusHighestThreat();                                 // 锁定仇恨最高的敌人为焦点([0])
   let mon=state.currentMonsters[0];
-  checkMonsterExecuteWindowFx();
-  checkHeroSurvivalCue(now);
-  checkCompanionSurvivalCue(now);
   applyCouncilBossMechanics(now);
-  applyDungeonBossSpectacleMechanics(now);
-  applyDungeonBossDirectorMechanics(now);
-  applyDungeonBossTacticMechanics(now);
-  applyDungeonBossWeakpointMechanics(now);
-  applyDungeonBossGrandMechanics(now);
   const spdMul=state.battleSpeed||1;                    // 战斗倍速(1x / 2x)
   const regenInterval=1000/spdMul;
 
@@ -191,15 +183,6 @@ function tickBattle(now){
       }
     }
   }
-  if (state.mode === 'dungeon' && state.dungeonState?.environments?.length) {
-    applyDungeonEnvironmentEffects(state.dungeonState, mon, now);
-  }
-  if ((state.mode === 'dungeon' || state.mode === 'mythic') && (state.dungeonState || state.mythicState)?.cataclysms?.length) {
-    applyDungeonCataclysmEffects(state.dungeonState || state.mythicState, mon, now);
-  }
-  if (state.mode === 'dungeon' && state.dungeonState?.combatRooms?.length) {
-    applyDungeonCombatRoomEffects(state.dungeonState, mon, now);
-  }
   if (state.mode === 'dungeon' && state.dungeonState?.timer) {
     applyDungeonTimerPressure(state.dungeonState, mon, now);
   }
@@ -224,7 +207,6 @@ function tickBattle(now){
     if(state.hero.vers>0)ap=Math.floor(ap*(1+state.hero.vers/100));
     ap=Math.floor(ap*masteryDmgMult());   // 精通:伤害增幅(dmgAmp 专精)
     const autoArtifactFx = activeArtifactDamageFx(mon, null);
-    if(autoArtifactFx.length) artifactProcVisual(autoArtifactFx[0], mon, { now, target:'monster', tag:'auto' });
     ap=Math.floor(ap*talentDamageMult(mon,null));
     const d=calcDmg(ap,heroTargetDef(mon),state.hero.crit,state.hero.critd,false,mon.lvl,state.hero.lvl);
     let actualDmg = d.dmg;
@@ -233,10 +215,8 @@ function tickBattle(now){
     if (!dodged) actualDmg = absorbMonsterBarrier(mon, actualDmg, d.crit ? '💥' : '⚔️').remaining;
     {const dr=monsterDamageReduction(mon, now);if(dr&&actualDmg>0)actualDmg=Math.max(1,Math.floor(actualDmg*(1-dr)));}   // 怪物减伤
     mon.hp-=actualDmg;trackDmg('hero',actualDmg,d.crit&&!dodged,'⚔️普攻');
-    if(!dodged && actualDmg > 0){const _targetEl=monsterFloatAnchor(mon);showBasicAttackFx($('hero-emoji'), _targetEl, { actor:'hero', crit:d.crit, scale:d.crit ? 1.12 : 1 });if(d.crit&&typeof showCombatHitSlam==='function')showCombatHitSlam(_targetEl,'crit',{school:'physical',important:true,scale:1.08,duration:390});}
-    if(dodged) showDefenseOutcomeFx(monsterFloatAnchor(mon), 'dodge', { target:mon._uid || mon.name, sourceEl:$('hero-emoji'), label:'闪避' });
-    if(!dodged && actualDmg > 0) companionCoordinateTrigger(mon, actualDmg, { now, crit:d.crit, skill:false });
-    if(!dodged&&state.hero.extraAtk>0&&Math.random()*100<state.hero.extraAtk){const d2=calcDmg(ap,heroTargetDef(mon),state.hero.crit,state.hero.critd,false,mon.lvl,state.hero.lvl);let dd2=absorbMonsterBarrier(mon, d2.dmg, '🎯').remaining;const dr=monsterDamageReduction(mon, now);if(dr&&dd2>0)dd2=Math.max(1,Math.floor(dd2*(1-dr)));mon.hp-=dd2;trackDmg('hero',dd2,d2.crit);companionCoordinateTrigger(mon, dd2, { now, crit:d2.crit, skill:false });showMonsterFloat(mon,'🎯+'+dd2,'#fbbf24',{variant:d2.crit?'crit':'hit',scale:d2.crit?1.18:1.02});}
+    if(!dodged && actualDmg > 0){const _targetEl=monsterFloatAnchor(mon);showBasicAttackFx($('hero-emoji'), _targetEl, { actor:'hero', crit:d.crit, scale:d.crit ? 1.12 : 1 });}
+    if(!dodged&&state.hero.extraAtk>0&&Math.random()*100<state.hero.extraAtk){const d2=calcDmg(ap,heroTargetDef(mon),state.hero.crit,state.hero.critd,false,mon.lvl,state.hero.lvl);let dd2=absorbMonsterBarrier(mon, d2.dmg, '🎯').remaining;const dr=monsterDamageReduction(mon, now);if(dr&&dd2>0)dd2=Math.max(1,Math.floor(dd2*(1-dr)));mon.hp-=dd2;trackDmg('hero',dd2,d2.crit);showMonsterFloat(mon,'🎯+'+dd2,'#fbbf24',{variant:d2.crit?'crit':'hit',scale:d2.crit?1.18:1.02});}
     showMonsterFloat(mon,dodged?'闪避':('-'+actualDmg),dodged?'#9ca3af':(d.crit?'#fbbf24':'#fff'),{variant:dodged?'avoid':(d.crit?'crit':'hit'),scale:d.crit?1.22:1});
     pulseMonsterEl(mon, d.crit ? 'crit' : 'hit', d.crit ? 280 : 220);
     if(!dodged&&d.crit&&masteryFor('bleedOnCrit')>0){const bleed=Math.floor(actualDmg*masteryFor('bleedOnCrit')*MASTERY_TYPE.bleedOnCrit.per/100);if(bleed>0){applyMonsterDot(mon,'mastery:bleed',bleed,5000,{icon:'🩸',name:'流血',source:'mastery'});showMonsterFloat(mon,'🩸流血','#dc2626');}}   // 精通:暴击流血
@@ -314,7 +294,7 @@ function tickBattle(now){
     if(!(now-last>interval||now-last>6000))continue;   // 还没到这只怪的下一次出手
     m._lastAtk=now;
     const supportSkill = getReadyMonsterSupportSkill(m, now);
-    if(supportSkill && now-(m._lastSupportSkill||0)>1800){
+    if(m.isBoss && supportSkill && now-(m._lastSupportSkill||0)>6000){   // 只有首领会给自己上增益
       m._lastSupportSkill=now;
       if(applyMonsterSupportSkill(m,supportSkill,now)) continue;
     }
@@ -344,7 +324,6 @@ function tickBattle(now){
       const cd=calcDmg(matk,cst?cst.def:0,critRate,(m.critMult?m.critMult*100:150),false,state.hero.lvl,m.lvl);
       const tc=applyCompanionDamage(Math.max(1,cd.dmg),m,{label:t=>(kindFloat?kindFloat+' ':'')+'-'+t,color:'#ff9aa0',now,skillName:kindSkill?.name || '',icon:kindSkill?.icon || '',school:kindSkill ? skillVisualSchool(null, kindSkill, 'boss') : ''});
       if(tc > 0) showBasicAttackFx(monsterFloatAnchor(m), $('comp-mini'), { actor:'monster', crit:cd.crit, dangerous:m.isBoss || !!kindSkill, scale:m.isBoss ? 1.12 : 1 });
-      if(kindSkill && tc > 0) showEnemyInstantSkillFx(m, $('comp-mini'), kindSkill, { taken:tc });
       if(typeof pulseCombatEl === 'function') pulseCombatEl($('comp-mini'), (m.isBoss || tc >= ((computeCompanionStats()?.hpMax || 1) * 0.12)) ? 'danger' : 'comp', m.isBoss ? 300 : 220);
       if(kindSkill)skillEffects(kindSkill,m,tc,now,{allowFallback:false,target:'companion'});
       continue;   // 这只怪打了随从,英雄本拍不挨打、不进怒气
@@ -353,11 +332,10 @@ function tickBattle(now){
       const sd=calcDmg(matk,target.unit.def || 0,critRate,(m.critMult?m.critMult*100:150),false,state.hero.lvl,m.lvl);
       applyAllySummonDamage(target.unit,Math.max(1,sd.dmg),m,{label:t=>(kindFloat?kindFloat+' ':'')+'-'+t,color:'#ffb4c1',now});
       if(typeof allySummonAnchor === 'function') showBasicAttackFx(monsterFloatAnchor(m), allySummonAnchor(target.unit), { actor:'monster', crit:sd.crit, dangerous:m.isBoss || !!kindSkill, scale:m.isBoss ? 1.1 : .96 });
-      if(kindSkill && typeof allySummonAnchor === 'function') showEnemyInstantSkillFx(m, allySummonAnchor(target.unit), kindSkill, { taken:sd.dmg });
       continue;
     }
     // —— 命中英雄(原逻辑) ——
-    if(state.hero.dodge&&Math.random()*100<state.hero.dodge){showFloat($('hero-emoji'),'闪避','#9ca3af',{variant:'avoid'});showDefenseOutcomeFx($('hero-emoji'),'dodge',{target:'hero',sourceEl:monsterFloatAnchor(m),label:'闪避'});continue;}   // 英雄"闪避"天赋
+    if(state.hero.dodge&&Math.random()*100<state.hero.dodge){showFloat($('hero-emoji'),'闪避','#9ca3af',{variant:'avoid'});continue;}   // 英雄"闪避"天赋
     if(kindFloat)showFloat($('hero-emoji'),kindFloat,kindColor,{variant:(kindSkill&&monsterSkillDangerLevel(kindSkill)>0)?'boss':'status',scale:(kindSkill&&monsterSkillDangerLevel(kindSkill)>1)?1.12:1.04});
     if(kindLog)log(kindLog[0],kindLog[1]);
     const d=calcDmg(matk,heroDefAgainst(m),critRate,(m.critMult?m.critMult*100:150),false,state.hero.lvl,m.lvl);let taken=d.dmg;
@@ -369,7 +347,6 @@ function tickBattle(now){
     taken=resolveMonsterDamageTaken(m,taken);
     taken=applyHeroDamage(taken,m,{label:t=>'-'+t,color:'#ff7a7a',now,skillName:kindSkill?.name || '',icon:kindSkill?.icon || '',school:kindSkill ? skillVisualSchool(null, kindSkill, 'boss') : ''});
     if(taken > 0) showBasicAttackFx(monsterFloatAnchor(m), $('hero-emoji'), { actor:'monster', crit:d.crit, dangerous:m.isBoss || !!kindSkill || taken >= state.hero.hpMax * 0.10, scale:m.isBoss ? 1.14 : 1 });
-    if(kindSkill && taken > 0) showEnemyInstantSkillFx(m, $('hero-emoji'), kindSkill, { taken });
     if(kindSkill)skillEffects(kindSkill,m,taken,now,{allowFallback:false});
     processTalentLowHp(m,now);
     totalDmg+=taken;
@@ -394,8 +371,7 @@ function tickBattle(now){
   if(mon.isBoss&&!bossCasting){let bossData=getMonsterBossData(mon);
     if(!bossData){const map=MAPS.find(m=>m.key===state.currentMap);if(map?.boss)bossData=map.boss;}
     // 阶段技能:按 BOSS 当前血量% 过滤可用技能(sk.hpBelow=血量跌破该比例才解锁的阶段技;sk.hpAbove=仅高血量时使用的开场技);首次跨过新阶段线→立即施放该阶段技并播报
-    const _directorSkills=(typeof getDungeonBossDirectorSkills === 'function') ? getDungeonBossDirectorSkills(bossData) : [];
-    const _allBossSkills=(bossData?.skills||[]).filter(sk => !isPassiveMonsterSupportTrick(sk)).concat(_directorSkills);
+    const _allBossSkills=(bossData?.skills||[]).filter(sk => !isPassiveMonsterSupportTrick(sk));
     const _hpFrac=mon.hpMax>0?mon.hp/mon.hpMax:1;
     checkDungeonBossPhases(mon, now);
     checkWorldBossContractPhases(mon, now);
@@ -407,53 +383,8 @@ function tickBattle(now){
     const _pickSk=_queuedSk||_forcedPhaseSk||_phasePool[bossSkillIdx%Math.max(1,_phasePool.length)];
     const rawCd=(_pickSk&&_pickSk.cd)||10;
     const skillCd=Math.max(2,Math.floor(rawCd*0.42));   // 读条技更频繁:CD压缩58%,但最低2秒间隔
-    if(_allBossSkills.length&&now-lastBossSkill>skillCd*1000&&!(mon._silencedUntil>now)){const sk=_pickSk;let castTime=sk.castTime!==undefined?sk.castTime:2;const instantChance=typeof mon.instantCastChance==='number'?mon.instantCastChance:(mon.instantCast?0.35:0);let instant=instantChance>0&&Math.random()<instantChance;if(instant&&isEmpoweredBossCast(sk))instant=false;/* 大伤害/灭团技(蓄力大招)绝不瞬发,必须读条可打断 */if(instant)castTime=0;bossCasting={casterUid:mon._uid,bossName:mon.bossName||mon.name,name:sk.name,icon:sk.icon,type:sk.type,heal:sk.heal,healPct:sk.healPct,mul:sk.mul,dotSkill:sk.dotSkill,dotSecs:sk.dotSecs,alwaysCrit:sk.alwaysCrit,lifeSteal:sk.lifeSteal,dot:sk.dot,slow:sk.slow,stun:sk.stun,weaken:sk.weaken,sunder:sk.sunder,spdBuff:sk.spdBuff,spdBuffSecs:sk.spdBuffSecs,spdBuffPct:sk.spdBuffPct,atkBuffSecs:sk.atkBuffSecs,atkBuffPct:sk.atkBuffPct,defBuffSecs:sk.defBuffSecs,defBuffPct:sk.defBuffPct,drBuffSecs:sk.drBuffSecs,drBuffPct:sk.drBuffPct,shieldPct:sk.shieldPct,critBuffSecs:sk.critBuffSecs,critBuffPct:sk.critBuffPct,leechBuffSecs:sk.leechBuffSecs,leechBuffPct:sk.leechBuffPct,summonCount:sk.summonCount,summonTheme:sk.summonTheme,aoe:sk.aoe,silence:sk.silence,disarm:sk.disarm,fear:sk.fear,freeze:sk.freeze,cripple:sk.cripple,decay:sk.decay,wither:sk.wither,manaDrain:sk.manaDrain,bomb:sk.bomb,plague:sk.plague,bleed:sk.bleed,brittle:sk.brittle,soulDrain:sk.soulDrain,soulLink:sk.soulLink,revenge:sk.revenge,vulnerable:sk.vulnerable,frenzy:sk.frenzy,decay2:sk.decay2,mirror:sk.mirror,threat:sk.threat,interruptPolicy:sk.interruptPolicy,_empowered:isEmpoweredBossCast(sk),startTime:now,duration:castTime*1000};const _bt=bossCastTargetInfo(sk,now);bossCasting._targetDesc=_bt.desc;bossCasting._target=_bt.target;showBossTargetTelegraph(bossCasting,mon,{now,duration:instant?700:undefined});showBossCastStartFx(bossCasting,mon,{instant});const _emp=!instant&&isEmpoweredBossCast(sk)&&sk.interruptPolicy!=='none';const _aoeLog=(sk.type!=='heal'&&sk.type!=='buff'&&!sk.summonCount&&typeof sk.mul==='number'&&sk.mul>0)?(sk.aoe?' [🌀群体]':' [🎯单体]'):'';if(_emp || sk.threat==='high' || sk.threat==='extreme')combatEventBanner(_emp?'必须打断':'高危读条',(sk.icon||'')+sk.name,'danger');log('💀 '+(mon.bossName||mon.name)+(instant?' 瞬发 ':' 开始施放 ')+sk.name+_aoeLog+'!'+(instant?'(无法打断)':(_emp?' ⚡蓄力大招—打断可造成破绽!':'')),'bad');lastBossSkill=now;bossSkillIdx++;}
-    // BOSS技巧(独立冷却,避免开场和支援技能一起连发)
-    const tricks=bossTrickList(bossData).filter(trick => bossTrickAvailable(mon, trick, _hpFrac, now));
-    const supportRecently = (mon._lastSupportSkill || 0) > 0 && now - mon._lastSupportSkill < 4500;
-    const trickReady = tricks.length && now >= (mon._nextTrickAt || 0) && !supportRecently && !(mon._silencedUntil > now);
-    if(tricks.length&&trickReady){
-      const trick=tricks[Math.floor(Math.random()*tricks.length)];
-      const passiveSupport = isPassiveMonsterSupportTrick(trick);
-      log('⚡ '+mon.bossName+(passiveSupport?' 被动触发 ':' 使用技巧 ')+(trick.icon||'')+trick.name+'!','bad');
-      mon._lastTrick=now;
-      const enrageWindow = mon.hp < mon.hpMax * 0.35;
-      mon._nextTrickAt = now + rng(enrageWindow ? 9000 : 12000, enrageWindow ? 12000 : 16000);
-      if(passiveSupport){
-        applyMonsterSupportSkill(mon, trick, now, { announce:false });
-      } else {
-        if(trick.nextDouble){
-          mon._nextAtkDouble=(mon._nextAtkDouble||0)+trick.nextDouble;
-          setMonsterTrickAura(mon,'nextDouble',trick,0,{stacks:mon._nextAtkDouble, desc: trick.nextDouble>1 ? `接下来 ${trick.nextDouble} 次攻击会追加打击` : '下一次攻击会追加打击'});
-        }
-        if(trick.atkBuff){
-          mon._trickAtkBuff=now+trick.atkBuff*1000;
-          mon._trickAtkPct=trick.atkBuffPct||50;
-          setMonsterTrickAura(mon,'atk',trick,mon._trickAtkBuff);
-        }
-        if(trick.spdBuff){
-          mon._trickSpdBuff=now+trick.spdBuff*1000;
-          mon._trickSpdPct=trick.spdBuffPct||50;
-          setMonsterTrickAura(mon,'spd',trick,mon._trickSpdBuff);
-        }
-        if(trick.defBuff){
-          mon._trickDefBuff=now+trick.defBuff*1000;
-          mon._trickDefPct=trick.defBuffPct||50;
-          setMonsterTrickAura(mon,'def',trick,mon._trickDefBuff);
-        }
-        if(trick.healPct)mon.hp=Math.min(mon.hpMax,mon.hp+bossSkillHealAmount(mon, trick.healPct));
-        if(trick.leechBuff){
-          mon._trickLeech=now+trick.leechBuff*1000;
-          mon._trickLeechPct=trick.leechBuffPct||20;
-          setMonsterTrickAura(mon,'leech',trick,mon._trickLeech);
-        }
-        if(trick.critBuff){
-          mon._trickCrit=now+trick.critBuff*1000;
-          mon._trickCritPct=trick.critBuffPct||100;
-          setMonsterTrickAura(mon,'crit',trick,mon._trickCrit);
-        }
-      }
-    }}
+    if(_allBossSkills.length&&now-lastBossSkill>skillCd*1000&&!(mon._silencedUntil>now)){const sk=_pickSk;let castTime=sk.castTime!==undefined?sk.castTime:2;const instantChance=typeof mon.instantCastChance==='number'?mon.instantCastChance:(mon.instantCast?0.35:0);let instant=instantChance>0&&Math.random()<instantChance;if(instant&&isEmpoweredBossCast(sk))instant=false;/* 大伤害/灭团技(蓄力大招)绝不瞬发,必须读条可打断 */if(instant)castTime=0;bossCasting={casterUid:mon._uid,bossName:mon.bossName||mon.name,name:sk.name,icon:sk.icon,type:sk.type,heal:sk.heal,healPct:sk.healPct,mul:sk.mul,dotSkill:sk.dotSkill,dotSecs:sk.dotSecs,alwaysCrit:sk.alwaysCrit,lifeSteal:sk.lifeSteal,dot:sk.dot,slow:sk.slow,stun:sk.stun,weaken:sk.weaken,sunder:sk.sunder,spdBuff:sk.spdBuff,spdBuffSecs:sk.spdBuffSecs,spdBuffPct:sk.spdBuffPct,atkBuffSecs:sk.atkBuffSecs,atkBuffPct:sk.atkBuffPct,defBuffSecs:sk.defBuffSecs,defBuffPct:sk.defBuffPct,drBuffSecs:sk.drBuffSecs,drBuffPct:sk.drBuffPct,shieldPct:sk.shieldPct,critBuffSecs:sk.critBuffSecs,critBuffPct:sk.critBuffPct,leechBuffSecs:sk.leechBuffSecs,leechBuffPct:sk.leechBuffPct,summonCount:sk.summonCount,summonTheme:sk.summonTheme,aoe:sk.aoe,silence:sk.silence,disarm:sk.disarm,fear:sk.fear,freeze:sk.freeze,cripple:sk.cripple,decay:sk.decay,wither:sk.wither,manaDrain:sk.manaDrain,bomb:sk.bomb,plague:sk.plague,bleed:sk.bleed,brittle:sk.brittle,soulDrain:sk.soulDrain,soulLink:sk.soulLink,revenge:sk.revenge,vulnerable:sk.vulnerable,frenzy:sk.frenzy,decay2:sk.decay2,mirror:sk.mirror,threat:sk.threat,interruptPolicy:sk.interruptPolicy,_empowered:isEmpoweredBossCast(sk),startTime:now,duration:castTime*1000};const _bt=bossCastTargetInfo(sk,now);bossCasting._targetDesc=_bt.desc;bossCasting._target=_bt.target;showBossCastStartFx(bossCasting,mon,{instant});const _emp=!instant&&isEmpoweredBossCast(sk)&&sk.interruptPolicy!=='none';const _aoeLog=(sk.type!=='heal'&&sk.type!=='buff'&&!sk.summonCount&&typeof sk.mul==='number'&&sk.mul>0)?(sk.aoe?' [🌀群体]':' [🎯单体]'):'';log('💀 '+(mon.bossName||mon.name)+(instant?' 瞬发 ':' 开始施放 ')+sk.name+_aoeLog+'!'+(instant?'(无法打断)':(_emp?' ⚡蓄力大招—打断可造成破绽!':'')),'bad');lastBossSkill=now;bossSkillIdx++;}
+  }
   if(state.hp<=0)onHeroDeath();
 }
 
@@ -466,8 +397,6 @@ function onMonsterDeath(mon){
   }
   const deathName = mon.bossName || mon.name || '敌人';
   showMonsterDeathFx(mon);
-  combatEventBanner(mon.isBoss ? '首领击败' : '击杀', deathName, mon.isBoss ? 'boss' : 'kill');
-  combatKillRecapCue(mon);
   // 大秘境词缀:崩裂/血池
   if (mon._affixes) {
     for (const af of mon._affixes) {
@@ -506,7 +435,6 @@ function onMonsterDeath(mon){
   if(xp>0)log('✅ 击败 '+mon.name+',+'+goldEarned+'💰 +'+xp+'XP','good');
   else log('✅ 击败 '+mon.name+',+'+goldEarned+'💰 (灰色:无经验)','info');
   state.gold+=goldEarned;state.honor+=mon.honorReward;
-  combatLootCue('击杀收益', [`+${goldEarned}金币`, xp>0?`+${xp}经验`:'无经验', mon.honorReward?`+${mon.honorReward}荣誉`:''], { kind:'gold', anchor:monsterFloatAnchor(mon), color:'#fde68a', float:goldEarned>0 || xp>0 });
   if(typeof progressionOnGoldGain==='function') progressionOnGoldGain(goldEarned);
   if(typeof eventsOnGoldGain==='function') eventsOnGoldGain(goldEarned);
   if(typeof eventsOnKill==='function') eventsOnKill(mon);
@@ -516,8 +444,7 @@ function onMonsterDeath(mon){
   if(xp>0&&typeof artifactGainAp==='function') artifactGainAp(xp);
   const councilStillFighting = !!(mon._councilGroupKey && state.currentMonsters.some(x => x && x !== mon && x.hp > 0 && x._councilGroupKey === mon._councilGroupKey));
   if(mon._councilGroupKey) handleCouncilMemberDeath(mon, councilStillFighting);
-  if(mon.isBoss && (state.mode === 'dungeon' || state.mode === 'mythic')) finalizeDungeonBossChallenges(mon, councilStillFighting);
-  if(Math.random()<(councilStillFighting ? 0 : mon.gemChance)){const gems=mon.isBoss?rng(3,8):1;state.gem+=gems;log('💎 +'+gems+' 钻石','loot');combatLootCue('稀有掉落', [`+${gems}钻石`], { kind:'loot', important:true, anchor:monsterFloatAnchor(mon), color:'#93c5fd', scale:1.04 });}
+  if(Math.random()<(councilStillFighting ? 0 : mon.gemChance)){const gems=mon.isBoss?rng(3,8):1;state.gem+=gems;log('💎 +'+gems+' 钻石','loot');}
   // boss 掉宝石/精华
   if(mon.isBoss&&!councilStillFighting&&typeof bossGemDrop==='function'&&state.mode!=='mythic') bossGemDrop(mon.fromDungeon);
   // 普通怪有低概率掉精华
@@ -536,7 +463,7 @@ function onMonsterDeath(mon){
     const it=(mon._isRaid && dKey)
       ? rollItem('epic',mon.lvl,dKey,mon.isBoss?mon.bossName:null,{ exactRarity: !!mon._isEpicRaid, minRarity:_minR })
       : rollItem(_dgTier>=1?'legend':mon.maxRarity,mon.lvl,dKey,mon.isBoss?mon.bossName:null,{ minRarity:_minR });
-    if((state.mode==='dungeon'||state.mode==='mythic')&&(state.dungeonState||state.mythicState))(state.dungeonState||state.mythicState).loot.push(it);addToInventory(it);if(typeof eventsOnItemGet==='function') eventsOnItemGet(it);if(it.rarity==='legend'&&typeof progressionOnLegendary==='function') progressionOnLegendary();const c=it.rarity==='legend'?'legend':(it.rarity==='epic'?'epic':'loot');log('🎁 掉落 '+it.name+(it.epicRaid?' [史诗团本]':''),c);combatLootCue('装备掉落', [it.name + (it.epicRaid?' [史诗团本]':'')], { kind:it.rarity==='legend'?'legend':(it.rarity==='epic'?'epic':'loot'), important:it.rarity==='legend'||it.rarity==='epic'||mon.isBoss, anchor:monsterFloatAnchor(mon), color:it.rarity==='legend'?'#fb923c':(it.rarity==='epic'?'#c084fc':'#fde68a'), scale:1.05 });
+    if((state.mode==='dungeon'||state.mode==='mythic')&&(state.dungeonState||state.mythicState))(state.dungeonState||state.mythicState).loot.push(it);addToInventory(it);if(typeof eventsOnItemGet==='function') eventsOnItemGet(it);if(it.rarity==='legend'&&typeof progressionOnLegendary==='function') progressionOnLegendary();const c=it.rarity==='legend'?'legend':(it.rarity==='epic'?'epic':'loot');log('🎁 掉落 '+it.name+(it.epicRaid?' [史诗团本]':''),c);
   }
   if(mon._isRaid && mon.fromDungeon && !councilStillFighting){
     const dKey2=(state.dungeonState||state.mythicState)?.key;
@@ -547,7 +474,6 @@ function onMonsterDeath(mon){
         addToInventory(extraEpic);
         if(typeof eventsOnItemGet==='function') eventsOnItemGet(extraEpic);
         log('🎁 史诗团本尾王额外掉落 '+extraEpic.name+' [史诗团本]','epic');
-        combatLootCue('额外掉落', [extraEpic.name + ' [史诗团本]'], { kind:'epic', important:true, anchor:monsterFloatAnchor(mon), color:'#c084fc', scale:1.06 });
       }
       const dg2=DUNGEONS.find(d=>d.key===dKey2);
       const bossCount=Math.max(1,dg2?.bosses?.length||1);
@@ -558,7 +484,6 @@ function onMonsterDeath(mon){
         if((state.dungeonState||state.mythicState)) (state.dungeonState||state.mythicState).loot.push(legend);
         addToInventory(legend);
         log('🎉 史诗团本BOSS额外掉落 '+legend.name+' [史诗团本]', 'legend');
-        combatLootCue('传说掉落', [legend.name + ' [史诗团本]'], { kind:'legend', important:true, anchor:monsterFloatAnchor(mon), color:'#fb923c', scale:1.08 });
         if(typeof progressionOnLegendary==='function') progressionOnLegendary();
       }
     }else if(mon._isRaidFinal&&Math.random()<0.06){
@@ -566,7 +491,6 @@ function onMonsterDeath(mon){
       if((state.dungeonState||state.mythicState)) (state.dungeonState||state.mythicState).loot.push(legend);
       addToInventory(legend);
       log('🎉 团本关底BOSS额外掉落 '+legend.name,'legend');
-      combatLootCue('传说掉落', [legend.name], { kind:'legend', important:true, anchor:monsterFloatAnchor(mon), color:'#fb923c', scale:1.08 });
       if(typeof progressionOnLegendary==='function') progressionOnLegendary();
     }
   }
@@ -592,16 +516,12 @@ function onMonsterDeath(mon){
       const bonusGold = Math.max(1, Math.floor((mon.goldReward || 1) * ((mon._roomReward.goldPct || 0.15) + 1)));
       state.gold += bonusGold;
       log(`🎁 宝箱守卫倒下,额外金币 +${bonusGold}`, 'loot');
-      combatLootCue('宝箱收益', [`+${bonusGold}金币`], { kind:'gold', important:true, anchor:monsterFloatAnchor(mon), color:'#fde68a', scale:1.04 });
       if(ds){
         ds.roomBonusGold = (ds.roomBonusGold || 0) + bonusGold;
         ds.roomObjectivesBroken = (ds.roomObjectivesBroken || 0) + 1;
       }
     }
     markDirty('hero');
-  }
-  if(mon._bossWeakpointReward && !mon._roomExpired){
-    applyDungeonBossWeakpointReward(mon);
   }
   if(mon._bossTacticReward){
     const ds = state.dungeonState || state.mythicState;
@@ -616,13 +536,9 @@ function onMonsterDeath(mon){
       }
       if(typeof grantNextSkillCrit === 'function') grantNextSkillCrit(1);
       if(ds) ds.bossTacticObjectivesBroken = (ds.bossTacticObjectivesBroken || 0) + 1;
-      if(boss) noteDungeonBossChallenge(boss, 'objective');
       log(`🔮 奥术符文核心被击破: 资源 +${gain},首领遭到反噬`, 'epic');
       markDirty('hero', 'stage');
     }
-  }
-  if(mon._summoned && mon._summonerIsBoss){
-    noteDungeonBossChallenge(mon, 'addKill');
   }
   if(mon._summoned){
     const di = state.currentMonsters.indexOf(mon);
@@ -641,21 +557,21 @@ function onMonsterDeath(mon){
       return;
     }
   }
-  if(state.mode==='dungeon'){const ds=state.dungeonState;const dg=DUNGEONS.find(d=>d.key===ds.key);const lastBoss=(dg.bosses||[])[dg.bosses.length-1];const defeatedBoss=!!mon.isBoss||!!ds._pendingBossWaveClear;ds._pendingBossWaveClear=false;if(typeof advanceDungeonAlert==='function')advanceDungeonAlert(ds,defeatedBoss);ds.wave+=1;if(lastBoss&&ds.wave>lastBoss.wave){onDungeonClear(dg);return;}spawnDungeonMonster();}
+  if(state.mode==='dungeon'){const ds=state.dungeonState;const dg=DUNGEONS.find(d=>d.key===ds.key);const lastBoss=(dg.bosses||[])[dg.bosses.length-1];const defeatedBoss=!!mon.isBoss||!!ds._pendingBossWaveClear;ds._pendingBossWaveClear=false;ds.wave+=1;if(lastBoss&&ds.wave>lastBoss.wave){onDungeonClear(dg);return;}spawnDungeonMonster();}
   else if(state.mode==='mythic'){const ms=state.mythicState;const dg=DUNGEONS.find(d=>d.key===ms.key);const lastBoss=(dg.bosses||[])[dg.bosses.length-1];if(mon.isBoss)onMythicBossKill();ms.wave+=1;if(lastBoss&&ms.wave>lastBoss.wave){onMythicClear();return;}spawnDungeonMonster();}
   else if(state.mode==='tower'){if(typeof onTowerMonsterKill==='function') onTowerMonsterKill(mon);}
   else if(state.mode==='boss'){if(mon.isBoss){const map=getMap();log('👑 '+map.boss.name+' 已被击败!','legend');if(typeof playSfx==='function')playSfx('victory');if(typeof grantWorldRenown==='function') grantWorldRenown(map.key, 35 + Math.floor((map.boss.lvl || mon.lvl || 1) / 2), '地图首领', { bossKill:true, alert:Math.max(3, Math.floor((map.boss.lvl || mon.lvl || 1) / 14)) });
     if(map.boss.lvl>=60){
       // 60+ BOSS: 必爆紫装 + 15%概率橙装
-      const purple=rollItemOfRarity('epic',mon.lvl);addToInventory(purple);if(typeof eventsOnItemGet==='function')eventsOnItemGet(purple);log('🎁 必掉 '+purple.name,'epic');combatLootCue('首领掉落', [purple.name], { kind:'epic', important:true, anchor:monsterFloatAnchor(mon), color:'#c084fc', scale:1.06 });
-      if(Math.random()<0.15){const orange=rollItemOfRarity('legend',mon.lvl);addToInventory(orange);if(typeof eventsOnItemGet==='function')eventsOnItemGet(orange);log('🎉 额外掉落 '+orange.name,'legend');combatLootCue('传说掉落', [orange.name], { kind:'legend', important:true, anchor:monsterFloatAnchor(mon), color:'#fb923c', scale:1.08 });}
+      const purple=rollItemOfRarity('epic',mon.lvl);addToInventory(purple);if(typeof eventsOnItemGet==='function')eventsOnItemGet(purple);log('🎁 必掉 '+purple.name,'epic');
+      if(Math.random()<0.15){const orange=rollItemOfRarity('legend',mon.lvl);addToInventory(orange);if(typeof eventsOnItemGet==='function')eventsOnItemGet(orange);log('🎉 额外掉落 '+orange.name,'legend');}
     }else{
       // 60以下: 必爆蓝装 + 15%概率紫装
-      const blue=rollItemOfRarity('rare',mon.lvl);addToInventory(blue);if(typeof eventsOnItemGet==='function')eventsOnItemGet(blue);log('🎁 必掉 '+blue.name,'loot');combatLootCue('首领掉落', [blue.name], { kind:'loot', important:true, anchor:monsterFloatAnchor(mon), color:'#93c5fd', scale:1.05 });
-      if(Math.random()<0.15){const purple=rollItemOfRarity('epic',mon.lvl);addToInventory(purple);if(typeof eventsOnItemGet==='function')eventsOnItemGet(purple);log('🎉 额外掉落 '+purple.name,'epic');combatLootCue('额外掉落', [purple.name], { kind:'epic', important:true, anchor:monsterFloatAnchor(mon), color:'#c084fc', scale:1.06 });}
+      const blue=rollItemOfRarity('rare',mon.lvl);addToInventory(blue);if(typeof eventsOnItemGet==='function')eventsOnItemGet(blue);log('🎁 必掉 '+blue.name,'loot');
+      if(Math.random()<0.15){const purple=rollItemOfRarity('epic',mon.lvl);addToInventory(purple);if(typeof eventsOnItemGet==='function')eventsOnItemGet(purple);log('🎉 额外掉落 '+purple.name,'epic');}
     }
     state.mode='world';markDirty('map');}spawnMonster();}
-  else{const subKey=state.currentMap+'-'+state.currentSubzone;state.subzoneKills[subKey]=(state.subzoneKills[subKey]||0)+1;if(state.subzoneKills[subKey]>=subzoneKillGoal(state.currentMap,state.currentSubzone)&&!state.subzoneCleared[subKey]){state.subzoneCleared[subKey]=true;const map=getMap();const sub=map.sub[state.currentSubzone];state.gold+=sub.lvl[1]*30;log('🌟 ['+sub.name+'] 探索完成! +'+sub.lvl[1]*30+'💰','epic');combatLootCue('探索完成', [`+${sub.lvl[1]*30}金币`], { kind:'gold', important:true, anchor:monsterFloatAnchor(mon), color:'#fde68a', scale:1.06 });const it3=rollItem('rare',sub.lvl[1],state.currentMap);addToInventory(it3);combatLootCue('区域装备', [it3.name], { kind:'loot', important:true, anchor:monsterFloatAnchor(mon), color:'#93c5fd', scale:1.05 });if(typeof eventsOnItemGet==='function') eventsOnItemGet(it3);if(typeof eventsOnSubzoneClear==='function') eventsOnSubzoneClear();if(typeof progressionOnSubzoneClear==='function') progressionOnSubzoneClear(state.currentMap,state.currentSubzone);markDirty('map');}
+  else{const subKey=state.currentMap+'-'+state.currentSubzone;state.subzoneKills[subKey]=(state.subzoneKills[subKey]||0)+1;if(state.subzoneKills[subKey]>=subzoneKillGoal(state.currentMap,state.currentSubzone)&&!state.subzoneCleared[subKey]){state.subzoneCleared[subKey]=true;const map=getMap();const sub=map.sub[state.currentSubzone];state.gold+=sub.lvl[1]*30;log('🌟 ['+sub.name+'] 探索完成! +'+sub.lvl[1]*30+'💰','epic');const it3=rollItem('rare',sub.lvl[1],state.currentMap);addToInventory(it3);if(typeof eventsOnItemGet==='function') eventsOnItemGet(it3);if(typeof eventsOnSubzoneClear==='function') eventsOnSubzoneClear();if(typeof progressionOnSubzoneClear==='function') progressionOnSubzoneClear(state.currentMap,state.currentSubzone);markDirty('map');}
     // 多敌:仅移除这一只,整波清空后才刷新下一波
     const di=state.currentMonsters.indexOf(mon);if(di>=0)state.currentMonsters.splice(di,1);
     if(state.currentMonsters.length===0)startWorldMonsterSearch('clear');}
@@ -723,7 +639,7 @@ function combatDeathRecap(){
   log(`📉 死亡回放: ${detail}`,'bad');
 }
 function onHeroDeath(){
-  log('☠️ 你倒下了…','bad');if(typeof playSfx==='function')playSfx('down');killStreak=0;state._compHp=null;state._compDownUntil=0;   // 复活后随从满血归来
+  log('☠️ 你倒下了…','bad');if(typeof playSfx==='function')playSfx('down');state._compHp=null;state._compDownUntil=0;   // 复活后随从满血归来
   combatDeathRecap();
   clearAllBuffs();
   state._compBarrier = 0;

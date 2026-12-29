@@ -76,11 +76,6 @@ const LIFE_RECIPES = [
     cost:{ mageroyal:5, shark:3, essence:120 },     minLvl:{herb:55, fishing:55}, action:'buff', buffKey:'lifeFlaskUndying', buffDur:14400000, buffMod:{goldMult:25, dropMult:10} },
 ];
 
-const LIFE_SKILL_PITCH = {
-  mining: '矿石可直接熔炼成精华，是装备成长的稳定补给线。',
-  fishing: '鱼类是盛宴主料，负责把后台产出转成刷怪收益。',
-  herb: '草药决定盛宴档位，越高阶的增益越依赖草药等级。',
-};
 
 const LIFE_TOOL_MAX_RANK = 5;
 const LIFE_ORDER_REFRESH_MS = 15 * 60 * 1000;

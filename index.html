@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>艾泽拉斯放置勇者</title>
 <link rel="icon" type="image/jpeg" href="assets/wow/ui/ability_warrior_savageblow.jpg">
-<link rel="stylesheet" href="styles.css?v=20261229slim3">
+<link rel="stylesheet" href="styles.css?v=20261230b5">
 </head>
 <body>
 <div class="wrap">
@@ -77,86 +77,58 @@
         <span><span data-ui-icon="location" data-ui-size="xs"></span> <b id="zone-name">-</b></span>
         <span id="progress-text"></span>
       </div>
-      <div class="combat-cue-lane" id="combat-cue-lane" aria-hidden="true"></div>
-      <div class="combat-skill-chain" id="combat-skill-chain" aria-label="即时技能链"></div>
-      <div class="arena" id="arena">
-        <div class="fighter">
-          <div class="emoji" id="hero-emoji">🧙</div>
-          <div class="name">你</div>
-          <div class="lvl">等级<span id="hero-lvl-tag">1</span></div>
-          <div class="bar hp" style="margin-top:6px"><i id="b-hp2"></i><span id="t-hp2"></span></div>
+      <div class="battlefield" id="arena">
+        <div class="side side-ally">
+          <div class="unit unit-hero" id="hero-unit">
+            <div class="unit-icon" id="hero-emoji">🧙</div>
+            <div class="unit-body">
+              <div class="unit-name"><b>你</b><small><span id="hero-lvl-tag">1</span>级</small></div>
+              <div class="bar hp"><i id="b-hp2"></i><span id="t-hp2"></span></div>
+              <div class="bar mp"><i id="b-mp2"></i><span></span></div>
+              <div class="core-pips" id="core-pips" hidden></div>
+              <div class="unit-status" id="buff-bar"></div>
+              <div class="hero-cast" id="hero-cast-bar-wrap" style="visibility:hidden"><i id="hero-b-cast"></i><span><b id="hero-cast-name"></b> <span id="hero-cast-time"></span></span></div>
+            </div>
+          </div>
+          <div class="unit unit-comp" id="comp-mini" hidden>
+            <div class="unit-icon" id="comp-icon"></div>
+            <div class="unit-body">
+              <div class="unit-name" id="comp-mini-name"></div>
+              <div class="bar hp"><i id="b-comp-hp"></i><span id="t-comp-hp"></span></div>
+              <div class="unit-status" id="comp-status"></div>
+            </div>
+          </div>
+          <div class="summons" id="ally-summons" hidden></div>
         </div>
-        <div class="vs"><span data-ui-icon="battle" data-ui-size="lg"></span></div>
-        <div class="mon-list" id="mon-list"></div>
+        <div class="side side-enemy" id="mon-list"></div>
       </div>
-      <div class="buff-bar" id="buff-bar"></div>
-      <div id="artifact-skill-bar" style="display:none;justify-content:center;margin:3px 14px 1px"></div>
-      <div id="hero-cast-bar-wrap" style="visibility:hidden;margin:4px 14px 2px;min-height:26px">
-        <div style="font-size:10px;color:var(--muted);margin-bottom:1px"><span id="hero-cast-name"></span> <span id="hero-cast-time"></span></div>
-        <div class="bar" style="height:10px;background:var(--panel-2)"><i id="hero-b-cast" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);height:100%;width:0%"></i></div>
+      <div class="boss-cast" id="boss-cast-bar-wrap" role="status">
+        <div class="boss-cast-line"><b id="boss-cast-name"></b><span id="boss-cast-hint"></span><em id="boss-cast-time"></em></div>
+        <div class="boss-cast-bar"><i id="boss-b-cast"></i></div>
       </div>
-      <div id="boss-cast-bar-wrap" style="visibility:hidden;margin:2px 14px 4px;min-height:26px">
-        <div style="font-size:10px;color:var(--muted);margin-bottom:1px"><span id="boss-cast-name"></span> <span id="boss-cast-time"></span></div>
-        <div class="bar" style="height:10px;background:var(--panel-2)"><i id="boss-b-cast" style="background:linear-gradient(90deg,#ef4444,#dc2626);height:100%;width:0%"></i></div>
-      </div>
-      <div id="boss-intent-line" class="boss-intent-line" style="display:none"></div>
-      <div id="comp-mini" style="display:none;margin:0 0 4px 14px;padding:4px 8px;background:var(--panel-2);border-radius:6px;font-size:10px;max-width:42%">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span id="comp-mini-name" style="cursor:pointer"></span>
-        </div>
-        <div class="bar hp"><i id="b-comp-hp"></i><span id="t-comp-hp"></span></div>
-        <div id="comp-intent-line" class="comp-intent-line"></div>
-        <div id="comp-coordinate-line" class="comp-reaction-line comp-coordinate-line"></div>
-        <div id="comp-reaction-line" class="comp-reaction-line"></div>
-        <div id="comp-resonance-line" class="comp-reaction-line comp-resonance-line"></div>
-        <div id="comp-skills" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px"></div>
-      </div>
-      <div class="ally-summons" id="ally-summons" style="display:none">
-        <div class="ally-summon-title" id="ally-summon-title"></div>
-        <div class="ally-summon-list" id="ally-summon-list"></div>
-      </div>
-      <div id="combat-next-action" class="combat-next-action" style="display:none"></div>
-      <div id="death-recap" class="death-recap" hidden role="status">
+      <div class="battle-callout" id="battle-callout" aria-live="polite"></div>
+            <div id="death-recap" class="death-recap" hidden role="status">
         <div class="death-recap-head"><b>☠️ 上次倒下的原因：<span id="death-recap-cause"></span></b><button id="death-recap-close" type="button" aria-label="关闭死亡回顾">×</button></div>
         <div id="death-recap-detail"></div>
         <div class="death-recap-advice">下一步：<span id="death-recap-advice"></span></div>
       </div>
       <div class="skill-bar" id="skill-bar"></div>
-      <div class="row combat-controls" style="justify-content:center;gap:8px;flex-wrap:wrap">
+      <div class="combat-controls">
+        <div class="artifact-chip" id="artifact-skill-bar" hidden></div>
         <button id="btn-speed" title="战斗倍速">⏩ 1x</button>
         <button id="btn-leave" class="success" style="display:none"><span data-ui-icon="dungeon" data-ui-size="sm"></span>离开</button>
       </div>
+      <details class="dmg-meter" id="dm-detail">
+        <summary><span>秒伤 <b id="dm-dps">0</b></span><div class="dm-split"><i id="dm-hero-bar"></i></div><span id="dm-share">等待战斗</span></summary>
+        <div id="dm-rows"></div>
+        <button id="btn-dmg-reset" data-action="dmgreset" title="重新开始统计">重置统计</button>
+      </details>
       <div class="log" id="log">
         <div class="log-toolbar">
           <span class="ui-label compact"><span data-ui-icon="battle" data-ui-size="xs"></span><span>战斗摘要</span></span>
           <button type="button" id="btn-log-detail" aria-pressed="false" title="显示普通攻击、怪物技能与状态变化">显示细节</button>
         </div>
         <div class="log-lines" id="log-lines" role="log" aria-live="polite" aria-relevant="additions"></div>
-      </div>
-      <div class="dmg-meter" id="dmg-meter">
-        <div class="dm-head">
-          <span class="ui-label compact"><span data-ui-icon="stats" data-ui-size="xs"></span><span>伤害统计</span></span>
-          <span class="dm-dps" id="dm-dps">秒伤 0</span>
-          <button id="btn-dmg-reset" data-action="dmgreset" title="清空本轮伤害、治疗、承伤、击杀耗时和来源明细统计">重置</button>
-        </div>
-        <div class="dm-recent-skills idle" id="dm-recent-skills" aria-label="最近技能"><span>最近技能 -</span></div>
-        <div class="dm-row"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="hero2" data-ui-size="xs"></span><span>英雄</span></span></span><div class="dm-bar"><i id="dm-hero-bar"></i></div><span class="dm-val" id="dm-hero-val">0</span></div>
-        <div class="dm-row"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="companion" data-ui-size="xs"></span><span>随从</span></span></span><div class="dm-bar"><i id="dm-comp-bar" class="comp"></i></div><span class="dm-val" id="dm-comp-val">0</span></div>
-        <div class="dm-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="battle" data-ui-size="xs"></span><span>最高</span></span></span><span id="dm-max-hit" style="flex:1">-</span></div>
-        <div class="dm-row dm-top-skill-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="battle" data-ui-size="xs"></span><span>主力技能</span></span></span><span id="dm-top-skill" class="dm-top-skill idle">-</span></div>
-        <div class="dm-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="heal" data-ui-size="xs"></span><span>治疗</span></span></span><span id="dm-heal-total" style="flex:1">-</span></div>
-        <div class="dm-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="kills" data-ui-size="xs"></span><span>击杀</span></span></span><span id="dm-kills" style="flex:1">0</span></div>
-        <div class="dm-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="battle" data-ui-size="xs"></span><span>峰值秒伤</span></span></span><span id="dm-peak-dps" style="flex:1">-</span></div>
-        <div class="dm-row" style="font-size:10px"><span class="dm-lbl"><span class="ui-label compact"><span data-ui-icon="hero2" data-ui-size="xs"></span><span>承受</span></span></span><span id="dm-taken" style="flex:1">-</span></div>
-        <details class="dm-detail">
-          <summary><span data-ui-icon="guide" data-ui-size="xs"></span><span id="dm-detail-summary">来源明细</span></summary>
-          <div id="dm-combat-summary" class="dm-combat-summary" style="display:none"></div>
-          <div id="dm-skills-breakdown" style="margin-top:4px;border-top:1px dashed var(--border);padding-top:4px;display:none"></div>
-          <div id="dm-school-breakdown" style="margin-top:4px;border-top:1px dashed var(--border);padding-top:4px;display:none"></div>
-          <div id="dm-heal-breakdown" style="margin-top:4px;border-top:1px dashed var(--border);padding-top:4px;display:none"></div>
-          <div id="dm-taken-breakdown" style="margin-top:4px;border-top:1px dashed var(--border);padding-top:4px;display:none"></div>
-        </details>
-        <div class="dm-total muted" id="dm-total">总计 0 · 0s</div>
       </div>
       <div id="float-layer" class="float-layer" aria-hidden="true"></div>
     </div>
@@ -342,7 +314,7 @@
       <summary><span data-ui-icon="save" data-ui-size="sm"></span>存档与设置</summary>
       <div class="save-tools-menu">
         <button id="btn-sound" type="button" title="切换游戏音效">🔊 音效：开</button>
-        <button id="btn-combat-fx" type="button" title="切换战斗特效强度">✨ 特效：标准</button>
+        <button id="btn-combat-fx" type="button" title="切换战斗特效强度">✨ 特效：开</button>
         <button id="btn-save"><span data-ui-icon="save" data-ui-size="sm"></span>立即保存</button>
         <button id="btn-export"><span data-ui-icon="export" data-ui-size="sm"></span>导出存档</button>
         <button id="btn-import"><span data-ui-icon="import" data-ui-size="sm"></span>导入存档</button>
@@ -503,66 +475,66 @@
   </div>
 </div>
 
-<script src="data.js?v=20261229slim1"></script>
-<script src="features.js?v=20261229slim5"></script>
+<script src="data.js?v=20261230b5"></script>
+<script src="features.js?v=20261230b5"></script>
 <script src="icons.js"></script>
 <script src="ui_icons.js?v=20260908ux1"></script>
 <script src="talents_ext.js?v=20260714o"></script>
-<script src="skills_ext.js?v=20260914ux1"></script>
-<script src="skills_ext2.js?v=20260913hero3"></script>
+<script src="skills_ext.js?v=20261230b5"></script>
+<script src="skills_ext2.js?v=20261230b5"></script>
 <script src="talents_ext2.js?v=20260913plain1"></script>
-<script src="talents_ext3.js?v=20260913redo4"></script>
+<script src="talents_ext3.js?v=20261230b5"></script>
 <script src="companion_ext.js?v=20260714g"></script>
 <script src="sfx.js?v=20260913sfx1"></script>
 <script src="story.js?v=20260914story2"></script>
 <script src="currency.js?v=20261229slim4"></script>
-<script src="state.js?v=20261229slim5"></script>
+<script src="state.js?v=20261230b5"></script>
 <script src="enhance.js?v=20260713b"></script>
-<script src="progression.js?v=20261229slim5"></script>
+<script src="progression.js?v=20261230b5"></script>
 <script src="class_orders.js?v=20261229slim4"></script>
 <script src="chronicles.js?v=20261229slim4"></script>
-<script src="events.js?v=20261229slim4"></script>
+<script src="events.js?v=20261230b5"></script>
 <script src="ascend.js?v=20261229slim4"></script>
-<script src="balance_rules.js?v=20261229slim2"></script>
-<script src="combat/feedback.js?v=20261229slim5"></script>
-<script src="combat/talent_effects.js?v=20261229slim5"></script>
-<script src="combat/skill_systems.js?v=20261229slim5"></script>
-<script src="combat/spec_mechanics.js?v=20261229slim5"></script>
-<script src="combat/skill_ai.js?v=20261229slim5"></script>
-<script src="combat/stats.js?v=20261229slim5"></script>
-<script src="combat/monsters.js?v=20261229slim5"></script>
-<script src="combat/spawning.js?v=20261229slim5"></script>
-<script src="combat/encounters.js?v=20261229slim5"></script>
-<script src="combat/dungeon_boss.js?v=20261229slim5"></script>
-<script src="combat/damage.js?v=20261229slim5"></script>
-<script src="combat/battle_loop.js?v=20261229slim5"></script>
-<script src="combat/items.js?v=20261229slim5"></script>
-<script src="combat/casting.js?v=20261229slim5"></script>
-<script src="combat/meter.js?v=20261229slim5"></script>
-<script src="combat/companion_data.js?v=20261229slim5"></script>
-<script src="combat/companion_combat.js?v=20261229slim5"></script>
-<script src="combat/boss_signature.js?v=20261229slim5"></script>
-<script src="companion_ext2.js?v=20260913pack1"></script>
-<script src="companion_ext3.js?v=20260913pack3"></script>
-<script src="companion_ext4.js?v=20260913pack4"></script>
+<script src="balance_rules.js?v=20261230b5"></script>
+<script src="combat/fx.js?v=20261230b5"></script>
+<script src="combat/feedback.js?v=20261230b5"></script>
+<script src="combat/talent_effects.js?v=20261230b5"></script>
+<script src="combat/skill_systems.js?v=20261230b5"></script>
+<script src="combat/spec_mechanics.js?v=20261230b5"></script>
+<script src="combat/skill_ai.js?v=20261230b5"></script>
+<script src="combat/stats.js?v=20261230b5"></script>
+<script src="combat/monsters.js?v=20261230b5"></script>
+<script src="combat/spawning.js?v=20261230b5"></script>
+<script src="combat/encounters.js?v=20261230b5"></script>
+<script src="combat/dungeon_boss.js?v=20261230b5"></script>
+<script src="combat/damage.js?v=20261230b5"></script>
+<script src="combat/battle_loop.js?v=20261230b5"></script>
+<script src="combat/items.js?v=20261230b5"></script>
+<script src="combat/casting.js?v=20261230b5"></script>
+<script src="combat/meter.js?v=20261230b5"></script>
+<script src="combat/companion_data.js?v=20261230b5"></script>
+<script src="combat/companion_combat.js?v=20261230b5"></script>
+<script src="combat/boss_signature.js?v=20261230b5"></script>
+<script src="companion_ext2.js?v=20261230b5"></script>
+<script src="companion_ext3.js?v=20261230b5"></script>
+<script src="companion_ext4.js?v=20261230b5"></script>
 <script src="companion_ext5.js?v=20260913legend2"></script>
-<script src="companion_gameplay.js?v=20260913gp1"></script>
-<script src="companion_combo.js?v=20261229slim5"></script>
-<script src="world.js?v=20261229slim5"></script>
+<script src="companion_gameplay.js?v=20261230b5"></script>
+<script src="world.js?v=20261230b5"></script>
 <script src="delves.js?v=20261229slim4"></script>
 <script src="tower.js?v=20261229slim4"></script>
-<script src="life.js?v=20261229slim4"></script>
-<script src="artifact.js?v=20260714o"></script>
+<script src="life.js?v=20261230b5"></script>
+<script src="artifact.js?v=20261230b5"></script>
 <script src="relic.js"></script>
-<script src="mount.js?v=20261229slim2"></script>
+<script src="mount.js?v=20261230b5"></script>
 <script src="midgame_ext.js?v=20261229slim5"></script>
-<script src="companion_ext6.js?v=20260913skill1"></script>
+<script src="companion_ext6.js?v=20261230b5"></script>
 <script src="companion_ext7.js?v=20260913mech1"></script>
 <script src="dragon_treasures.js?v=20261229slim4"></script>
 <script src="world_invasions.js?v=20261229slim4"></script>
 <script src="karesh_expedition.js?v=20261229slim4"></script>
 <script src="timewalking.js?v=20261229slim5"></script>
-<script src="arena.js?v=20261229slim4"></script>
+<script src="arena.js?v=20261230b5"></script>
 <script src="expedition.js?v=20261229slim3"></script>
 <script src="stronghold.js?v=20261229slim5"></script>
 <script src="loadout.js?v=20260713a"></script>
@@ -576,16 +548,16 @@
 <script src="passives.js"></script>
 <script src="spd_tuning.js"></script>
 <script src="stat_rules.js?v=20261229slim3"></script>
-<script src="render/battle_fx.js?v=20261229slim5"></script>
-<script src="render/tooltips.js?v=20261229slim5"></script>
-<script src="render/battle_view.js?v=20261229slim5"></script>
-<script src="render/hero_panel.js?v=20261229slim5"></script>
-<script src="render/skill_panel.js?v=20261229slim5"></script>
-<script src="render/map_panel.js?v=20261229slim5"></script>
-<script src="render/companion_tips.js?v=20261229slim5"></script>
-<script src="render/companion_panel.js?v=20261229slim5"></script>
-<script src="render/dungeon_panel.js?v=20261229slim5"></script>
-<script src="render/dispatch.js?v=20261229slim5"></script>
-<script src="main.js?v=20261229slim5"></script>
+<script src="render/battle_fx.js?v=20261230b5"></script>
+<script src="render/tooltips.js?v=20261230b5"></script>
+<script src="render/battle_view.js?v=20261230b5"></script>
+<script src="render/hero_panel.js?v=20261230b5"></script>
+<script src="render/skill_panel.js?v=20261230b5"></script>
+<script src="render/map_panel.js?v=20261230b5"></script>
+<script src="render/companion_tips.js?v=20261230b5"></script>
+<script src="render/companion_panel.js?v=20261230b5"></script>
+<script src="render/dungeon_panel.js?v=20261230b5"></script>
+<script src="render/dispatch.js?v=20261230b5"></script>
+<script src="main.js?v=20261230b5"></script>
 </body>
 </html>

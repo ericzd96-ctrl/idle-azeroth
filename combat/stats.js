@@ -252,6 +252,7 @@ function recomputeStats() {
 
   // 保存来源汇总(供 UI 展示)— 注意:这些是 buff 前的基础百分比汇总
   state._statSources._total = {atkPct, hpPct, defPct, spdPct, critdPct, crit:critFlat, leech, vers, mastery, haste, regFlat, extraAtk};
+  atk=Math.floor(atk*GameBalanceRules.specAtkTuning(state.cls,state.specialization,lvl));   // 专精攻击系数
   state.hero.atk=atk; state.hero.def=def; state.hero.hpMax=hpMax;
   state.hero.mpMax=Math.max(50,mpMax); state.hero.crit=Math.min(crit,90);
   state.hero.critd=critd; state.hero.spd=Math.min(spd,2.5); state.hero.reg=reg;   // 攻速封顶下调 6→2.5(攻速稀有化)

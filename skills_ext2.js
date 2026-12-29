@@ -20,7 +20,7 @@
   /* 职业签名机制补丁: { classKey: { skillName: patch } } */
   const P = {
     warrior: {
-      '破甲攻击': { debuff:'sunder', desc:'3倍攻击, 降低敌人防御15秒并叠加破甲印记' },
+      '破甲攻击': { debuff:'sunder', desc:'3倍攻击' },
       '碎裂投掷': { debuff:'sunder', desc:'4倍远程攻击, 降低防御15秒' },
       '盾牌猛击': { stun:true, stunMs:800, desc:'伤害并短暂震慑目标' },
       '盾牌冲锋': { stun:true, stunMs:900, slow:true, desc:'冲锋撞击, 眩晕并减速' },
@@ -40,7 +40,7 @@
     },
     priest: {
       '惩击':     { fx:{ applyTargetState:'penanceMark', stateDurationMs:10000 }, desc:'神圣惩击留下赎罪印记, 后续伤害转护盾' },
-      '心灵震爆': { fx:{ applyTargetState:'penanceMark', stateDurationMs:10000 }, desc:'震爆心灵并留下赎罪印记, 叠加疯狂' },
+      '心灵震爆': { fx:{ applyTargetState:'penanceMark', stateDurationMs:10000 }, desc:'震爆心灵并留下赎罪印记' },
       '暗言术·灭': { alwaysCrit:true, desc:'暗影处决, 对重创目标必定暴击' },
       '虚空爆发': { fx:{ applyTargetState:'voidTorn', stateDurationMs:9000 }, desc:'虚空裂口在目标身上撕开, 暗影技能会扩散' },
       '惩罚':     { dot:true, fx:{ dotName:'暗影噬咬', dotIcon:'🌑', dotPct:0.15, dotMs:6000 }, desc:'3倍伤害, 6秒暗影噬咬' },

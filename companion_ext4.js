@@ -63,7 +63,7 @@
     U.imp =         { name:'火焰絮叨', icon:'👺', tags:['mark','caster','veteran'], crit:4, cdr:0.94, desc:'话痨火苗的施法节奏更快。' };
     U.wolf_stalker ={ name:'群狼战术', icon:'🐺', tags:['mark','execute','veteran'], atk:1.05, crit:3, desc:'撕咬与标记更连贯。' };
     U.ancient_sapling = { name:'新芽硬壳', icon:'🌳', tags:['tank','sustain','veteran'], hp:1.06, reg:1.12, desc:'小树也会长大。' };
-    U.herbalist =   { name:'百草笔记', icon:'🌸', tags:['heal','cleanse','veteran'], healPower:1.1, supportPower:1.1, desc:'草药支援更齐全。' };
+    U.herbalist =   { name:'百草笔记', icon:'🌸', tags:['heal','cleanse','veteran'], healPower:1.1, specialPower:1.1, desc:'草药辅助更齐全。' };
     U.wisp =        { name:'艾露恩微光', icon:'💫', tags:['heal','shield','veteran'], healPower:1.1, spd:1.04, desc:'轻盾与滋养更频繁。' };
     U.stormpike_guard = { name:'雷矛战纪', icon:'⛰️', tags:['tank','control','sunder'], def:1.06, specialPower:1.06, desc:'奥特兰克的老兵更硬朗。' };
     U.frostwolf_wolf = { name:'霜狼直觉', icon:'❄️', tags:['execute','sustain','summon'], atk:1.05, spd:1.04, crit:3, desc:'战狼的獠牙更快更冷。' };

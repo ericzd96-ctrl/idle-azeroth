@@ -103,7 +103,7 @@ function companionCombatSpecialTypeText(spec, tpl){
   const type = spec?.type || '';
   const map = {
     guard: {
-      trigger:'主角生命低于 74%；支援位低于 66%；首领战；或启用守护战术时触发。',
+      trigger:'主角生命低于 74%，或正在首领战时触发。',
       effect:'进入约 6 秒护卫窗口，为主角施加约 5% 最大生命护盾；出战随从额外获得约 8% 最大生命护盾；当前目标易伤 9 秒。'
     },
     barrier: {
@@ -128,7 +128,7 @@ function companionCombatSpecialTypeText(spec, tpl){
     },
     dmg: {
       trigger:'首领战、目标低血，或目标已有标记/控制/持续伤害时触发。',
-      effect:'造成一次高额专属追击伤害；会吃随从星级、品质、独有性质、老兵特性和支援位倍率。'
+      effect:'造成一次高额专属追击伤害；受随从星级、品质、独有性质和老兵特性影响。'
     },
     execute: {
       trigger:'目标生命低于 35%；首领战；目标已有控制/持续伤害/标记时触发。',
@@ -152,7 +152,7 @@ function companionCombatSpecialTypeText(spec, tpl){
     },
     summon: {
       trigger:'多目标战斗、首领战，或目标低血时触发。',
-      effect:'召唤 1 个单位助战，出战时最多可保留 2 个同类召唤；支援位最多保留 1 个，并附带减速牵制。'
+      effect:'召唤 1 个单位助战，最多保留 2 个同类召唤，并附带减速牵制。'
     },
     tempo: {
       trigger:'首领战、协同追击还在较长冷却，或目标低血时触发。',
@@ -168,15 +168,13 @@ function companionCombatSpecialTipHtml(tpl, comp, opts){
   const cdMs = (typeof companionSpecialCooldownMs === 'function' && comp) ? companionSpecialCooldownMs(tpl, comp, !!opts?.support) : (spec.cd || 30000);
   const baseCd = Math.round((spec.cd || 30000) / 1000);
   const effCd = Math.round(cdMs / 1000);
-  const supportPower = (typeof COMPANION_SUPPORT_POWER === 'number') ? COMPANION_SUPPORT_POWER : 0.42;
   const veteran = (typeof companionVeteranInfo === 'function' && comp) ? companionVeteranInfo(tpl, comp) : null;
   const unique = (typeof companionUniqueTrait === 'function') ? companionUniqueTrait(tpl) : null;
   const tags = (spec.tags || []).map(tag => companionDungeonTagLabel(tag)).join(' / ');
   const state = opts?.state ? `<div style="margin-top:4px;color:#fcd34d">当前状态: ${opts.state.ready ? '就绪' : `冷却 ${Math.ceil((opts.state.leftMs || 0) / 1000)} 秒`}</div>` : '';
   const scaling = [
     `基础冷却 ${baseCd} 秒${comp ? ` · 当前冷却约 ${effCd} 秒` : ''}`,
-    `支援位强度约为出战的 ${Math.round(supportPower * 100)}%,且支援冷却更长`,
-    '护盾/治疗/伤害会继续受到战术、独有性质、老兵特性和支援位倍率影响'
+    '护盾/治疗/伤害受独有性质和老兵特性影响'
   ];
   if (veteran) scaling.push(`${veteran.icon || '🎖️'} ${veteran.name}: ${veteran.desc}`);
   if (unique) scaling.push(`${unique.icon || '✦'} ${unique.name}: ${unique.desc}`);
@@ -332,7 +330,7 @@ function companionQualityTipHtml(q){
   if (!q) return '';
   const skillText = q.skills ? `${q.skills} 个基础主动技能` : '随从技能数量随模板决定';
   const req = (typeof companionQualityUnlockLevel === 'function') ? companionQualityUnlockLevel(q.key) : 1;
-  const unlockText = req > 1 ? `${req}级后可出战/支援` : '1级即可出战/支援';
+  const unlockText = req > 1 ? `${req}级后可出战` : '1级即可出战';
   return `<b>品质：${tipAttrText(q.name)}</b><br>决定随从基础倍率、抽取权重和升星消耗。<br><span class="muted">${tipAttrText(skillText)} · 抽取权重 ${q.weight ?? '-'} · ${tipAttrText(unlockText)}</span>`;
 }
 function companionUseGateInfo(tpl){

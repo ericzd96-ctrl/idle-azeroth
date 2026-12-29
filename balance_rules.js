@@ -41,25 +41,45 @@
 
   function worldMonsterDamageMultiplier(heroLevelValue, isBoss) {
     const heroLevel = normalizeLevel(heroLevelValue);
-    if (isBoss || heroLevel > NEW_PLAYER_PROTECTION_MAX_LEVEL) return 1;
+    if (isBoss || heroLevel >= 20) return 1;
     // Let the first few levels establish a stable loop, then fade back to normal damage.
-    return [0, 0.55, 0.60, 0.65, 0.72, 0.78, 0.84, 0.90, 0.95, 1][heroLevel];
+    return heroLevel <= 10 ? 0.55 + (heroLevel - 1) * 0.015 : 0.685 + (heroLevel - 10) * 0.0315;
   }
 
   /* 高难副本怪物系数(乘在 DG_TIER_MON 之上)。
      战力收敛到装备/天赋/随从/巅峰后,原数值对应的约 5 倍杂项战力已不存在,因此按档下调。
      1=英雄 4=史诗5人 2=团本 3=史诗团本 */
   const DUNGEON_TIER_TUNING = {
-    1: { hp:0.45, atk:0.50 },
-    4: { hp:0.38, atk:0.40 },
-    2: { hp:0.27, atk:0.29 },
-    3: { hp:0.27, atk:0.28 },
+    1: { hp:0.36, atk:0.38 },
+    4: { hp:0.30, atk:0.30 },
+    2: { hp:0.25, atk:0.25 },
+    3: { hp:0.25, atk:0.26 },
   };
   function dungeonTierTuning(tier) {
     return DUNGEON_TIER_TUNING[tier] || { hp:1, atk:1 };
   }
 
+  /* 专精攻击系数:让 27 个专精的实战输出落在同一区间(坦克、治疗约为输出专精的七成)。
+     20 级前不生效,之后随等级线性过渡,80 级完全生效。直接乘在面板攻击力上。 */
+  const SPEC_ATK_TUNING = {
+    druid:{ balance:0.68, feral:0.65, resto:1.73 },
+    hunter:{ bm:1.05, marks:0.47, survival:0.7 },
+    mage:{ arcane:1.49, fire:0.99, frost:2.28 },
+    paladin:{ holy:1.22, prot:1.15, ret:0.46 },
+    priest:{ discipline:2.1, holy:2.8, shadow:1.43 },
+    rogue:{ assassination:0.85, combat:1.08, subtlety:0.99 },
+    shaman:{ element:1.84, enhancement:1.91, restoration:2.8 },
+    warlock:{ affliction:1.68, demonology:2.26, destruction:0.85 },
+    warrior:{ arms:1.02, fury:1.16, prot:1.38 },
+  };
+  function specAtkTuning(cls, spec, lvl) {
+    const k = SPEC_ATK_TUNING[cls]?.[spec] || 1;
+    return 1 + (k - 1) * Math.max(0, Math.min(1, ((lvl || 1) - 20) / 60));
+  }
+
   const rules = Object.freeze({
+    SPEC_ATK_TUNING,
+    specAtkTuning,
     DUNGEON_TIER_TUNING,
     dungeonTierTuning,
     NEW_PLAYER_PROTECTION_MAX_LEVEL,

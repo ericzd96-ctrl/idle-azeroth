@@ -120,7 +120,4 @@
       patched++;
     }
   }
-  if (typeof log === 'function') {
-    // 静默加载, 不刷日志
-  }
 })();

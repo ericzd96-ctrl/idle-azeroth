@@ -288,9 +288,7 @@ function companionDetailBondsHtml(tpl, entries) {
     const bondId = companionBondId(bond);
     const missing = companionBondMissingKeys(bond, entries);
     const active = missing.length === 0;
-    const deployedSet = new Set([state.companions?.[state.activeCompanion]?.key, ...(state.companionSupport || [])].filter(Boolean));
-    const resonance = active && bond.keys.every(key => deployedSet.has(key));
-    const missingText = missing.length ? `缺口: ${missing.map(key => COMPANIONS.find(c => c.key === key)?.name || key).join('、')}` : `已激活:属性已计入角色面板${resonance ? ' · ⚡上阵共鸣(+50%)' : ''}`;
+    const missingText = missing.length ? `缺口: ${missing.map(key => COMPANIONS.find(c => c.key === key)?.name || key).join('、')}` : `已激活:属性已计入角色面板`;
     const memberText = bond.keys.map(key => {
       const member = COMPANIONS.find(c => c.key === key);
       const owned = (entries || []).some(entry => entry.tpl.key === key && entry.isOwned);
@@ -327,11 +325,9 @@ function companionDetailPanelHtml(entries) {
   const uniqueTrait = (typeof companionUniqueTrait === 'function') ? companionUniqueTrait(tpl) : null;
   const uniqueSummary = (typeof companionUniqueTraitSummary === 'function') ? companionUniqueTraitSummary(tpl) : '';
   const veteran = (typeof companionVeteranInfo === 'function' && owned) ? companionVeteranInfo(tpl, owned) : null;
-  const supportActive = (typeof companionSupportIsSlotted === 'function') ? companionSupportIsSlotted(tpl.key) : false;
   const useGate = companionUseGateInfo(tpl);
   const useDisabled = useGate.allowed ? '' : 'disabled';
   const useTitle = tipAttrText(companionUseTitle(tpl));
-  const resonanceInfo = (typeof companionResonanceInfo === 'function') ? companionResonanceInfo(tpl) : null;
   const cost = entry.isOwned ? getUpgradeCost(owned) : null;
   const canUp = cost && !cost.maxed && cost.have >= cost.need;
   const awakenCost = entry.isOwned && typeof getCompanionAwakenCost === 'function' ? getCompanionAwakenCost(owned, tpl) : null;
@@ -339,13 +335,9 @@ function companionDetailPanelHtml(entries) {
     ? `<button class="comp-awaken-btn ${awakenCost?.ready ? 'ready' : ''}" data-action="awakencomp" data-idx="${entry.idx}" ${(awakenCost?.ready && !awakenCost?.awakened) ? '' : 'disabled'}>${awakenCost?.awakened ? '已觉醒 🌟' : '觉醒'}</button>`
     : '';
   const wishButton = `<button data-action="compwish" data-key="${tpl.key}">${entry.isWished ? '取消目标' : '加入目标'}</button>`;
-  const supportButton = entry.isOwned && !entry.isActive
-    ? `<button class="${supportActive ? 'gold' : ''}" data-action="compsupport" data-key="${tpl.key}" ${(!supportActive && !useGate.allowed) ? 'disabled' : ''} title="${useTitle}">${supportActive ? '取消支援' : '设为支援'}</button>`
-    : '';
   const actionHtml = entry.isOwned
     ? `<div class="comp-detail-actions">
         ${entry.isActive ? '<button class="danger" data-action="unequipcomp">休息</button>' : `<button class="primary" data-action="usecomp" data-idx="${entry.idx}" ${useDisabled} title="${useTitle}">出战</button>`}
-        ${supportButton}
         <button class="gold" data-action="upgradecomp" data-idx="${entry.idx}" ${canUp ? '' : 'disabled'}>${cost.maxed ? '满星 ⭐5' : `升星 ${stars || 1}/5`}</button>
         ${awakenButton}
         ${wishButton}
@@ -383,7 +375,6 @@ function companionDetailPanelHtml(entries) {
     </div>
     <div class="comp-detail-block">
       <div class="comp-detail-block-title">相关羁绊</div>
-      ${resonanceInfo?.rank ? `<div class="comp-resonance-note">⚜️ 出战共鸣 ${resonanceInfo.rank}: ${tipAttrText(resonanceInfo.name)} · ${tipAttrText(resonanceInfo.desc)}<br><span>${tipAttrText(resonanceInfo.bondNames)}</span></div>` : `<div class="comp-resonance-note muted">⚜️ 出战共鸣: 激活包含该随从的羁绊后解锁战斗连携。</div>`}
       <div class="comp-detail-bond-list">${companionDetailBondsHtml(tpl, entries)}</div>
     </div>
   </div>`;
@@ -451,50 +442,7 @@ function companionBondRoadmapHtml(entries) {
     <div class="comp-bond-grid">${cards}</div>
   </div>`;
 }
-function companionSupportPanelHtml(entries) {
-  const maxSlots = (typeof companionSupportMaxSlots === 'function') ? companionSupportMaxSlots() : 2;
-  const supportEntries = (typeof companionSupportEntries === 'function') ? companionSupportEntries() : [];
-  const used = new Set(supportEntries.map(e => e.key));
-  const activeKey = getActiveCompanion()?.key;
-  const candidates = (entries || []).filter(e => e.isOwned && e.tpl.key !== activeKey && !used.has(e.tpl.key) && companionUseGateInfo(e.tpl).allowed).slice().sort((a, b) => {
-    const av = (typeof companionVeteranInfo === 'function') ? companionVeteranInfo(a.tpl, a.owned) : null;
-    const bv = (typeof companionVeteranInfo === 'function') ? companionVeteranInfo(b.tpl, b.owned) : null;
-    const aq = compQuality(a.tpl), bq = compQuality(b.tpl);
-    return (bv ? 1 : 0) - (av ? 1 : 0) || ((a.tpl.quality === 'white' || a.tpl.quality === 'green') ? -1 : 0) - ((b.tpl.quality === 'white' || b.tpl.quality === 'green') ? -1 : 0) || companionQualityCompare(a, b);
-  }).slice(0, 8);
-  const slotCards = Array.from({ length:maxSlots }, (_, i) => {
-    const entry = supportEntries[i];
-    if (!entry) return `<div class="comp-support-slot empty"><b>支援位 ${i + 1}</b><span>空</span></div>`;
-    const q = compQuality(entry.tpl);
-    const spec = (typeof companionCombatSpecial === 'function') ? companionCombatSpecial(entry.tpl.key) : null;
-    const unique = (typeof companionUniqueTrait === 'function') ? companionUniqueTrait(entry.tpl) : null;
-    const veteran = (typeof companionVeteranInfo === 'function') ? companionVeteranInfo(entry.tpl, entry.comp) : null;
-    return `<div class="comp-support-slot filled">
-      <div class="comp-support-head"><b>${companionIconHtml(entry.tpl, 18)} ${tipAttrText(entry.tpl.name)}</b><span class="${q.cls}">${q.name}</span></div>
-      ${unique ? `<div class="muted">${unique.icon || '✦'} ${tipAttrText(unique.name)} · ${(entry.comp.stars || 1)}星${veteran ? ` · ${veteran.icon}${veteran.name}` : ''}</div>` : `<div class="muted">${(entry.comp.stars || 1)}星${veteran ? ` · ${veteran.icon}${veteran.name}` : ''}</div>`}
-      ${spec ? companionCombatSpecialLineHtml(entry.tpl, entry.comp, { support:true, className:'muted', extra:'支援位触发' }) : ''}
-      <button data-action="compsupport" data-key="${entry.tpl.key}">移出支援</button>
-    </div>`;
-  }).join('');
-  const candidateHtml = candidates.map(entry => {
-    const q = compQuality(entry.tpl);
-    const spec = (typeof companionCombatSpecial === 'function') ? companionCombatSpecial(entry.tpl.key) : null;
-    const unique = (typeof companionUniqueTrait === 'function') ? companionUniqueTrait(entry.tpl) : null;
-    const veteran = (typeof companionVeteranInfo === 'function') ? companionVeteranInfo(entry.tpl, entry.owned) : null;
-    const candidateTip = spec ? companionTipAttr(companionCombatSpecialTipHtml(entry.tpl, entry.owned, { support:true })) : '';
-    return `<button class="comp-support-candidate${spec ? ' comp-tip' : ''}" ${spec ? `data-tip="${candidateTip}"` : ''} data-action="compsupport" data-key="${entry.tpl.key}">
-      ${companionIconHtml(entry.tpl, 16)}<span>${tipAttrText(entry.tpl.name)}</span><b class="${q.cls}">${q.name}</b><em>${spec?.icon || unique?.icon || '🌟'}${tipAttrText(spec?.name || unique?.name || '专属')}</em>${veteran ? `<i>${veteran.icon}</i>` : ''}
-    </button>`;
-  }).join('');
-  return `<div class="comp-support-panel">
-    <div class="comp-support-title">
-      <div><b>🛡️ 支援随从</b><div class="muted">支援位不普攻,但会以较低强度触发专属战斗机制；${typeof companionUseRuleText === 'function' ? companionUseRuleText() : '高品质随从随等级解锁。'}</div></div>
-      <span>${supportEntries.length}/${maxSlots}</span>
-    </div>
-    <div class="comp-support-slots">${slotCards}</div>
-    ${candidateHtml ? `<div class="comp-support-candidates">${candidateHtml}</div>` : '<div class="muted" style="font-size:10px">暂无可加入支援位的空闲随从。</div>'}
-  </div>`;
-}
+
 function companionAdvisorPanelHtml(entries) {
   const owned = entries.filter(e => e.isOwned);
   if (!owned.length) {
@@ -804,7 +752,6 @@ function companionSetSheetTab(tab){
 }
 function companionSheetTabsHtml(entries){
   const owned = (state.companions || []).length;
-  const support = Array.isArray(state.companionSupport) ? state.companionSupport.length : 0;
   const bondCount = (typeof activeCompanionBonds === 'function') ? activeCompanionBonds().length : 0;
   const missionReady = state.companionMissions?.active
     ? state.companionMissions.active.filter(m => (m.endAt || 0) <= Date.now()).length
@@ -812,13 +759,12 @@ function companionSheetTabsHtml(entries){
   const badge = {
     roster: `${owned}/${COMPANIONS.length}`,
     draw: (state.gem || 0) >= COMPANION_DRAW_GEM ? Math.floor(state.gem / COMPANION_DRAW_GEM) : '',
-    combat: support ? `${support}/2` : '',
     bond: bondCount || '',
     mission: missionReady || '',
   };
   const buttons = COMPANION_SHEET_TABS.map(tab => {
     const active = companionSheetTab === tab.key;
-    const b = badge[tab.key];
+    const b = badge[tab.key] ?? '';
     return `<button class="comp-sheet-tab ${active ? 'active' : ''}" data-action="compsheettab" data-value="${tab.key}">${tab.icon} ${tab.label}${b !== '' ? `<span>${b}</span>` : ''}</button>`;
   }).join('');
   return `<div class="comp-sheet-tabs">${buttons}</div>`;
@@ -827,7 +773,6 @@ function companionPanelRenderSig(){
   const compList = (state.companions || []).map(c => `${c.key}:${c.stars||1}:${c.awakened?1:0}:${c.awakenRank||0}:${c.familiarity||0}`).sort().join('|');
   const shards = state.essence || 0;
   const active = `${state.activeCompanion}|${getActiveCompanion()?.key || ''}`;
-  const support = Array.isArray(state.companionSupport) ? state.companionSupport.join('|') : '';
   const bonds = (typeof activeCompanionBonds==='function' ? activeCompanionBonds() : []).map(b=>b.name).join('|');
   const filters = `${Object.values(companionFilters).join('|')}#${companionDetailKey || ''}`;
   const wishlist = companionWishlistKeys().join('|');
@@ -837,14 +782,13 @@ function companionPanelRenderSig(){
   const missions = state.companionMissions?.active
     ? state.companionMissions.active.map(m => `${m.id}:${m.endAt}:${m.compKey}`).join('|') + `#${state.companionMissions.totalCompleted || 0}#${Math.floor(Date.now()/30000)}`
     : '';
-  return [state.cls||'', state.hero?.lvl||0, state.gem||0, active, support, compList, shards, bonds, filters, wishlist, skillSig, missions, companionSheetTab].join('||');
+  return [state.cls||'', state.hero?.lvl||0, state.gem||0, active, compList, shards, bonds, filters, wishlist, skillSig, missions, companionSheetTab].join('||');
 }
 function renderCompanion() {
   $('gem-cost').textContent = `(消耗${COMPANION_DRAW_GEM}💎 · 技能含定位招牌技+专属技，品质/星级决定强度)`;
   const cl = $('companion-list');
   if (!cl) return;
   if (typeof ensureCompanionUseEligibility === 'function') ensureCompanionUseEligibility();
-  else if (typeof ensureCompanionSupportState === 'function') ensureCompanionSupportState();
   const renderSig = companionPanelRenderSig();
   if (cl.dataset.renderSig === renderSig && cl.dataset.rendered === '1') return;
   const owned = state.companions.length;
@@ -876,7 +820,7 @@ function renderCompanion() {
     return;
   }
   if (companionSheetTab === 'combat') {
-    html += `<div class="comp-sheet-pane">${companionSupportPanelHtml(entries)}${companionPowerPanelHtml(entries)}</div>`;
+    html += `<div class="comp-sheet-pane">${companionPowerPanelHtml(entries)}</div>`;
     cl.innerHTML = html;
     cl.dataset.renderSig = renderSig;
     cl.dataset.rendered = '1';
@@ -954,7 +898,6 @@ function renderCompanion() {
     const cost = getUpgradeCost(c);
     const canUp = !cost.maxed && cost.have>=cost.need;
     const compIconHtml = companionIconHtml(tpl, 18);
-    const supportActive = (typeof companionSupportIsSlotted === 'function') ? companionSupportIsSlotted(tpl.key) : false;
     const spec = (typeof companionCombatSpecial === 'function') ? companionCombatSpecial(tpl.key) : null;
     const unique = (typeof companionUniqueTrait === 'function') ? companionUniqueTrait(tpl) : null;
     const uniqueSummary = (typeof companionUniqueTraitSummary === 'function') ? companionUniqueTraitSummary(tpl) : '';
@@ -981,7 +924,6 @@ function renderCompanion() {
         <div style="display:flex;flex-wrap:wrap;gap:3px">
           <button data-action="compdetail" data-key="${tpl.key}">详情</button>
           <button data-action="compwish" data-key="${tpl.key}">${entry.isWished ? '取消目标' : '加入目标'}</button>
-          <button class="${supportActive ? 'gold' : ''}" data-action="compsupport" data-key="${tpl.key}" ${(!supportActive && !useGate.allowed) ? 'disabled' : ''} title="${useTitle}">${supportActive ? '取消支援' : '支援'}</button>
           <button class="primary" data-action="usecomp" data-idx="${i}" ${useGate.allowed ? '' : 'disabled'} title="${useTitle}">出战</button>
           <button class="gold" data-action="upgradecomp" data-idx="${i}" ${canUp?'':'disabled'}>${cost.maxed?'满星 ⭐5':'升星 '+(c.stars||1)+'/5'}</button>
           ${(() => { const ac = typeof getCompanionAwakenCost === 'function' ? getCompanionAwakenCost(c, tpl) : null; return ac ? `<button class="comp-awaken-btn ${ac.ready ? 'ready' : ''}" data-action="awakencomp" data-idx="${i}" ${(ac.ready && !ac.awakened) ? '' : 'disabled'}>${ac.awakened ? '已觉醒' : '觉醒'}</button>` : ''; })()}

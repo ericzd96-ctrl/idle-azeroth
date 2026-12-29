@@ -161,9 +161,6 @@ function mountOnAscendLvl(lvl) {
   if (lvl >= 25) mountGrant('mimiron');
 }
 
-function mountOnBossKillCount(total) {
-  if (total >= 100) mountGrant('gryphon');
-}
 
 /* 声望:任意一个阵营达到崇敬(15000+)就发剑齿虎 */
 function mountCheckReputation() {

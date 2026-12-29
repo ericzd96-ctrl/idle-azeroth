@@ -1,11 +1,9 @@
 /* =========================================================
    companion_gameplay.js — 随从玩法扩展
    ---------------------------------------------------------
-   1) 好感度: 出战/支援随从随击杀积累好感, 5级, 每级随从属性+2%,
+   1) 好感度: 出战随从随击杀积累好感, 5级, 每级随从属性+2%,
       Lv3「信赖之约」/ Lv5「羁绊大成」触发随从个人传记
-   2) 上阵共鸣: 羁绊组合全员上阵(出战+支援)时, 羁绊加成额外+50%
-      (计入 collectCompanionMod, 见 combat.js)
-   3) 羁绊激活剧情: 羁绊首次激活时播放双人小剧场
+   2) 羁绊激活剧情: 羁绊首次激活时播放双人小剧场
    ========================================================= */
 (function companionGameplay() {
 
@@ -25,10 +23,6 @@
     const targets = new Set();
     const act = state.companions[state.activeCompanion];
     if (act) targets.add(act);
-    for (const k of (state.companionSupport || [])) {
-      const c = state.companions.find(x => x.key === k);
-      if (c) targets.add(c);
-    }
     for (const c of targets) {
       const before = companionAffinityLevel(c);
       c.aff = (c.aff || 0) + amount;

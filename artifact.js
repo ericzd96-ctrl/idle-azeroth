@@ -238,7 +238,7 @@ const ARTIFACT_TRAITS = {
 
     skillAmpTrait({ key:'art_war_fury_blood', tree:'fury', name:'血潮双刃', icon:'🩸', skill:'bloodthirst', dmgPct:[12,24,36], mod:{spdPct:2}, desc:'嗜血伤害提高 12/24/36%，并获得攻速 +2%/4%/6%。' }),
     onCritTrait({ key:'art_war_fury_rush', tree:'fury', name:'狂怒回响', icon:'🔥', extraHitMul:[0.22,0.34,0.46], extraHitIcon:'⚔️', cooldown:2500, mod:{atkPct:1}, prereq:'art_war_fury_blood', desc:'暴击后追加一次 22%/34%/46% 伤害的追击，2.5秒冷却，并获得攻击 +1%/2%/3%。' }),
-    onKillTrait({ key:'art_war_fury_hunt', tree:'fury', name:'战吼回流', icon:'📯', nextSkillCrit:[1,1,1], grantCharge:{ key:'w_rage', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_war_fury_rush', desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层【暴怒】，获得生命 +2%/4%/6%。' }),
+    onKillTrait({ key:'art_war_fury_hunt', tree:'fury', name:'战吼回流', icon:'📯', nextSkillCrit:[1,1,1], grantCharge:{ key:'w_rage', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_war_fury_rush', desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层专精核心资源，获得生命 +2%/4%/6%。' }),
     afterSkillTrait({ key:'art_war_fury_reset', tree:'fury', name:'嗜血不息', icon:'😡', skill:'bloodthirst', chance:[10,18,26], resetSkill:'bloodthirst', mod:{spdPct:2}, prereq:'art_war_fury_hunt', desc:'施放嗜血后有 10/18/26% 几率立刻重置嗜血冷却，并获得攻速 +2%/4%/6%。' }),
 
     whileBuffTrait({ key:'art_war_prot_wall', tree:'prot', name:'坚壁压阵', icon:'🛡️', buffKey:'shield', takenPct:[8,16,24], mod:{defPct:2}, desc:'盾墙持续期间，受到的伤害额外降低 8/16/24%，并获得防御 +2%/4%/6%。' }),
@@ -296,7 +296,7 @@ const ARTIFACT_TRAITS = {
   ],
   hunter: [
     whileBuffTrait({ key:'art_hun_bm_wrath', tree:'bm', name:'兽群狂吼', icon:'🦁', buffKey:'bestial', dmgPct:[10,20,30], mod:{atkPct:1}, desc:'狂野怒火持续期间，你造成的伤害提高 10/20/30%，并获得攻击 +1%/2%/3%。' }),
-    onKillTrait({ key:'art_hun_bm_feed', tree:'bm', name:'猎群进食', icon:'🐾', aura:'bm_pack', grantCharge:{ key:'h_frenzy', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_hun_bm_wrath', desc:'击杀敌人后，获得 7 秒【兽群狂奔】并叠加 1/2/3 层【野兽狂怒】，获得生命 +2%/4%/6%。' }),
+    onKillTrait({ key:'art_hun_bm_feed', tree:'bm', name:'猎群进食', icon:'🐾', aura:'bm_pack', grantCharge:{ key:'h_frenzy', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_hun_bm_wrath', desc:'击杀敌人后，获得 7 秒【兽群狂奔】并叠加 1/2/3 层专精核心资源，获得生命 +2%/4%/6%。' }),
     afterSkillTrait({ key:'art_hun_bm_stamp', tree:'bm', name:'怒兽践踏', icon:'🦬', skill:'bestialWrath', extraDmgPct:[0.12,0.2,0.3], mod:{extraAtk:1}, prereq:'art_hun_bm_feed', desc:'施放狂野怒火后，额外造成本次伤害 12%/20%/30% 的践踏伤害，并获得额外攻击 +1%/2%/3%。' }),
     bossTrait({ key:'art_hun_bm_predator', tree:'bm', name:'顶级猎食者', icon:'👑', dmgPct:[8,16,24], mod:{atkPct:1}, prereq:'art_hun_bm_stamp', desc:'对首领造成的伤害提高 8/16/24%，并获得攻击 +1%/2%/3%。' }),
 
@@ -318,7 +318,7 @@ const ARTIFACT_TRAITS = {
 
     whileBuffTrait({ key:'art_sha_enh_wind', tree:'enhancement', name:'狂岚怒刃', icon:'💨', buffKey:'windfury', dmgPct:[10,20,30], mod:{spdPct:2}, desc:'风怒武器持续期间，你造成的伤害提高 10/20/30%，并获得攻速 +2%/4%/6%。' }),
     onCritTrait({ key:'art_sha_enh_chain', tree:'enhancement', name:'双风怒袭', icon:'⚔️', extraHitMul:[0.24,0.36,0.48], extraHitIcon:'💨', cooldown:2500, mod:{extraAtk:1}, prereq:'art_sha_enh_wind', desc:'暴击后追加一次 24%/36%/48% 伤害的风怒追击，2.5秒冷却，并获得额外攻击 +1%/2%/3%。' }),
-    onKillTrait({ key:'art_sha_enh_flow', tree:'enhancement', name:'战意回潮', icon:'🩸', aura:'enhancement_wind', grantCharge:{ key:'sh_maelstrom', add:[1,2,3], max:5 }, mod:{atkPct:1}, prereq:'art_sha_enh_chain', desc:'击杀敌人后，获得 7 秒【狂岚步伐】并叠加 1/2/3 层【漩涡之力】，并获得攻击 +1%/2%/3%。' }),
+    onKillTrait({ key:'art_sha_enh_flow', tree:'enhancement', name:'战意回潮', icon:'🩸', aura:'enhancement_wind', grantCharge:{ key:'sh_maelstrom', add:[1,2,3], max:5 }, mod:{atkPct:1}, prereq:'art_sha_enh_chain', desc:'击杀敌人后，获得 7 秒【狂岚步伐】并叠加 1/2/3 层专精核心资源，并获得攻击 +1%/2%/3%。' }),
     afterSkillTrait({ key:'art_sha_enh_reset', tree:'enhancement', name:'漩涡借势', icon:'🌀', skill:'windfury', nextSkillCrit:[1,1,1], mod:{cdReduction:2}, prereq:'art_sha_enh_flow', desc:'施放风怒武器后，下一次伤害技能必定暴击，并获得技能冷却缩减 +2%/4%/6%。' }),
 
     afterHealTrait({ key:'art_sha_rest_shield', tree:'restoration', name:'潮汐护膜', icon:'🌊', overhealShieldPct:[0.32,0.48,0.64], mod:{healBonus:4}, desc:'你的过量治疗会转化为 32%/48%/64% 的吸收护盾，并获得治疗效果 +4%/8%/12%。' }),
@@ -340,7 +340,7 @@ const ARTIFACT_TRAITS = {
     skillAmpTrait({ key:'art_pal_ret_burst', tree:'ret', name:'裁决锋芒', icon:'⚔️', skill:['judgement','crusader','consecration'], dmgPct:[10,20,30], mod:{atkPct:1}, desc:'审判、十字军打击与奉献伤害提高 10/20/30%，并获得攻击 +1%/2%/3%。' }),
     executeTrait({ key:'art_pal_ret_exec', tree:'ret', name:'圣裁终章', icon:'😇', threshold:0.35, dmgPct:[10,20,30], mod:{executeBonus:2}, prereq:'art_pal_ret_burst', desc:'对生命低于 35% 的目标造成的伤害提高 10/20/30%，并获得斩杀加成 +2%/4%/6%。' }),
     afterSkillTrait({ key:'art_pal_ret_chain', tree:'ret', name:'审判连锁', icon:'⚖️', skill:'judgement', nextSkillCrit:[1,1,1], mod:{cdReduction:2}, prereq:'art_pal_ret_exec', desc:'施放审判后，下一次伤害技能必定暴击，并获得技能冷却缩减 +2%/4%/6%。' }),
-    onKillTrait({ key:'art_pal_ret_ashes', tree:'ret', name:'灰烬战愿', icon:'🔥', aura:'ret_ashes', grantCharge:{ key:'pa_holyPower', add:[1,2,3], max:5 }, mod:{atkPct:1}, prereq:'art_pal_ret_chain', desc:'击杀敌人后，获得 7 秒【复仇圣焰】并叠加 1/2/3 层【圣能】，同时获得攻击 +1%/2%/3%。' }),
+    onKillTrait({ key:'art_pal_ret_ashes', tree:'ret', name:'灰烬战愿', icon:'🔥', aura:'ret_ashes', grantCharge:{ key:'pa_holyPower', add:[1,2,3], max:5 }, mod:{atkPct:1}, prereq:'art_pal_ret_chain', desc:'击杀敌人后，获得 7 秒【复仇圣焰】并叠加 1/2/3 层专精核心资源，同时获得攻击 +1%/2%/3%。' }),
   ],
   warlock: [
     skillAmpTrait({ key:'art_wl_aff_curse', tree:'affliction', name:'无尽病灶', icon:'🧿', skill:['corruption','unstableAffliction'], dmgPct:[10,20,30], mod:{dotBonus:3}, desc:'腐蚀术与痛苦无常伤害提高 10/20/30%，并获得持续伤害 +3%/6%/9%。' }),
@@ -361,12 +361,12 @@ const ARTIFACT_TRAITS = {
   druid: [
     skillAmpTrait({ key:'art_dru_bal_lunar', tree:'balance', name:'月潮轮转', icon:'🌙', skill:['moonfire','wrath','starfire'], dmgPct:[10,20,30], mod:{dotBonus:3}, desc:'月火术、愤怒与星火术伤害提高 10/20/30%，并获得持续伤害 +3%/6%/9%。' }),
     onCritTrait({ key:'art_dru_bal_dot', tree:'balance', name:'群星灼痕', icon:'⭐', applyDotPct:[0.08,0.12,0.18], dotMs:6000, mod:{atkPct:1}, prereq:'art_dru_bal_lunar', desc:'暴击时追加一层基于本次伤害 8%/12%/18% 的星辉灼烧，持续 6 秒，并获得攻击 +1%/2%/3%。' }),
-    onKillTrait({ key:'art_dru_bal_flow', tree:'balance', name:'自然回声', icon:'🌿', nextSkillCrit:[1,1,1], grantCharge:{ key:'d_astral', add:[1,2,3], max:5 }, mod:{cdReduction:2}, prereq:'art_dru_bal_dot', desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层【星界能量】，获得技能冷却缩减 +2%/4%/6%。' }),
+    onKillTrait({ key:'art_dru_bal_flow', tree:'balance', name:'自然回声', icon:'🌿', nextSkillCrit:[1,1,1], grantCharge:{ key:'d_astral', add:[1,2,3], max:5 }, mod:{cdReduction:2}, prereq:'art_dru_bal_dot', desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层专精核心资源，获得技能冷却缩减 +2%/4%/6%。' }),
     vsStateTrait({ key:'art_dru_bal_eclipse', tree:'balance', name:'蚀刻星环', icon:'🪐', state:'dot', dmgPct:[10,20,30], mod:{atkPct:1}, prereq:'art_dru_bal_flow', desc:'对带有持续伤害效果的目标造成的伤害提高 10/20/30%，并获得攻击 +1%/2%/3%。' }),
 
     skillAmpTrait({ key:'art_dru_feral_bite', tree:'feral', name:'裂喉本能', icon:'🦷', skill:['bite','swipe'], dmgPct:[10,20,30], mod:{atkPct:1}, desc:'凶猛撕咬与横扫伤害提高 10/20/30%，并获得攻击 +1%/2%/3%。' }),
     onCritTrait({ key:'art_dru_feral_pounce', tree:'feral', name:'兽袭回扑', icon:'🐾', extraHitMul:[0.22,0.34,0.46], extraHitIcon:'🐺', cooldown:2500, mod:{spdPct:2}, prereq:'art_dru_feral_bite', desc:'暴击后追加一次 22%/34%/46% 伤害的撕咬追击，2.5秒冷却，并获得攻速 +2%/4%/6%。' }),
-    onKillTrait({ key:'art_dru_feral_hunt', tree:'feral', name:'掠食回生', icon:'🩸', aura:'feral_hunt', grantCharge:{ key:'d_combo', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_dru_feral_pounce', desc:'击杀敌人后，获得 7 秒【嗜血狂猎】并叠加 1/2/3 点【撕咬连击】，并获得生命 +2%/4%/6%。' }),
+    onKillTrait({ key:'art_dru_feral_hunt', tree:'feral', name:'掠食回生', icon:'🩸', aura:'feral_hunt', grantCharge:{ key:'d_combo', add:[1,2,3], max:5 }, mod:{hpPct:2}, prereq:'art_dru_feral_pounce', desc:'击杀敌人后，获得 7 秒【嗜血狂猎】并叠加 1/2/3 层专精核心资源，并获得生命 +2%/4%/6%。' }),
     executeTrait({ key:'art_dru_feral_end', tree:'feral', name:'血牙终袭', icon:'🐺', threshold:0.35, dmgPct:[12,24,36], mod:{executeBonus:2}, prereq:'art_dru_feral_hunt', desc:'对生命低于 35% 的目标造成的伤害提高 12/24/36%，并获得斩杀加成 +2%/4%/6%。' }),
 
     afterHealTrait({ key:'art_dru_rest_seed', tree:'resto', name:'繁花种荫', icon:'🌺', overhealShieldPct:[0.32,0.48,0.64], mod:{healBonus:4}, desc:'你的过量治疗会转化为 32%/48%/64% 的吸收护盾，并获得治疗效果 +4%/8%/12%。' }),
@@ -437,7 +437,7 @@ const SPEC_ARTIFACT_IDENTITY = {
 const SPEC_EXTRA_MINORS = {
   warrior: {
     arms: [
-      onKillTrait({ key:'art_war_arms_ex_tempo', tree:'arms', name:'战场韵律', icon:'🥁', nextSkillCrit:[1,1,1], grantCharge:{ key:'w_sunder', add:[1,2,3], max:5 }, mod:{spdPct:1}, desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层破甲印记,并获得攻速 +1%/2%/3%。' }),
+      onKillTrait({ key:'art_war_arms_ex_tempo', tree:'arms', name:'战场韵律', icon:'🥁', nextSkillCrit:[1,1,1], grantCharge:{ key:'w_sunder', add:[1,2,3], max:5 }, mod:{spdPct:1}, desc:'击杀敌人后，下一次伤害技能必暴，并叠加 1/2/3 层专精核心资源,并获得攻速 +1%/2%/3%。' }),
       bossTrait({ key:'art_war_arms_ex_domin', tree:'arms', name:'主宰之势', icon:'👑', dmgPct:[6,12,18], mod:{atkPct:1}, desc:'对首领造成的伤害提高 6/12/18%,并获得攻击 +1%/2%/3%。' }),
     ],
     fury: [
@@ -575,7 +575,7 @@ const SPEC_CAPSTONES = {
     fury: [
       capstone({ key:'cap_fury_blood', name:'血之狂澜', icon:'🩸', dir:'爆发', mod:{spdPct:5, atkPct:3}, fx:{ type:'onCrit', extraHitMul:0.5, extraHitIcon:'🩸', cooldown:1500 }, desc:'【爆发】攻速 +5% · 攻击 +3%;暴击后追加一次 50% 伤害的狂乱追击(1.5秒冷却)。' }),
       capstone({ key:'cap_fury_undying', name:'不灭狂怒', icon:'♾️', dir:'生存', mod:{hpPct:6, defPct:3}, fx:{ type:'lowHp', threshold:0.4, shieldPct:0.16, cooldown:25000 }, desc:'【生存】生命 +6% · 防御 +3%;生命低于 40% 时获得 16% 最大生命护盾(25秒冷却)。' }),
-      capstone({ key:'cap_fury_rampage', name:'无尽杀戮', icon:'🔥', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'fury_bloodrush', grantCharge:{ key:'w_rage', add:3, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得 5 秒【鲜血狂潮】并叠加 3 层【暴怒】。' }),
+      capstone({ key:'cap_fury_rampage', name:'无尽杀戮', icon:'🔥', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'fury_bloodrush', grantCharge:{ key:'w_rage', add:3, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得 5 秒【鲜血狂潮】并叠加 3 层专精核心资源。' }),
     ],
     prot: [
       capstone({ key:'cap_prot_bulwark', name:'不破壁垒', icon:'🧱', dir:'格挡', mod:{defPct:6, hpPct:5}, fx:{ type:'whileBuff', buffKey:'shield', takenPct:25 }, desc:'【格挡】防御 +6% · 生命 +5%;盾墙持续期间受到的伤害额外降低 25%。' }),
@@ -587,15 +587,15 @@ const SPEC_CAPSTONES = {
     arcane: [
       capstone({ key:'cap_mag_arcane_burst', name:'奥能涌动', icon:'💥', dir:'爆发', mod:{critdPct:20, atkPct:3}, fx:{ type:'onCrit', extraHitMul:0.55, extraHitIcon:'✨', cooldown:2000 }, desc:'【爆发】暴伤 +20% · 攻击 +3%;暴击后追加一次 55% 伤害的奥能追击(2秒冷却)。' }),
       capstone({ key:'cap_mag_arcane_boss', name:'法阵聚焦', icon:'🪞', dir:'攻坚', mod:{atkPct:4, critdPct:12}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +4% · 暴伤 +12%;对首领造成的伤害提高 14%。' }),
-      capstone({ key:'cap_mag_arcane_charge', name:'法网共鸣', icon:'🔷', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'arcaneCharge', dmgPctPerStack:10 }, desc:'【招牌·奥术充能】每层【奥术充能】使你造成的伤害提高 10%(最多3层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_mag_arcane_charge', name:'法网共鸣', icon:'🔷', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
     ],
     fire: [
-      capstone({ key:'cap_mag_fire_heat', name:'炽焰共鸣', icon:'🔥', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'m_heat', dmgPctPerStack:6 }, desc:'【招牌·炽热】每层【炽热】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_mag_fire_heat', name:'炽焰共鸣', icon:'🔥', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_mag_fire_dot', name:'余烬燎原', icon:'☄️', dir:'灼蚀', mod:{dotBonus:4, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:25 }, desc:'【灼蚀】持续伤害 +4% · 攻击 +2%;对带有灼烧的目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_mag_fire_exec', name:'焚尽', icon:'🌋', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
     frost: [
-      capstone({ key:'cap_mag_frost_fingers', name:'寒冰共鸣', icon:'❄️', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'m_frost', dmgPctPerStack:6 }, desc:'【招牌·指尖寒冰】每层【指尖寒冰】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_mag_frost_fingers', name:'寒冰共鸣', icon:'❄️', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_mag_frost_slow', name:'彻骨严寒', icon:'🧊', dir:'控制', mod:{spdPct:3, atkPct:2}, fx:{ type:'vsState', state:'slow', dmgPct:25 }, desc:'【控制】攻速 +3% · 攻击 +2%;对被减速目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_mag_frost_guard', name:'寒冰护体', icon:'🛡️', dir:'生存', mod:{defPct:5, hpPct:5}, fx:{ type:'lowHp', threshold:0.4, shieldPct:0.14, cooldown:25000 }, desc:'【生存】防御 +5% · 生命 +5%;生命低于 40% 时获得 14% 最大生命护盾(25秒冷却)。' }),
     ],
@@ -612,32 +612,32 @@ const SPEC_CAPSTONES = {
       capstone({ key:'cap_pri_holy_guard', name:'神圣庇护', icon:'👼', dir:'坚壁', mod:{hpPct:8, defPct:3}, fx:{ type:'vsBoss', takenPct:14, dmgPct:6 }, desc:'【坚壁】生命 +8% · 防御 +3%;对首领伤害 +6%,受其伤害 -14%。' }),
     ],
     shadow: [
-      capstone({ key:'cap_pri_shadow_insanity', name:'疯狂共鸣', icon:'🌀', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'p_insanity', dmgPctPerStack:5 }, desc:'【招牌·疯狂】每层【疯狂】使你造成的伤害提高 5%(最多6层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_pri_shadow_insanity', name:'疯狂共鸣', icon:'🌀', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_pri_shadow_dot', name:'暗影蔓延', icon:'🌑', dir:'灼蚀', mod:{dotBonus:4, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:25 }, desc:'【灼蚀】持续伤害 +4% · 攻击 +2%;对带有持续伤害的目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_pri_shadow_exec', name:'湮灭', icon:'☠️', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
   },
   rogue: {
     assassination: [
-      capstone({ key:'cap_rog_assn_venom', name:'毒锋共鸣', icon:'🐍', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'r_venom', dmgPctPerStack:6 }, desc:'【招牌·毒锋】每层【毒锋】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_rog_assn_venom', name:'毒锋共鸣', icon:'🐍', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_rog_assn_dot', name:'毒囊横流', icon:'☠️', dir:'灼蚀', mod:{dotBonus:4, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:25 }, desc:'【灼蚀】持续伤害 +4% · 攻击 +2%;对中毒/流血的目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_rog_assn_exec', name:'见血封喉', icon:'🩸', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
     combat: [
-      capstone({ key:'cap_rog_combat_combo', name:'连击共鸣', icon:'🔆', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', auraKey:'r_combo', dmgPctPerStack:6 }, desc:'【招牌·连击点】每层【连击点】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 攻速 +3%。' }),
-      capstone({ key:'cap_rog_combat_flow', name:'浴血连势', icon:'🔥', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'combat_rush', grantCharge:{ key:'r_combo', add:2, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【乘胜追击】并叠加 2 点连击。' }),
+      capstone({ key:'cap_rog_combat_combo', name:'连击共鸣', icon:'🔆', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 攻速 +3%。' }),
+      capstone({ key:'cap_rog_combat_flow', name:'浴血连势', icon:'🔥', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'combat_rush', grantCharge:{ key:'r_combo', add:2, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【乘胜追击】并叠加 2 层专精核心资源。' }),
       capstone({ key:'cap_rog_combat_exec', name:'终结', icon:'💀', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
     subtlety: [
-      capstone({ key:'cap_rog_sub_combo', name:'背袭共鸣', icon:'🔆', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'r_combo', dmgPctPerStack:6 }, desc:'【招牌·连击点】每层【连击点】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_rog_sub_combo', name:'背袭共鸣', icon:'🔆', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_rog_sub_exec', name:'喉切', icon:'🪢', dir:'斩杀', mod:{executeBonus:7, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:50 }, desc:'【斩杀】斩杀加成 +7% · 攻击 +3%;对生命低于 50% 的目标伤害 +50%。' }),
       capstone({ key:'cap_rog_sub_boss', name:'猎首', icon:'🎯', dir:'攻坚', mod:{atkPct:5, critdPct:10}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +5% · 暴伤 +10%;对首领造成的伤害提高 14%。' }),
     ],
   },
   hunter: {
     bm: [
-      capstone({ key:'cap_hun_bm_frenzy', name:'野性共鸣', icon:'🐾', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'h_frenzy', dmgPctPerStack:6 }, desc:'【招牌·野兽狂怒】每层【野兽狂怒】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
-      capstone({ key:'cap_hun_bm_flow', name:'兽群盛宴', icon:'🐾', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'bm_pack', grantCharge:{ key:'h_frenzy', add:3, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【兽群狂奔】并叠加 3 层【野兽狂怒】。' }),
+      capstone({ key:'cap_hun_bm_frenzy', name:'野性共鸣', icon:'🐾', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_hun_bm_flow', name:'兽群盛宴', icon:'🐾', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'bm_pack', grantCharge:{ key:'h_frenzy', add:3, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【兽群狂奔】并叠加 3 层专精核心资源。' }),
       capstone({ key:'cap_hun_bm_boss', name:'顶级猎食', icon:'👑', dir:'攻坚', mod:{atkPct:5, critdPct:10}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +5% · 暴伤 +10%;对首领造成的伤害提高 14%。' }),
     ],
     marks: [
@@ -653,13 +653,13 @@ const SPEC_CAPSTONES = {
   },
   shaman: {
     element: [
-      capstone({ key:'cap_sha_ele_storm', name:'雷霆共鸣', icon:'⚡', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'stormCharge', dmgPctPerStack:10 }, desc:'【招牌·雷霆充能】每层【雷霆充能】使你造成的伤害提高 10%(最多3层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_sha_ele_storm', name:'雷霆共鸣', icon:'⚡', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_sha_ele_boss', name:'雷霆聚焦', icon:'🌩️', dir:'攻坚', mod:{atkPct:4, critdPct:12}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +4% · 暴伤 +12%;对首领造成的伤害提高 14%。' }),
-      capstone({ key:'cap_sha_ele_flow', name:'元素回响', icon:'🌀', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', nextSkillCrit:1, grantCharge:{ key:'stormCharge', add:2, max:3 } }, desc:'【持续】攻击 +5%;击杀敌人后，下一次伤害技能必暴，并叠加 2 层【雷霆充能】。' }),
+      capstone({ key:'cap_sha_ele_flow', name:'元素回响', icon:'🌀', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', nextSkillCrit:1, grantCharge:{ key:'stormCharge', add:2, max:3 } }, desc:'【持续】攻击 +5%;击杀敌人后，下一次伤害技能必暴，并叠加 2 层专精核心资源。' }),
     ],
     enhancement: [
-      capstone({ key:'cap_sha_enh_maelstrom', name:'漩涡共鸣', icon:'🌀', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', auraKey:'sh_maelstrom', dmgPctPerStack:6 }, desc:'【招牌·漩涡之力】每层【漩涡之力】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 攻速 +3%。' }),
-      capstone({ key:'cap_sha_enh_flow', name:'战意奔涌', icon:'🩸', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'enhancement_wind', grantCharge:{ key:'sh_maelstrom', add:2, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【狂岚步伐】并叠加 2 层【漩涡之力】。' }),
+      capstone({ key:'cap_sha_enh_maelstrom', name:'漩涡共鸣', icon:'🌀', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 攻速 +3%。' }),
+      capstone({ key:'cap_sha_enh_flow', name:'战意奔涌', icon:'🩸', dir:'持续', mod:{atkPct:5}, fx:{ type:'onKill', aura:'enhancement_wind', grantCharge:{ key:'sh_maelstrom', add:2, max:5 } }, desc:'【持续】攻击 +5%;击杀敌人后获得【狂岚步伐】并叠加 2 层专精核心资源。' }),
       capstone({ key:'cap_sha_enh_exec', name:'雷霆终结', icon:'💀', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
     restoration: [
@@ -680,7 +680,7 @@ const SPEC_CAPSTONES = {
       capstone({ key:'cap_pal_prot_flow', name:'奉献回复', icon:'💚', dir:'持续', mod:{defPct:4, hpPct:3}, fx:{ type:'onKill', shieldPct:0.14, aura:'palprot_bastion' }, desc:'【持续】防御 +4% · 生命 +3%;击杀敌人后获得 14% 最大生命护盾与【圣佑壁垒】。' }),
     ],
     ret: [
-      capstone({ key:'cap_pal_ret_holypower', name:'圣能共鸣', icon:'⚜️', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'pa_holyPower', dmgPctPerStack:6 }, desc:'【招牌·圣能】每层【圣能】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_pal_ret_holypower', name:'圣能共鸣', icon:'⚜️', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_pal_ret_exec', name:'终极审判', icon:'😇', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
       capstone({ key:'cap_pal_ret_boss', name:'制裁强敌', icon:'⚖️', dir:'攻坚', mod:{atkPct:5, critdPct:10}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +5% · 暴伤 +10%;对首领造成的伤害提高 14%。' }),
     ],
@@ -688,7 +688,7 @@ const SPEC_CAPSTONES = {
   warlock: {
     affliction: [
       capstone({ key:'cap_wl_aff_dot', name:'灵魂腐蚀', icon:'☠️', dir:'灼蚀', mod:{dotBonus:5, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:28 }, desc:'【灼蚀】持续伤害 +5% · 攻击 +2%;对带有持续伤害的目标造成的伤害提高 28%。' }),
-      capstone({ key:'cap_wl_aff_shard', name:'碎片共鸣', icon:'💜', dir:'招牌', mod:{atkPct:3, dotBonus:4}, fx:{ type:'auraStackAmp', auraKey:'wl_shard', dmgPctPerStack:6 }, desc:'【招牌·灵魂碎片】每层【灵魂碎片】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 持续伤害 +4%。' }),
+      capstone({ key:'cap_wl_aff_shard', name:'碎片共鸣', icon:'💜', dir:'招牌', mod:{atkPct:3, dotBonus:4}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 持续伤害 +4%。' }),
       capstone({ key:'cap_wl_aff_exec', name:'痛苦终结', icon:'💜', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
     demonology: [
@@ -697,19 +697,19 @@ const SPEC_CAPSTONES = {
       capstone({ key:'cap_wl_demo_guard', name:'魔壳护体', icon:'🧱', dir:'生存', mod:{defPct:5, hpPct:5}, fx:{ type:'lowHp', threshold:0.4, shieldPct:0.14, cooldown:25000 }, desc:'【生存】防御 +5% · 生命 +5%;生命低于 40% 时获得 14% 最大生命护盾(25秒冷却)。' }),
     ],
     destruction: [
-      capstone({ key:'cap_wl_dest_ember', name:'余烬共鸣', icon:'🔥', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'wl_ember', dmgPctPerStack:6 }, desc:'【招牌·余烬】每层【余烬】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_wl_dest_ember', name:'余烬共鸣', icon:'🔥', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_wl_dest_exec', name:'末日焚决', icon:'💀', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
       capstone({ key:'cap_wl_dest_boss', name:'灼烧强敌', icon:'🌋', dir:'攻坚', mod:{atkPct:5, critdPct:10}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +5% · 暴伤 +10%;对首领造成的伤害提高 14%。' }),
     ],
   },
   druid: {
     balance: [
-      capstone({ key:'cap_dru_bal_astral', name:'星界共鸣', icon:'🌗', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', auraKey:'d_astral', dmgPctPerStack:6 }, desc:'【招牌·星界能量】每层【星界能量】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 暴伤 +8%。' }),
+      capstone({ key:'cap_dru_bal_astral', name:'星界共鸣', icon:'🌗', dir:'招牌', mod:{atkPct:3, critdPct:8}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 暴伤 +8%。' }),
       capstone({ key:'cap_dru_bal_dot', name:'月蚀灼烧', icon:'🌙', dir:'灼蚀', mod:{dotBonus:4, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:25 }, desc:'【灼蚀】持续伤害 +4% · 攻击 +2%;对带有持续伤害的目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_dru_bal_boss', name:'星界聚焦', icon:'🪐', dir:'攻坚', mod:{atkPct:4, critdPct:12}, fx:{ type:'vsBoss', dmgPct:14 }, desc:'【攻坚】攻击 +4% · 暴伤 +12%;对首领造成的伤害提高 14%。' }),
     ],
     feral: [
-      capstone({ key:'cap_dru_feral_combo', name:'裂伤共鸣', icon:'🐾', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', auraKey:'d_combo', dmgPctPerStack:6 }, desc:'【招牌·撕咬连击】每层【撕咬连击】使你造成的伤害提高 6%(最多5层 +30%);攻击 +3% · 攻速 +3%。' }),
+      capstone({ key:'cap_dru_feral_combo', name:'裂伤共鸣', icon:'🐾', dir:'招牌', mod:{atkPct:3, spdPct:3}, fx:{ type:'auraStackAmp', dmgPctPerStack:4 }, desc:'【招牌】专精核心资源每有 1 层,你造成的伤害提高 4%;攻击 +3% · 攻速 +3%。' }),
       capstone({ key:'cap_dru_feral_dot', name:'血牙撕裂', icon:'🩸', dir:'灼蚀', mod:{dotBonus:4, atkPct:2}, fx:{ type:'vsState', state:'dot', dmgPct:25 }, desc:'【灼蚀】持续伤害 +4% · 攻击 +2%;对流血的目标造成的伤害提高 25%。' }),
       capstone({ key:'cap_dru_feral_exec', name:'血牙终袭', icon:'🐺', dir:'斩杀', mod:{executeBonus:6, atkPct:3}, fx:{ type:'executeWindow', threshold:0.5, dmgPct:45 }, desc:'【斩杀】斩杀加成 +6% · 攻击 +3%;对生命低于 50% 的目标伤害 +45%。' }),
     ],
@@ -1318,20 +1318,8 @@ const ARTIFACT_MILESTONES = {
   druid: milestoneList('agiPct'),
 };
 
-function artifactTraitsForClass(clsKey) {
-  return ARTIFACT_TRAITS[clsKey || state.cls] || [];
-}
-function artifactTreesForClass(clsKey) {
-  return ARTIFACT_TREES[clsKey || state.cls] || {};
-}
 function artifactMilestonesForClass(clsKey) {
   return ARTIFACT_MILESTONES[clsKey || state.cls] || [];
-}
-function artifactTraitByKey(key, clsKey) {
-  return artifactTraitsForClass(clsKey).find(x => x.key === key) || null;
-}
-function artifactTraitKeys(clsKey) {
-  return new Set(artifactTraitsForClass(clsKey).map(t => t.key));
 }
 function artifactTraitDesc(t) {
   return typeof t.desc === 'function' ? t.desc() : (t.desc || '');
@@ -1371,8 +1359,6 @@ function ensureArtifactStore(){
   return state.artifacts;
 }
 
-// 兼容旧调用名
-function ensureArtifactState(){ ensureArtifactStore(); }
 
 function artifactBucket(spec){
   spec = spec || activeArtifactSpec();

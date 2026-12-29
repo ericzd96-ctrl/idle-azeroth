@@ -46,7 +46,6 @@ const defaultState = () => ({
   companions: [],          // [{key,quality,stars,shards,awakened,awakenRank,familiarity}]
   companionWishlist: [],   // 账号共享:随从收藏目标 key[]
   activeCompanion: -1,     // 当前出战随从索引, -1=无
-  companionSupport: [],     // 当前角色:支援随从 key[],不直接普攻,但会低频触发支援专属
   companionMissions: { active:[], totalCompleted:0, history:[] }, // 随从派遣任务
   mode: 'world',
   battleSpeed: 1,          // 战斗倍速(1x / 2x)
@@ -123,7 +122,7 @@ const SHARED_FIELDS = ['gold','gem','honor','essence','gems','companions','compa
 
 function defaultAccount() {
   return {
-    combatFx: 'standard',   // 战斗特效偏好: minimal / standard / cinematic
+    combatFx: 'standard',   // 战斗特效: standard 开 / minimal 关
     sound: 'on',            // 游戏音效: on / off
     // ---- 公共资源(账号共享) ----
     gold: 0, gem: 60, honor: 0, essence: 0,
@@ -194,7 +193,7 @@ function mergeAccount(saved) {
   const d = defaultAccount();
   const mo = (def, sav) => Object.assign({}, def, sav || {});
   return Object.assign(d, saved, {
-    combatFx: ['minimal','standard','cinematic'].includes(saved.combatFx) ? saved.combatFx : d.combatFx,
+    combatFx: ['minimal','standard'].includes(saved.combatFx) ? saved.combatFx : d.combatFx,
     sound: saved.sound === 'off' ? 'off' : 'on',
     achievementsClaimed: saved.achievementsClaimed || {},
     achievementsCompleted: saved.achievementsCompleted || {},
@@ -309,19 +308,6 @@ function ensureSharedFields(acc, chars) {
 
 /* 老存档装备校正:把已有装备实例的副属性(暴击/暴伤/吸血/全能/极速)钳到"惊喜上限",
    使旧装备也符合"副属性只能少量惊喜出现"的规则(改 finishItem 前生成的装备会带高暴击)。幂等。 */
-function clampItemSecondary(it) {
-  if (!it || !it.stats) return;
-  const c1 = { common:0, uncommon:0, rare:1, epic:2, legend:4 }[it.rarity] || 0;   // 暴击/吸血/全能/极速
-  const cD = { common:0, uncommon:0, rare:3, epic:6, legend:12 }[it.rarity] || 0;  // 暴伤
-  for (const k of ['crit','leech','vers','haste']) { if (it.stats[k] !== undefined) { if (c1 <= 0) delete it.stats[k]; else it.stats[k] = Math.min(it.stats[k], c1); } }
-  if (it.stats.critd !== undefined) { if (cD <= 0) delete it.stats.critd; else it.stats.critd = Math.min(it.stats.critd, cD); }
-  if (it.stats.critdPct !== undefined) delete it.stats.critdPct;   // 装备 critdPct 本就是死属性,清掉
-}
-function migrateCharItems(c) {
-  if (!c) return;
-  (c.inventory || []).forEach(clampItemSecondary);
-  if (c.equipped) for (const k in c.equipped) clampItemSecondary(c.equipped[k]);
-}
 
 /* 在角色 state 上装"转发到 account"的访问器(非枚举,故不会被 JSON.stringify 重复写进角色存档) */
 function installSharedAccessors(st) {
@@ -688,10 +674,10 @@ function setBar(el, pct, text) {
     const isHpBar = bar.classList.contains('hp');
     const isResourceBar = bar.classList.contains('mp') || bar.classList.contains('rage') || bar.classList.contains('energy');
     const fxMode = combatFxMode();
-    const hpLossThreshold = fxMode === 'cinematic' ? -1 : -7;
-    const hpGainThreshold = fxMode === 'cinematic' ? 3.5 : 8;
-    const resourceSpendThreshold = fxMode === 'cinematic' ? -2.5 : -12;
-    const resourceGainThreshold = fxMode === 'cinematic' ? 4 : 12;
+    const hpLossThreshold = -7;
+    const hpGainThreshold = 8;
+    const resourceSpendThreshold = -12;
+    const resourceGainThreshold = 12;
     const flashClass = fxMode === 'minimal' ? '' : isHpBar
       ? (delta < hpLossThreshold ? 'bar-loss-flash' : delta > hpGainThreshold ? 'bar-gain-flash' : '')
       : isResourceBar
@@ -717,18 +703,10 @@ function setBar(el, pct, text) {
 }
 
 let _lastLogTs = 0;
-let _lastFloatTs = 0;
-let _activeFloatCount = 0;
-let _activeImpactSlamCount = 0;
-let _activeStatusSigilCount = 0;
-let _impactSeq = 0;
-let _lastImpactHaloTs = 0;
-let _lastImpactSlamTs = 0;
-let _lastStatusSigilTs = 0;
 
 function combatFxMode() {
   const value = account && account.combatFx;
-  return ['minimal','standard','cinematic'].includes(value) ? value : 'standard';
+  return ['minimal','standard'].includes(value) ? value : 'standard';
 }
 
 function applyCombatFxPreference() {
@@ -736,11 +714,10 @@ function applyCombatFxPreference() {
   if (typeof document !== 'undefined') document.documentElement.dataset.combatFx = mode;
   const btn = typeof document !== 'undefined' ? document.getElementById('btn-combat-fx') : null;
   if (btn) {
-    const labels = { minimal:'精简', standard:'标准', cinematic:'华丽' };
+    const labels = { minimal:'关', standard:'开' };
     const help = {
       minimal:'只保留伤害数字与首领危险提示',
-      standard:'保留技能辨识度，压低常规闪光与震动',
-      cinematic:'显示完整轨迹、爆点与关键震动'
+      standard:'保留技能辨识度，压低常规闪光与震动'
     };
     btn.textContent = `✨ 特效：${labels[mode]}`;
     btn.title = `${help[mode]}。点击切换。`;
@@ -774,163 +751,12 @@ function syncLogDetailButton() {
   btn.title = showing ? '只保留击杀、掉落、升级等关键结果' : '显示普通攻击、怪物技能与状态变化';
 }
 
-function inferFloatVariant(text, opts) {
-  if (opts?.variant) return opts.variant;
-  const s = String(text || '');
-  if (/神器|✦/.test(s)) return 'artifact';
-  if (/闪避|格挡|免疫/.test(s)) return 'avoid';
-  if (/眩晕|沉默|缴械|恐惧|冻结|残废|破甲|易伤|审判|破绽|净化|击晕|减速/.test(s)) return 'status';
-  if (/护盾|🛡️|🔮盾|盾/.test(s)) return /-/.test(s) ? 'shield-break' : 'shield';
-  if (/^\+/.test(s) || /💚|\+.*生命|治疗|回血|回响治疗/.test(s)) return 'heal';
-  if (/必暴|暴击|斩杀|重创/.test(s)) return 'crit';
-  if (/☠️|流血|中毒|灼烧|dot|DOT/i.test(s)) return 'dot';
-  if (/💀|释放了|高危|危险/.test(s)) return 'boss';
-  if (/✨|专属技|随从/.test(s)) return 'comp';
-  return 'hit';
-}
 
-function pulseCombatEl(targetEl, kind, duration) {
-  /* 特效精简: 行列闪光已移除(纯装饰), 战斗信息由飘字与状态图标承载 */
-  return;
-  if (!targetEl) return;
-  const cls = `impact-${kind || 'hit'}`;
-  const token = `impact-${++_impactSeq}`;
-  targetEl.dataset.lastImpact = token;
-  targetEl.classList.remove('impact-hit','impact-crit','impact-heal','impact-shield','impact-danger','impact-bosscast','impact-comp','impact-artifact');
-  void targetEl.offsetWidth;
-  targetEl.classList.add(cls);
-  showCombatImpactHalo(targetEl, kind, duration);
-  setTimeout(() => {
-    if (targetEl.dataset.lastImpact === token) targetEl.classList.remove(cls);
-  }, duration || 280);
-}
 
-function showCombatImpactHalo(targetEl, kind, duration) {
-  /* 特效精简: 光环特效已移除 */
-  return;
-  const stage = $('stage');
-  const layer = $('float-layer') || stage;
-  if (!stage || !layer || !targetEl) return;
-  if (typeof document !== 'undefined' && document.hidden) return;
-  const safeKind = String(kind || 'hit').replace(/[^a-z0-9_-]/gi, '') || 'hit';
-  const important = /crit|danger|boss|heal|shield|artifact/i.test(safeKind);
-  const now = Date.now();
-  if (now - _lastImpactHaloTs < (important ? 45 : 95)) return;
-  _lastImpactHaloTs = now;
-  const rect = targetEl.getBoundingClientRect();
-  const sRect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height || !sRect.width || !sRect.height) return;
-  const size = Math.round(Math.max(30, Math.min(92, Math.max(rect.width, rect.height) + (important ? 22 : 14))));
-  const el = document.createElement('div');
-  el.className = `impact-halo impact-halo-${safeKind}`;
-  el.style.left = (rect.left - sRect.left + rect.width / 2 - size / 2) + 'px';
-  el.style.top = (rect.top - sRect.top + rect.height / 2 - size / 2) + 'px';
-  el.style.width = size + 'px';
-  el.style.height = size + 'px';
-  el.style.setProperty('--impact-halo-duration', Math.max(220, duration || 300) + 'ms');
-  layer.appendChild(el);
-  setTimeout(() => el.remove(), Math.max(260, duration || 300) + 120);
-}
 
-function floatVariantNeedsSlam(variant, text, opts) {
-  if (opts?.slam === false) return false;
-  if (opts?.slam) return true;
-  const s = String(text || '');
-  if (variant === 'hit') return /-\d/.test(s);
-  if (variant === 'crit' || variant === 'boss' || variant === 'comp' || variant === 'dot') return /-\d|爆|反噬|追击|蔓延/.test(s) || !!opts?.important;
-  if (variant === 'heal') return /\+\d|治疗|回血/.test(s);
-  if (variant === 'shield' || variant === 'shield-break') return /\d|盾|护/.test(s);
-  if (variant === 'artifact') return /-\d|爆|反噬|追击/.test(s) || !!opts?.important;
-  return false;
-}
 
-function statusSigilKind(text, variant) {
-  const s = String(text || '');
-  if (/净化|驱散|解除/.test(s)) return 'cleanse';
-  if (/闪避|格挡|免疫/.test(s) || variant === 'avoid') return 'avoid';
-  if (/眩晕|击晕|晕眩|💫/.test(s)) return 'stun';
-  if (/沉默|🔇/.test(s)) return 'silence';
-  if (/冻结|冰冻|🧊/.test(s)) return 'freeze';
-  if (/恐惧|👻/.test(s)) return 'fear';
-  if (/缴械|残废|减速|破甲|易伤|审判|破绽|虚弱|标记/.test(s)) return 'vulnerable';
-  if (variant === 'status' || variant === 'control') return 'control';
-  return '';
-}
 
-function showCombatStatusSigil(targetEl, text, variant, opts) {
-  /* 特效精简: 状态符文闪光已移除, 状态信息保留在怪物行的减益图标里 */
-  return;
-  if (opts?.statusFx === false) return;
-  const kind = statusSigilKind(text, variant);
-  if (!kind || !targetEl) return;
-  const stage = $('stage');
-  const layer = $('float-layer') || stage;
-  if (!stage || !layer) return;
-  if (typeof document !== 'undefined' && document.hidden) return;
-  const mobile = isMobilePerfMode();
-  const important = /stun|silence|freeze|fear|cleanse/i.test(kind) || !!opts?.important;
-  const now = Date.now();
-  if (!opts?.force && now - _lastStatusSigilTs < (important ? 70 : 150)) return;
-  if (mobile && _activeStatusSigilCount >= (important ? 6 : 3)) return;
-  _lastStatusSigilTs = now;
-  const rect = targetEl.getBoundingClientRect();
-  const sRect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height || !sRect.width || !sRect.height) return;
-  const size = Math.round(Math.max(30, Math.min(84, Math.max(rect.width, rect.height) + (important ? 30 : 18))));
-  const el = document.createElement('div');
-  el.className = `status-sigil status-sigil-${kind}`;
-  el.style.left = (rect.left - sRect.left + rect.width / 2 - size / 2) + 'px';
-  el.style.top = (rect.top - sRect.top + rect.height / 2 - size / 2) + 'px';
-  el.style.width = size + 'px';
-  el.style.height = size + 'px';
-  const mark = document.createElement('span');
-  mark.textContent = kind === 'cleanse' ? '净' : kind === 'avoid' ? '闪' : kind === 'stun' ? '晕' : kind === 'silence' ? '默' : kind === 'freeze' ? '冰' : kind === 'fear' ? '惧' : '弱';
-  el.appendChild(mark);
-  layer.appendChild(el);
-  _activeStatusSigilCount++;
-  setTimeout(() => {
-    el.remove();
-    _activeStatusSigilCount = Math.max(0, _activeStatusSigilCount - 1);
-  }, important ? 780 : 620);
-}
 
-function showCombatHitSlam(targetEl, kind, opts) {
-  /* 特效精简: 砸击条特效已移除 */
-  return;
-  const stage = $('stage');
-  const layer = $('float-layer') || stage;
-  if (!stage || !layer || !targetEl) return;
-  if (typeof document !== 'undefined' && document.hidden) return;
-  const safeKind = String(kind || 'hit').replace(/[^a-z0-9_-]/gi, '') || 'hit';
-  const important = !!opts?.important || /crit|danger|boss|heal|shield|artifact|fire|frost|arcane|nature|shadow|holy/i.test(safeKind);
-  const mobile = isMobilePerfMode();
-  const now = Date.now();
-  if (!opts?.force && now - _lastImpactSlamTs < (important ? 32 : 75)) return;
-  if (mobile && _activeImpactSlamCount >= (important ? 10 : 5)) return;
-  _lastImpactSlamTs = now;
-  const slamSeq = ++_impactSeq;
-  const rect = targetEl.getBoundingClientRect();
-  const sRect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height || !sRect.width || !sRect.height) return;
-  const base = Math.max(rect.width, rect.height);
-  const width = Math.round(Math.max(34, Math.min(118, base * (important ? 1.55 : 1.25) * (opts?.scale || 1))));
-  const height = Math.round(Math.max(10, Math.min(28, base * (important ? .32 : .24))));
-  const el = document.createElement('div');
-  const school = opts?.school ? String(opts.school).replace(/[^a-z0-9_-]/gi, '') : '';
-  el.className = `impact-slam impact-slam-${safeKind}${school ? ` school-${school}` : ''}`;
-  el.style.left = (rect.left - sRect.left + rect.width / 2 - width / 2) + 'px';
-  el.style.top = (rect.top - sRect.top + rect.height / 2 - height / 2) + 'px';
-  el.style.width = width + 'px';
-  el.style.height = height + 'px';
-  el.style.setProperty('--impact-slam-duration', Math.max(240, opts?.duration || (important ? 460 : 360)) + 'ms');
-  el.style.setProperty('--impact-slam-angle', ((opts?.angle ?? ((slamSeq % 2 ? -8 : 8) + (slamSeq % 3) * 3))) + 'deg');
-  layer.appendChild(el);
-  _activeImpactSlamCount++;
-  setTimeout(() => {
-    el.remove();
-    _activeImpactSlamCount = Math.max(0, _activeImpactSlamCount - 1);
-  }, Math.max(280, opts?.duration || (important ? 460 : 360)) + 80);
-}
 
 function log(text, cls) {
   const logEl = $('log');
@@ -968,57 +794,6 @@ function pickRarity(maxRarity) {
   return RARITY[0];
 }
 
-function showFloat(targetEl, text, color, opts) {
-  const stage = $('stage');
-  const floatLayer = $('float-layer') || stage;
-  if (!stage || !floatLayer || !targetEl) return;
-  if (typeof document !== 'undefined' && document.hidden) return;
-  const mobile = isMobilePerfMode();
-  const now = Date.now();
-  const variant = inferFloatVariant(text, opts);
-  const important = !!opts?.important
-    || /晕|眩|沉默|缴械|恐惧|冻结|净化|归来|倒下|闪避|必暴|护盾|盾|召来|召唤|升级|掉落/.test(text || '')
-    || ['crit','boss','heal','shield','shield-break','status','dot','artifact'].includes(variant);
-  if (mobile) {
-    const gap = important ? 45 : 120;
-    if (!important && now - _lastFloatTs < gap) return;
-    if (!important && _activeFloatCount >= 8) return;
-    if (important && _activeFloatCount >= 16) return;
-  }
-  _lastFloatTs = now;
-  const rect = targetEl.getBoundingClientRect();
-  const sRect = stage.getBoundingClientRect();
-  const el = document.createElement('div');
-  el.className = `float-dmg ${variant}`;
-  el.style.color = color;
-  el.textContent = text;
-  const laneRight = opts?.lane === 'ally-right';
-  const xOffset = (opts?.x || 0) + (laneRight ? 60 : 0);
-  const yOffset = opts?.y || 0;
-  el.style.left = (rect.left - sRect.left + rect.width/2 - 10 + xOffset) + 'px';
-  el.style.top = (rect.top - sRect.top + yOffset) + 'px';
-  if (opts?.scale) el.style.setProperty('--float-scale', String(opts.scale));
-  if (opts?.dx != null) el.style.setProperty('--float-dx', opts.dx + 'px');
-  else if (laneRight) el.style.setProperty('--float-dx', '28px');
-  if (opts?.dy) el.style.setProperty('--float-dy', opts.dy + 'px');
-  if (opts?.duration) el.style.setProperty('--float-duration', opts.duration + 'ms');
-  floatLayer.appendChild(el);
-  if (floatVariantNeedsSlam(variant, text, opts)) {
-    showCombatHitSlam(targetEl, variant === 'boss' ? 'danger' : variant, {
-      important,
-      duration: mobile ? 360 : 420,
-      scale: opts?.scale || 1
-    });
-  }
-  if (variant === 'status' || variant === 'control' || variant === 'avoid') {
-    showCombatStatusSigil(targetEl, text, variant, { important, scale: opts?.scale || 1 });
-  }
-  _activeFloatCount++;
-  setTimeout(() => {
-    el.remove();
-    _activeFloatCount = Math.max(0, _activeFloatCount - 1);
-  }, opts?.duration || (mobile ? 650 : 1000));
-}
 
 function closeModal(id) { $(id).classList.remove('show'); }
 

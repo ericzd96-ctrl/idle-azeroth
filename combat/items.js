@@ -255,26 +255,6 @@ function dungeonTraitAffinityPool(dungeonKey, gearTier, rRank, slotKey){
   return tagged.length ? tagged : pool;
 }
 
-function dungeonTraitPreviewForDungeon(dungeonKey, limit){
-  const dg=(typeof DUNGEONS!=='undefined')?DUNGEONS.find(d=>d.key===dungeonKey):null;
-  const gearTier=(typeof gearTierForDungeon==='function')?gearTierForDungeon(dungeonKey):(dg?.epicRaid?3:(dg?.type==='raid'?2:0));
-  const tags=dungeonTraitTagsForDungeon(dungeonKey);
-  const rRank=dungeonGearRarityRank('epic');
-  const pool=dungeonTraitAffinityPool(dungeonKey,gearTier,rRank,null);
-  const score = (t) => (dungeonTraitSourceMatch(t,dungeonKey)?40:0) + (t.tags||[]).reduce((sum,tag)=>sum+(tags.includes(tag)?(tag==='raid'||tag==='mythic'?1:3):0),0);
-  const preferred=(tags.length?pool.filter(t=>(t.tags||[]).some(tag=>tags.includes(tag))):pool).sort((a,b)=>score(b)-score(a));
-  return {
-    tags,
-    gearTier,
-    tierName:dungeonTraitTierName(gearTier),
-    chance:{
-      rare:dungeonTraitChance('rare',gearTier,false),
-      epic:dungeonTraitChance('epic',gearTier,false),
-      legend:dungeonTraitChance('legend',gearTier,false),
-    },
-    traits:(preferred.length?preferred:pool).slice(0,limit||5).map(t=>({ key:t.key,name:t.name,icon:t.icon,desc:t.desc,tags:t.tags||[] })),
-  };
-}
 
 function dungeonTraitChance(rarityKey, gearTier, hasSetKey){
   const chanceBase={rare:0.28,epic:0.58,legend:0.92}[rarityKey]||0.25;

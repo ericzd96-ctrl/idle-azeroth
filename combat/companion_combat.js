@@ -6,67 +6,7 @@ function companionSkillTarget(sk){
   if(sk?.buffTarget) return sk.buffTarget;
   return 'smart';
 }
-function companionIntentState(st, tpl, mon, now){
-  if(!st || !tpl) return { key:'idle', label:'待命', icon:'…', desc:'暂无出战随从' };
-  const heroFrac = state.hp / Math.max(1, state.hero.hpMax || 1);
-  const compFrac = (state._compHp || 0) / Math.max(1, st.hpMax || 1);
-  if(compDowned()) return { key:'down', label:'倒下', icon:'💫', desc:'等待复活后继续参战' };
-  if(tpl.role === 'heal' && (heroFrac < 0.62 || compFrac < 0.55)) return { key:'rescue', label:'救场', icon:'💚', desc:'优先治疗、护盾或净化' };
-  if(tpl.role === 'tank' && (heroFrac < 0.70 || compFrac < 0.72 || companionTacticKey() === 'guard')) return { key:'guard', label:'护卫', icon:'🛡️', desc:'提高吸仇恨并准备替主角承伤' };
-  if(mon && mon.hp > 0 && mon.hp <= mon.hpMax * 0.35) return { key:'execute', label:'终结', icon:'⚔️', desc:'优先斩杀与爆发技能' };
-  if(mon && ((mon.slowUntil||0)>now || (mon.sunderUntil||0)>now || getMonsterDotCount(mon, now)>0 || monsterStateCount(mon, now)>0)) return { key:'exploit', label:'追击', icon:'🎯', desc:'利用减速、破甲、持续伤害或标记追击' };
-  const ready = (st.skills || []).filter((sk, i) => (compSkillCd[i] || 0) <= now).sort((a,b)=>companionSkillPriority(b,st,mon,now)-companionSkillPriority(a,st,mon,now))[0];
-  if(ready) return { key:'ready', label:ready.name || '技能', icon:ready.icon || '✨', desc:companionSkillTarget(ready)==='hero'?'准备支援主角':'准备释放随从技能' };
-  return { key:'attack', label:'压制', icon:tpl.emoji || '🐾', desc:'普攻压制当前目标' };
-}
-function companionIntentUiState(now){
-  const comp = getActiveCompanion();
-  const tpl = comp && COMPANIONS.find(c=>c.key===comp.key);
-  const st = computeCompanionStats();
-  const mon = state.currentMonsters && state.currentMonsters[0];
-  const intent = companionIntentState(st, tpl, mon, now || Date.now());
-  return Object.assign({}, intent, { target:mon?.name || '', tactic:companionTacticMeta().label || '均衡' });
-}
 function companionCoordinateLeftMs(now){ return Math.max(0, (state._compCoordinateUntil || 0) - (now || Date.now())); }
-function companionCoordinateUiState(now){
-  const left = companionCoordinateLeftMs(now || Date.now());
-  return { icon:'🤝', name:'协同追击', leftMs:left, ready:left<=0, cdMs:COMPANION_COORDINATE_CD_MS, desc:'主角造成关键命中、暴击、控制或标记时，随从按定位追加一次追击、护盾或治疗。' };
-}
-function companionCoordinateTrigger(mon, dmgDone, opts){
-  const now = opts?.now || Date.now();
-  if(!mon || mon.hp <= 0 || !(dmgDone > 0) || companionCoordinateLeftMs(now) > 0 || !companionTargetable()) return false;
-  const comp = getActiveCompanion(); const tpl = comp && COMPANIONS.find(c=>c.key===comp.key); const st = computeCompanionStats();
-  if(!tpl || !st) return false;
-  const meaningful = !!(opts?.crit || opts?.skill || opts?.state || opts?.control || mon.hp <= mon.hpMax * 0.38 || getMonsterDotCount(mon, now)>0 || (mon.sunderUntil||0)>now || (mon.slowUntil||0)>now || monsterStateCount(mon, now)>0);
-  if(!meaningful && Math.random() > 0.32) return false;
-  let fired = false;
-  let label = '协同追击';
-  if(tpl.role === 'heal'){
-    const danger = state.hp < state.hero.hpMax * 0.82;
-    const heal = Math.floor(state.hero.hpMax * (danger ? 0.045 : 0.026) * companionTacticHealMult());
-    const hr = healHeroAmount(heal, '🤝', '#6ee7b7', 'comp', label);
-    if(danger) addTalentShield(Math.floor(state.hero.hpMax * 0.024 * companionTacticShieldMult()), true, 9000);
-    fired = hr.applied > 0 || danger;
-  }else if(tpl.role === 'tank'){
-    const shield = Math.floor(state.hero.hpMax * 0.032 * companionTacticShieldMult());
-    addTalentShield(shield, false, 9000);
-    state._compGuardUntil = Math.max(state._compGuardUntil || 0, now + 4500);
-    fired = shield > 0;
-  }else{
-    const bonus = (opts?.crit ? 0.34 : 0.22) + (mon.hp <= mon.hpMax * 0.35 ? 0.16 : 0);
-    const raw = st.atk * (1.00 + bonus) * companionTacticDmgMult();
-    const dd = calcDmg(raw, monArmor(mon), st.crit + (opts?.crit ? 8 : 0), st.critd + 12, false, mon.lvl, state.hero.lvl, { tightVar:true });
-    const cap = Math.max(1, Math.floor(mon.hpMax * (mon.isBoss ? 0.045 : 0.075)));
-    const dealt = absorbMonsterBarrier(mon, Math.min(dd.dmg, cap), '🤝').remaining;
-    if(dealt > 0){ mon.hp -= dealt; trackDmg('comp', dealt, dd.crit, label); showMonsterFloat(mon, '🤝-' + dealt, '#7dd3fc', allySideFloatOpts({ variant:dd.crit?'crit':'comp', scale:dd.crit?1.12:1.05, important:true })); fired = true; }
-  }
-  if(!fired) return false;
-  state._compCoordinateUntil = now + COMPANION_COORDINATE_CD_MS;
-  state._compCoordinateLastAt = now;
-  log(`${tpl.emoji || '🐾'} ${tpl.name} 响应你的攻击，触发${label}`,'good');
-  markDirty('stage','companion','hero');
-  return true;
-}
 function companionSkillPriority(sk, st, mon, now){
   const heroFrac = state.hp / Math.max(1, state.hero.hpMax || 1);
   const compFrac = (state._compHp || 0) / Math.max(1, st.hpMax || 1);
@@ -82,8 +22,6 @@ function companionSkillPriority(sk, st, mon, now){
     if(st.role === 'dps') score += 8;
     if(st.role === 'tank') score += 12;
     if(sk.healPct || sk.shieldPct || sk.buff) score += 20;
-    if(companionTacticKey() === 'assault') score += 12;
-    if(companionTacticKey() === 'support' && (sk.healPct || sk.shieldPct || sk.buff)) score += 18;
     return score;
   }
   if(sk.type === 'heal'){
@@ -91,9 +29,6 @@ function companionSkillPriority(sk, st, mon, now){
     score = 180 + (1 - targetFrac) * 200 + ((sk.heal || 0) + (sk.healPct || 0)) * 120 + (sk.cleanse ? 26 : 0) + (sk.shieldPct ? 18 : 0);
     if(targetFrac > 0.92) score -= 90;
     if(st.role === 'heal') score += 25;
-    if(companionTacticKey() === 'support') score += 42;
-    if(companionTacticKey() === 'guard' && targetMode !== 'hero') score += 20;
-    if(companionTacticKey() === 'assault' && targetFrac > 0.55) score -= 36;
     return score;
   }
   if(sk.type === 'buff'){
@@ -106,9 +41,6 @@ function companionSkillPriority(sk, st, mon, now){
     if(st.role === 'heal' && targetHero && heroFrac < 0.8) score += 25;
     if(st.role === 'dps' && !targetHero && mon?.isBoss) score += 18;
     if(targetMode === 'both') score += 14;
-    if(companionTacticKey() === 'support') score += 34;
-    if(companionTacticKey() === 'guard' && !targetHero) score += 24;
-    if(companionTacticKey() === 'assault' && !(sk.buff && (sk.buff === 'battleShout' || sk.buff === 'bestial' || sk.buff === 'shadowstep'))) score -= 20;
     return score;
   }
   score = (sk.mul || 1) * 18 + (sk.alwaysCrit ? 18 : 0);
@@ -126,131 +58,14 @@ function companionSkillPriority(sk, st, mon, now){
   if(sk.splashPct || sk.aoePct) score += state.currentMonsters.filter(x=>x.hp>0).length >= 3 ? 18 : -6;
   if(mon?.isBoss) score += 10;
   if(mon && mon.hp > 0 && mon.hp <= mon.hpMax * (sk.executeThreshold || 0.35)) score += (sk.executeBonus ? 22 : (sk.alwaysCrit ? 12 : 6));
-  if(companionTacticKey() === 'assault') score += 36;
-  if(companionTacticKey() === 'guard' && (sk.stun || sk.slow || sk.debuff === 'sunder' || /破甲/.test(sk.name || ''))) score += 12;
-  if(companionTacticKey() === 'support') score -= 18;
   if(st.role === 'tank' && (sk.stun || sk.slow || sk.debuff === 'sunder')) score += 18;
   if(st.role === 'dps' && mon && mon.hp > 0 && mon.hp <= mon.hpMax * 0.38) score += 22;
   if(st.role === 'heal' && (sk.heal || sk.healPct || sk.shieldPct)) score += 10;
   return score;
 }
-function companionReactionDesc(key){
-  return '主角或随从低血量时，随从进行一次小额治疗和护盾支援。';
-}
-function companionReactionTrigger(now, st, tpl, mon){
-  if(!st || !tpl || !mon || mon.hp <= 0 || companionReactionLeftMs(now) > 0) return false;
-  const key = companionTacticKey();
-  const meta = companionTacticMeta(key);
-  const heroMax = Math.max(1, state.hero.hpMax || 1);
-  const heroFrac = state.hp / heroMax;
-  const compMax = Math.max(1, st.hpMax || 1);
-  const compFrac = (state._compHp || 0) / compMax;
-  let fired = false;
-  const name = meta.reaction || '战友反应';
-  const icon = meta.icon || tpl.emoji || '🐾';
-  if(key === 'assault'){
-    const executeLine = mon.isBoss ? 0.55 : 0.40;
-    if(mon.hp <= mon.hpMax * executeLine){
-      const raw = st.atk * (mon.isBoss ? 2.2 : 2.55) * companionTacticDmgMult();
-      const dd = calcDmg(raw, monArmor(mon), st.crit + 10, st.critd + 20, mon.hp <= mon.hpMax * 0.22, mon.lvl, state.hero.lvl, { tightVar:true });
-      const capPct = mon.hp <= mon.hpMax * 0.22 ? (mon.isBoss ? 0.12 : 0.20) : (mon.isBoss ? 0.08 : 0.14);
-      const capped = Math.min(dd.dmg, Math.max(1, Math.floor(mon.hpMax * capPct)));
-      const dealt = absorbMonsterBarrier(mon, capped, icon).remaining;
-      if(dealt > 0){
-        mon.hp -= dealt;
-        trackDmg('comp', dealt, dd.crit, name);
-        showMonsterFloat(mon, icon + '-' + dealt, '#fbbf24', allySideFloatOpts({ variant:dd.crit ? 'crit' : 'comp', scale:dd.crit ? 1.16 : 1.08, important:true }));
-        fired = true;
-      }
-    }
-  }else if(key === 'guard'){
-    if(heroFrac <= 0.50 || compFrac <= 0.46){
-      const heroShield = Math.floor(heroMax * 0.065 * companionTacticShieldMult());
-      const compShield = Math.floor(compMax * 0.10 * companionTacticShieldMult());
-      if(heroShield > 0) addTalentShield(heroShield, false, 12000);
-      if(compShield > 0) addCompanionBarrier(compShield, icon, '#93c5fd');
-      fired = heroShield > 0 || compShield > 0;
-    }
-  }else if(key === 'support'){
-    const hasDebuff = !!(state.heroDebuffs && Object.values(state.heroDebuffs).some(d => d && d.expire > now));
-    if(heroFrac <= 0.60 || hasDebuff){
-      const amount = Math.floor(heroMax * 0.075 * companionTacticHealMult());
-      const hr = healHeroAmount(amount, icon, '#6ee7b7', 'comp', name);
-      const cleansed = hasDebuff && clearDebuffGroup('hero');
-      fired = (hr.applied > 0) || cleansed;
-      if(cleansed) showFloat($('hero-emoji'), icon + '净化', '#93c5fd', { variant:'heal', scale:1.04 });
-    }
-  }else if(heroFrac <= 0.42 || compFrac <= 0.42){
-    let applied = 0;
-    if(heroFrac <= compFrac){
-      applied += healHeroAmount(Math.floor(heroMax * 0.035), icon, '#6ee7b7', 'comp', name).applied;
-      applied += addTalentShield(Math.floor(heroMax * 0.035), false, 10000);
-    }else{
-      applied += healCompanionAmount(Math.floor(compMax * 0.045), icon, '#6ee7b7', 'comp', name).applied;
-      applied += addCompanionBarrier(Math.floor(compMax * 0.045), icon, '#93c5fd');
-    }
-    fired = applied > 0;
-  }
-  if(!fired) return false;
-  state._compReactionUntil = now + COMPANION_REACTION_CD_MS;
-  state._compReactionLastAt = now;
-  state._compReactionName = name;
-  log(`${tpl.emoji || icon} ${tpl.name} 触发战友反应「${name}」`,'good');
-  markDirty('stage','companion','hero');
-  return true;
-}
-function companionResonanceTrigger(now, st, tpl, mon){
-  if(!st || !tpl || !mon || mon.hp <= 0 || companionResonanceLeftMs(now) > 0) return false;
-  const info = companionResonanceInfo(tpl);
-  const rank = info.rank || 0;
-  if(rank <= 0) return false;
-  const role = tpl.role || 'dps';
-  let fired = false;
-  if(role === 'tank'){
-    const heroShield = Math.floor((state.hero.hpMax || 1) * (0.026 + rank * 0.012) * companionTacticShieldMult());
-    const compShield = Math.floor((st.hpMax || 1) * (0.040 + rank * 0.015) * companionTacticShieldMult());
-    if(heroShield > 0) addTalentShield(heroShield, false, 12000);
-    if(compShield > 0) addCompanionBarrier(compShield, '⚜️', '#fcd34d');
-    fired = heroShield > 0 || compShield > 0;
-  }else if(role === 'heal'){
-    const heal = Math.floor((state.hero.hpMax || 1) * (0.030 + rank * 0.012) * companionTacticHealMult());
-    const shield = Math.floor((state.hero.hpMax || 1) * (0.018 + rank * 0.008) * companionTacticShieldMult());
-    const hr = healHeroAmount(heal, '⚜️', '#6ee7b7', 'comp', info.name);
-    if(shield > 0) addTalentShield(shield, true, 10000);
-    fired = hr.applied > 0 || shield > 0;
-  }else{
-    const raw = st.atk * (1.20 + rank * 0.32) * companionTacticDmgMult();
-    const dd = calcDmg(raw, monArmor(mon), st.crit + rank * 4, st.critd + rank * 8, false, mon.lvl, state.hero.lvl, { tightVar:true });
-    const capPct = (mon.isBoss ? 0.026 : 0.040) + rank * (mon.isBoss ? 0.012 : 0.016);
-    const capped = Math.min(dd.dmg, Math.max(1, Math.floor(mon.hpMax * capPct)));
-    const dealt = absorbMonsterBarrier(mon, capped, '⚜️').remaining;
-    if(dealt > 0){
-      mon.hp -= dealt;
-      trackDmg('comp', dealt, dd.crit, info.name);
-      showMonsterFloat(mon, '⚜️-' + dealt, '#fcd34d', allySideFloatOpts({ variant:dd.crit ? 'crit' : 'comp', scale:dd.crit ? 1.14 : 1.06, important:true }));
-      fired = true;
-    }
-  }
-  if(!fired) return false;
-  state._compResonanceUntil = now + COMPANION_RESONANCE_CD_MS;
-  state._compResonanceLastAt = now;
-  state._compResonanceName = info.name;
-  log(`⚜️ ${tpl.name} 触发${info.name}: ${info.bondNames}`,'good');
-  markDirty('stage','companion','hero');
-  return true;
-}
 function companionCombatSpecialDesc(key){
   const spec = companionCombatSpecial(key);
   return spec ? `${spec.name}:${spec.desc}` : '';
-}
-function companionCombatSpecialUiState(now){
-  const comp = getActiveCompanion();
-  const tpl = comp && COMPANIONS.find(c=>c.key===comp.key);
-  if(!tpl) return null;
-  const spec = companionCombatSpecial(tpl.key);
-  if(!spec) return null;
-  const until = (state._compSpecialCd && state._compSpecialCd[tpl.key]) || 0;
-  return { icon:spec.icon || '🌟', name:spec.name || '专属战斗', desc:companionCombatSpecialDesc(tpl.key), leftMs:Math.max(0, until - (now || Date.now())), ready:until <= (now || Date.now()), recent:(state._compSpecialLastAt || 0) > (now || Date.now()) - 1800 };
 }
 function companionSpecialReady(key, now, cdMs){
   if(!state._compSpecialCd) state._compSpecialCd = {};
@@ -272,7 +87,7 @@ function companionSpecialShouldTrigger(spec, tpl, mon, now, support){
   const targetLow = mon.hp <= mon.hpMax * 0.35;
   const hasDebuff = !!(state.heroDebuffs && Object.values(state.heroDebuffs).some(d => d && d.expire > now));
   const multi = (state.currentMonsters || []).filter(x => x && x.hp > 0).length >= 2;
-  if(spec.type === 'guard') return heroFrac < (support ? 0.66 : 0.74) || mon.isBoss || companionTacticKey() === 'guard';
+  if(spec.type === 'guard') return heroFrac < (support ? 0.66 : 0.74) || mon.isBoss;
   if(spec.type === 'barrier') return heroFrac < 0.82 || hasDebuff || mon.isBoss;
   if(spec.type === 'rescue') return heroFrac < (tpl.key === 'anduin' ? 0.34 : 0.54) || hasDebuff;
   if(spec.type === 'cleanse') return hasDebuff || heroFrac < 0.76;
@@ -287,7 +102,7 @@ function companionSpecialShouldTrigger(spec, tpl, mon, now, support){
 }
 function dealCompanionSpecialDamage(mon, st, tpl, spec, now, mult, capPct, opts){
   if(!mon || !st || !spec) return 0;
-  const dd = calcDmg(st.atk * (mult || 1) * companionTacticDmgMult(), monArmor(mon), st.crit + (opts?.critAdd || 0), st.critd + (opts?.critdAdd || 0), !!opts?.forceCrit, mon.lvl, state.hero.lvl, { tightVar:true });
+  const dd = calcDmg(st.atk * (mult || 1), monArmor(mon), st.crit + (opts?.critAdd || 0), st.critd + (opts?.critdAdd || 0), !!opts?.forceCrit, mon.lvl, state.hero.lvl, { tightVar:true });
   const cap = Math.max(1, Math.floor(mon.hpMax * (capPct || (mon.isBoss ? 0.05 : 0.08))));
   const dealt = absorbMonsterBarrier(mon, Math.min(dd.dmg, cap), spec.icon || tpl.emoji || '🌟').remaining;
   if(dealt > 0){
@@ -303,7 +118,7 @@ function applyCompanionCombatSpecialEffect(now, st, tpl, comp, mon, ctx){
   const cdKey = ctx?.support ? `support:${ctx.slot}:${tpl.key}` : tpl.key;
   const cdMs = companionSpecialCooldownMs(tpl, comp, !!ctx?.support);
   if(!companionSpecialReady(cdKey, now, cdMs)) return false;
-  const power = (ctx?.power || 1) * companionUniqueSpecialPower(tpl, !!ctx?.support) * (ctx?.support ? COMPANION_SUPPORT_POWER : 1) * (companionVeteranInfo(tpl, comp)?.supportMult && ctx?.support ? companionVeteranInfo(tpl, comp).supportMult : 1);
+  const power = (ctx?.power || 1) * companionUniqueSpecialPower(tpl, !!ctx?.support) * (companionVeteranInfo(tpl, comp)?.supportMult && ctx?.support ? companionVeteranInfo(tpl, comp).supportMult : 1);
   const healPower = companionUniqueHealMult(tpl);
   const shieldPower = companionUniqueShieldMult(tpl);
   const heroMax = Math.max(1, state.hero.hpMax || 1);
@@ -312,25 +127,25 @@ function applyCompanionCombatSpecialEffect(now, st, tpl, comp, mon, ctx){
   let fired = false;
   if(spec.type === 'guard'){
     state._compGuardUntil = Math.max(state._compGuardUntil || 0, now + Math.floor(6000 * Math.max(0.65, power)));
-    addTalentShield(Math.floor(heroMax * 0.050 * companionTacticShieldMult() * power * shieldPower), false, 12000);
-    if(!ctx?.support) addCompanionBarrier(Math.floor(compMax * 0.080 * companionTacticShieldMult() * shieldPower), spec.icon, '#93c5fd');
+    addTalentShield(Math.floor(heroMax * 0.050 * power * shieldPower), false, 12000);
+    if(!ctx?.support) addCompanionBarrier(Math.floor(compMax * 0.080 * shieldPower), spec.icon, '#93c5fd');
     mon.sunderUntil = Math.max(mon.sunderUntil || 0, now + 9000);
     fired = true;
   }else if(spec.type === 'barrier'){
-    addTalentShield(Math.floor(heroMax * 0.070 * companionTacticShieldMult() * power * shieldPower), false, 12000);
-    if(!ctx?.support) addCompanionBarrier(Math.floor(compMax * 0.060 * companionTacticShieldMult() * shieldPower), spec.icon, '#93c5fd');
+    addTalentShield(Math.floor(heroMax * 0.070 * power * shieldPower), false, 12000);
+    if(!ctx?.support) addCompanionBarrier(Math.floor(compMax * 0.060 * shieldPower), spec.icon, '#93c5fd');
     if(clearDebuffGroup('hero')) showFloat($('hero-emoji'), spec.icon + '净化', '#93c5fd', { variant:'heal', scale:1.04 });
     if(spec.tags?.includes('sunder')) mon.sunderUntil = Math.max(mon.sunderUntil || 0, now + 9000);
     fired = true;
   }else if(spec.type === 'rescue'){
     const pct = tpl.key === 'anduin' ? 0.22 : tpl.key === 'velen' ? 0.18 : tpl.key === 'alexstrasza' ? 0.20 : 0.12;
-    const hr = healHeroAmount(Math.floor(heroMax * pct * companionTacticHealMult() * power * healPower), spec.icon, '#6ee7b7', 'comp', spec.name);
-    addTalentShield(Math.floor(heroMax * (pct * 0.55) * companionTacticShieldMult() * power * shieldPower), false, 14000);
+    const hr = healHeroAmount(Math.floor(heroMax * pct * power * healPower), spec.icon, '#6ee7b7', 'comp', spec.name);
+    addTalentShield(Math.floor(heroMax * (pct * 0.55) * power * shieldPower), false, 14000);
     clearDebuffGroup('hero');
     if(tpl.key === 'alexstrasza') dealCompanionSpecialDamage(mon, st, tpl, spec, now, 1.10 * power, mon.isBoss ? 0.030 : 0.055, { color:'#fb923c' });
     fired = hr.applied > 0 || true;
   }else if(spec.type === 'cleanse'){
-    const hr = healHeroAmount(Math.floor(heroMax * 0.090 * companionTacticHealMult() * power * healPower), spec.icon, '#6ee7b7', 'comp', spec.name);
+    const hr = healHeroAmount(Math.floor(heroMax * 0.090 * power * healPower), spec.icon, '#6ee7b7', 'comp', spec.name);
     const cleansed = clearDebuffGroup('hero');
     if(cleansed) showFloat($('hero-emoji'), spec.icon + '净化', '#93c5fd', { variant:'heal', scale:1.04 });
     if(spec.tags?.includes('summon') && typeof summonAlliedUnits === 'function'){
@@ -380,7 +195,7 @@ function applyCompanionCombatSpecialEffect(now, st, tpl, comp, mon, ctx){
   }else if(spec.type === 'tempo'){
     const reduce = ctx?.support ? 2500 : 6500;
     state._compCoordinateUntil = Math.max(0, (state._compCoordinateUntil || 0) - reduce);
-    addTalentShield(Math.floor(heroMax * 0.040 * companionTacticShieldMult() * power * shieldPower), true, 10000);
+    addTalentShield(Math.floor(heroMax * 0.040 * power * shieldPower), true, 10000);
     mon.slowUntil = Math.max(mon.slowUntil || 0, now + 3500);
     const dealt = dealCompanionSpecialDamage(mon, st, tpl, spec, now, 1.22 * power, mon.isBoss ? 0.035 : 0.055, { critAdd:8, color:'#67e8f9' });
     fired = dealt > 0 || true;
@@ -391,8 +206,7 @@ function applyCompanionCombatSpecialEffect(now, st, tpl, comp, mon, ctx){
     state._compSupportLastAt = now;
     state._compSupportName = spec.name;
   }
-  showCompanionSpecialFx(tpl, spec, mon, ctx);
-  log(`${spec.icon || tpl.emoji || '🐾'} ${tpl.name}${ctx?.support ? '支援' : '触发'}专属战斗「${spec.name}」`,'good');
+  log(`${spec.icon || tpl.emoji || '🐾'} ${tpl.name}触发专属战斗「${spec.name}」`,'good');
   markDirty('stage','companion','hero');
   return true;
 }
@@ -400,16 +214,6 @@ function companionCombatSpecialTick(now, st, tpl, mon){
   if(!st || !tpl || !mon || mon.hp <= 0 || compDowned()) return false;
   const comp = getActiveCompanion();
   return applyCompanionCombatSpecialEffect(now, st, tpl, comp, mon, { support:false, power:1 });
-}
-function tickCompanionSupport(now, mon){
-  if(!mon || mon.hp <= 0) return false;
-  let fired = false;
-  for(const entry of companionSupportEntries()){
-    const st = computeCompanionTemplateStats(entry.comp, entry.tpl, { support:true });
-    if(!st) continue;
-    fired = applyCompanionCombatSpecialEffect(now, st, entry.tpl, entry.comp, mon, { support:true, slot:entry.slot, power:1 }) || fired;
-  }
-  return fired;
 }
 /* 按定位的吸引仇恨概率:坦克多、治疗少、输出居中 */
 function compAggroChance(){const comp=getActiveCompanion();if(!comp)return 0;const tpl=COMPANIONS.find(c=>c.key===comp.key);const role=tpl&&tpl.role;const base=role==='tank'?0.88:role==='heal'?0.15:0.20;return Math.max(0.05,Math.min(0.95,base+(tpl?.aggroBonus||0)+(companionTacticMeta().aggro||0))); }
@@ -434,11 +238,9 @@ function tickCompanion(now){const comp=getActiveCompanion();if(!comp)return;cons
   if(compDowned())return;   // 阵亡期间不攻击/不施法/不奶
   if((state._compStunUntil||0)>now) return;
   const mon=state.currentMonsters[0];if(!mon)return;
-  companionReactionTrigger(now, st, tpl, mon);
   companionCombatSpecialTick(now, st, tpl, mon);
-  companionResonanceTrigger(now, st, tpl, mon);
   if(compSkillCd._owner!==comp.key)compSkillCd={_owner:comp.key};   // 换随从:重置技能冷却
-  const interval=1000/(st.spd||0.5);if((state._compDisarmUntil||0)<=now&&(now-lastCompAtk>interval||now-lastCompAtk>5000)){let cm=state.currentMonsters[0];if(cm&&cm.hp>0){const cd=calcDmg(st.atk,monArmor(cm),st.crit,st.critd,false,cm.lvl,state.hero.lvl);const dealt=absorbMonsterBarrier(cm, cd.dmg, st.emoji).remaining;cm.hp-=dealt;if(dealt>0){trackDmg('comp',dealt,cd.crit,'普攻');showMonsterFloat(cm,st.emoji+'-'+dealt,'#a0d0ff',allySideFloatOpts({variant:cd.crit?'crit':'comp',scale:cd.crit?1.12:1}));const _targetEl=monsterFloatAnchor(cm);showBasicAttackFx($('comp-mini'),_targetEl,{actor:'companion',crit:cd.crit,scale:cd.crit?1.08:.9});if(cd.crit&&typeof showCombatHitSlam==='function')showCombatHitSlam(_targetEl,'crit',{school:'physical',important:true,scale:.98,duration:360});}applyCompanionSignatureHit(companionSignature(tpl), st, cm, dealt, now);}lastCompAtk=now;
+  const interval=1000/(st.spd||0.5);if((state._compDisarmUntil||0)<=now&&(now-lastCompAtk>interval||now-lastCompAtk>5000)){let cm=state.currentMonsters[0];if(cm&&cm.hp>0){const cd=calcDmg(st.atk,monArmor(cm),st.crit,st.critd,false,cm.lvl,state.hero.lvl);const dealt=absorbMonsterBarrier(cm, cd.dmg, st.emoji).remaining;cm.hp-=dealt;if(dealt>0){trackDmg('comp',dealt,cd.crit,'普攻');showMonsterFloat(cm,st.emoji+'-'+dealt,'#a0d0ff',allySideFloatOpts({variant:cd.crit?'crit':'comp',scale:cd.crit?1.12:1}));const _targetEl=monsterFloatAnchor(cm);showBasicAttackFx($('comp-mini'),_targetEl,{actor:'companion',crit:cd.crit,scale:cd.crit?1.08:.9});}applyCompanionSignatureHit(companionSignature(tpl), st, cm, dealt, now);}lastCompAtk=now;
     // 技能:每个技能按自己的 cd 独立冷却,就绪即放(GCD 0.9秒,避免一次性全放;优先治疗>buff>伤害)
     if((state._compSilenceUntil||0)<=now&&now-lastCompSkill>COMPANION_SKILL_GCD_MS){
       const ready=[];for(let i=0;i<st.skills.length;i++){if((compSkillCd[i]||0)<=now)ready.push(i);}
@@ -500,15 +302,15 @@ function tickCompanion(now){const comp=getActiveCompanion();if(!comp)return;cons
             const targetMode = companionSkillTarget(sk);
             const healTarget = targetMode === 'hero' ? 'hero' : targetMode === 'companion' ? 'companion' : targetMode === 'both' ? 'both' : companionHealTarget();
             if(healTarget==='both'){
-              healCompanionAmount(Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult()),st.emoji,'#6ee7b7','comp',sk.name);
-              healHeroAmount(Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult()), st.emoji, '#6ee7b7', 'comp', sk.name);
+              healCompanionAmount(Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE),st.emoji,'#6ee7b7','comp',sk.name);
+              healHeroAmount(Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE), st.emoji, '#6ee7b7', 'comp', sk.name);
               if(compCastEl){showSkillImpactFx(compCastEl,$('comp-mini'),sk,{actor:'companion',school:'heal',trail:false,scale:.66,pulse:'heal'});showSkillImpactFx(compCastEl,$('hero-emoji'),sk,{actor:'companion',school:'heal',trail:false,scale:.72,pulse:'heal'});}
             } else if(healTarget==='companion'){
-              const healAmt=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
+              const healAmt=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE);
               healCompanionAmount(healAmt,st.emoji,'#6ee7b7','comp',sk.name);
               if(compCastEl)showSkillSelfFx(compCastEl,sk,{actor:'companion',school:'heal',small:true,pulse:'heal'});
             } else {
-              const healAmt=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
+              const healAmt=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE);
               healHeroAmount(healAmt, st.emoji, '#6ee7b7', 'comp', sk.name);
               if(compCastEl)showSkillImpactFx(compCastEl,$('hero-emoji'),sk,{actor:'companion',school:'heal',trail:false,scale:.72,pulse:'heal'});
             }
@@ -519,19 +321,19 @@ function tickCompanion(now){const comp=getActiveCompanion();if(!comp)return;cons
           const targetMode = companionSkillTarget(sk);
           const healTarget = targetMode === 'hero' ? 'hero' : targetMode === 'companion' ? 'companion' : targetMode === 'both' ? 'both' : companionHealTarget();
           if(healTarget==='both'){
-            const ch=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
-            const hh=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
+            const ch=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE);
+            const hh=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE);
             const cr=healCompanionAmount(ch, st.emoji, '#6ee7b7', 'comp', sk.name);
             const hr=healHeroAmount(hh, st.emoji, '#6ee7b7', 'comp', sk.name);
             if(compCastEl){showSkillImpactFx(compCastEl,$('comp-mini'),sk,{actor:'companion',school:'heal',trail:false,scale:.66,pulse:'heal'});showSkillImpactFx(compCastEl,$('hero-emoji'),sk,{actor:'companion',school:'heal',trail:false,scale:.72,pulse:'heal'});}
             log(sk.name+'! 为主角和随从恢复 '+(hr.applied+cr.applied)+' 生命','good');
           }
           else if(healTarget==='companion'){
-            const h=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
+            const h=Math.floor(st.hpMax*sk.heal*COMPANION_HEAL_SCALE);
             const hr=healCompanionAmount(h, st.emoji, '#6ee7b7', 'comp', sk.name); if(compCastEl)showSkillSelfFx(compCastEl,sk,{actor:'companion',school:'heal',small:true,pulse:'heal'}); log(sk.name+'! 为随从恢复 '+hr.applied+' 生命','good');
           }
           else {
-            const h=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE*companionTacticHealMult());
+            const h=Math.floor(state.hero.hpMax*sk.heal*COMPANION_HEAL_SCALE);
             const hr=healHeroAmount(h, st.emoji, '#6ee7b7', 'comp', sk.name);if(compCastEl)showSkillImpactFx(compCastEl,$('hero-emoji'),sk,{actor:'companion',school:'heal',trail:false,scale:.72,pulse:'heal'});log(sk.name+'! +'+hr.applied+' 生命','good');
           }
           applyCompanionSupportSkill(sk, st, now);

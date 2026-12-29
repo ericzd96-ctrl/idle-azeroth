@@ -243,9 +243,6 @@ function arenaPct(v) {
   return `${v >= 0 ? '+' : '-'}${pct}%`;
 }
 
-function arenaSigned(n) {
-  return n > 0 ? `+${n}` : `${n}`;
-}
 
 function arenaFmtDelta(v) {
   const color = v >= 0 ? '#86efac' : '#fca5a5';
@@ -509,11 +506,6 @@ function arenaTopTactics(opp, heroPow) {
     .sort((a, b) => b.finalChance - a.finalChance);
 }
 
-function arenaWinChance() {
-  ensureArenaState();
-  const heroPow = arenaHeroPower();
-  return arenaEvaluateMatchup(state.arena.tactic, state.arena.opp, heroPow).finalChance;
-}
 
 function arenaBuildBattleStory(plan, win) {
   const lines = [];

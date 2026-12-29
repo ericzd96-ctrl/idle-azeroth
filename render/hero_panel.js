@@ -297,22 +297,6 @@ function calcCompare(newItem, oldItem) {
   return html;
 }
 
-function scaleLootStats(stats, rarityKey, power) {
-  const rarity = RARITY.find(r=>r.key===rarityKey);
-  const mult = rarity ? rarity.mult : 1;
-  const baseVal = {
-    atk:2+power*0.8, def:1+power*0.5, hp:8+power*4, crit:1+power*0.05,
-    critd:5+power*0.4, reg:1+power*0.1, str:1+power*0.4, agi:1+power*0.4,
-    int:1+power*0.4, spi:1+power*0.3, sta:1+power*0.4,
-    leech:0.5+power*0.04, vers:0.5+power*0.04, mastery:1+power*0.08,
-  };
-  const result = {};
-  for (const [k, v] of Object.entries(stats)) {
-    const bv = baseVal[k] || 1;
-    result[k] = Math.max(1, Math.floor(bv * 0.3 * v * mult));
-  }
-  return result;
-}
 
 function showLootTip(e, items, title) {
   const tip = $('compare-tip');

@@ -4319,57 +4319,6 @@ const RAID_EXTRA_BOSSES = {
       ] }
   ]
 };
-const GENERATED_BOSS_SKILLS = {
-  fire: [
-    {name:'烈焰吐息', icon:'🔥', desc:'7倍火焰伤害', type:'dmg', mul:7, castTime:3, dot:true},
-    {name:'熔火爆裂', icon:'🌋', desc:'8倍伤害', type:'dmg', mul:8, castTime:3.5, brittle:true},
-    {name:'火雨倾泻', icon:'☄️', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, dot:true},
-    {name:'灼烧烙印', icon:'🔥', desc:'7倍暗焰伤害', type:'dmg', mul:7, castTime:3, silence:1600}
-  ],
-  frost: [
-    {name:'极寒冲击', icon:'❄️', desc:'7倍冰霜伤害', type:'dmg', mul:7, castTime:3, slow:true},
-    {name:'冰墓封印', icon:'🧊', desc:'8倍伤害', type:'dmg', mul:8, castTime:3.5, freeze:1500},
-    {name:'霜暴', icon:'🌨️', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, slow:true},
-    {name:'寒魂凋零', icon:'🥶', desc:'8倍冰霜暗影伤害', type:'dmg', mul:8, castTime:3.5, decay:true}
-  ],
-  shadow: [
-    {name:'暗影收割', icon:'🌑', desc:'7倍暗影伤害', type:'dmg', mul:7, castTime:3, weaken:true},
-    {name:'恐惧尖啸', icon:'👻', desc:'7倍伤害', type:'dmg', mul:7, castTime:3, fear:1800},
-    {name:'灵魂枷锁', icon:'🔗', desc:'8倍暗影伤害', type:'dmg', mul:8, castTime:3.5, soulLink:true, decay:true},
-    {name:'虚空崩解', icon:'🌀', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, manaDrain:50}
-  ],
-  poison: [
-    {name:'腐毒撕咬', icon:'🦠', desc:'7倍伤害', type:'dmg', mul:7, castTime:3, dot:true, plague:true},
-    {name:'毒针穿刺', icon:'🪡', desc:'7倍伤害', type:'dmg', mul:7, castTime:3, cripple:true, dot:true},
-    {name:'腐化喷吐', icon:'🐍', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, dot:true, decay:true}
-  ],
-  storm: [
-    {name:'雷霆轰击', icon:'⚡', desc:'7倍自然伤害', type:'dmg', mul:7, castTime:3, stun:1400},
-    {name:'静电灼烧', icon:'🌩️', desc:'8倍伤害', type:'dmg', mul:8, castTime:3.5, manaDrain:45, silence:1600},
-    {name:'风暴新星', icon:'⛈️', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, stun:1200, weaken:true}
-  ],
-  nature: [
-    {name:'根须缠绕', icon:'🌿', desc:'7倍自然伤害', type:'dmg', mul:7, castTime:3, cripple:true},
-    {name:'孢子腐蚀', icon:'🍄', desc:'7倍伤害', type:'dmg', mul:7, castTime:3.5, plague:true, decay:true},
-    {name:'自然震荡', icon:'🌳', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, weaken:true}
-  ],
-  dragon: [
-    {name:'龙炎吐息', icon:'🐉', desc:'8倍火焰伤害', type:'dmg', mul:8, castTime:3, dot:true, weaken:true},
-    {name:'巨尾横扫', icon:'🪽', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:3.5, aoe:true, stun:1500},
-    {name:'龙爪撕裂', icon:'🩸', desc:'8倍伤害', type:'dmg', mul:8, castTime:3, bleed:true, cripple:true},
-    {name:'龙威压制', icon:'👁️', desc:'9倍伤害', type:'dmg', mul:9, castTime:4, fear:1800, brittle:true}
-  ],
-  arcane: [
-    {name:'奥术震爆', icon:'✨', desc:'7倍奥术伤害', type:'dmg', mul:7, castTime:3, silence:1600},
-    {name:'法力崩坏', icon:'💧', desc:'7倍伤害', type:'dmg', mul:7, castTime:3.5, manaDrain:50, weaken:true},
-    {name:'虚空风暴', icon:'🌀', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, mirror:true, silence:2000}
-  ],
-  brute: [
-    {name:'粉碎重殴', icon:'🔨', desc:'7倍伤害', type:'dmg', mul:7, castTime:3, stun:1300, brittle:true},
-    {name:'裂骨打击', icon:'🪓', desc:'8倍伤害', type:'dmg', mul:8, castTime:3.5, bleed:true, weaken:true},
-    {name:'践踏震击', icon:'🌍', desc:'8倍范围伤害', type:'dmg', mul:8, castTime:4, aoe:true, stun:1000, cripple:true}
-  ]
-};
 const BOSS_SIGNATURE_SKILL_KITS = {
   fire: [
     { suffix:'熔核裁决', icon:'🔥', desc:'火焰伤害并灼烧', mul:7.4, castTime:3.0, dot:true, brittle:true },
@@ -4611,15 +4560,6 @@ function isBossSupportSkill(skill){
   return !!(skill && (skill.type === 'support' || skill.type === 'buff' || skill.type === 'summon' || skill.type === 'heal' ||
     skill.heal || skill.healPct || skill.shieldPct || skill.summonCount || skill.atkBuffSecs || skill.spdBuffSecs ||
     skill.defBuffSecs || skill.drBuffSecs || skill.critBuffSecs || skill.leechBuffSecs || skill.nextDouble));
-}
-function bossSignatureToken(name){
-  const clean = String(name || '首领')
-    .replace(/^[^\u4e00-\u9fa5A-Za-z]+/, '')
-    .replace(/·.*/, '')
-    .replace(/[,，].*/, '')
-    .replace(/的化身|之影|之灵|大王|领主|将军|女王|王子|国王|酋长|督军|守卫者|守护者/g, '')
-    .trim();
-  return (clean || String(name || '首领')).slice(0, 6);
 }
 function bossCanonicalSkillNames(name){
   const raw = String(name || '');

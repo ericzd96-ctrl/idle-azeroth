@@ -64,7 +64,7 @@
   if (U) {
     U.peon =        { name:'任劳任怨', icon:'🔨', tags:['tank','sustain','veteran'], hp:1.06, reg:1.14, desc:'便宜, 但出奇地能扛。' };
     U.bat_rider =   { name:'夜行俯冲', icon:'🦇', tags:['execute','veteran'], spd:1.05, crit:3, desc:'低级速攻位, 抢 先手补刀。' };
-    U.seed_druid =  { name:'新芽祈愿', icon:'🌱', tags:['heal','cleanse','veteran'], healPower:1.1, supportPower:1.1, desc:'低级治疗支援, 温和可靠。' };
+    U.seed_druid =  { name:'新芽祈愿', icon:'🌱', tags:['heal','cleanse','veteran'], healPower:1.1, specialPower:1.1, desc:'低级治疗辅助, 温和可靠。' };
     U.troll_axe =   { name:'猎手回旋', icon:'🪓', tags:['aoe','dot','veteran'], atk:1.05, specialPower:1.06, desc:'飞斧溅射与毒伤更凶。' };
     U.defias_blade ={ name:'兄弟会旧义', icon:'🗡️', tags:['execute','mark','veteran'], crit:4, cdr:0.94, desc:'开刁与标记更频繁。' };
     U.garona =      { name:'半兽血脉', icon:'🌑', tags:['execute','dot','mark'], crit:5, spd:1.03, cdr:0.94, desc:'刺杀节奏更快, 暴伤更狠。' };

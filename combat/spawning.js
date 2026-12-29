@@ -130,9 +130,6 @@ function buildMonsterSupportPool(name, kind, lvl, isBoss, desiredCount){
   }
   return clampBossSupportSkills(pool, 1);
 }
-function pickMonSupportSkill(name, kind, lvl, isBoss){
-  return pickMonSupportSkills(name, kind, lvl, 1, isBoss)[0] || null;
-}
 
 function wildMonsterHpMultiplier(lvl){
   if(typeof GameBalanceRules !== 'undefined' && GameBalanceRules.wildMonsterHpMultiplier){
@@ -153,65 +150,6 @@ function applyWildMonsterHpScaling(mon, lvl){
   mon._wildMonster = true;
   mon._wildHpMult = mult;
   return mon;
-}
-const SPEC_ADAPTATION_NAMES = {
-  warrior:'破甲与怒气适应', mage:'法术循环适应', priest:'圣光暗影适应', rogue:'终结技适应',
-  hunter:'猎手节奏适应', shaman:'元素图腾适应', paladin:'圣能祝福适应', warlock:'灵魂契约适应', druid:'自然形态适应'
-};
-function specAdaptationTier(mon, opts){
-  if(!state?.specialization || !mon) return 0;
-  const lvl = Math.max(state.hero?.lvl || 1, mon.lvl || 1);
-  const base = lvl >= 70 ? 3 : lvl >= 50 ? 2 : lvl >= 30 ? 1 : 0;
-  const boss = mon.isBoss ? 1 : 0;
-  const dungeon = (state.mode === 'dungeon' || state.mode === 'mythic') ? 1 : 0;
-  const raid = mon._isRaid || mon._isEpicRaid ? 1 : 0;
-  const mythic = state.mode === 'mythic' ? 1 : 0;
-  const worldBoss = mon.isWorldBoss ? 2 : 0;
-  const extra = opts?.extra || 0;
-  return Math.max(0, Math.min(7, base + boss + dungeon + raid + mythic + worldBoss + extra));
-}
-function applySpecAdaptationToMonster(mon, opts){
-  const tier = specAdaptationTier(mon, opts);
-  if(!mon || tier <= 0 || mon._specAdaptTier) return mon;
-  const bossMul = mon.isBoss ? 1.45 : 1;
-  const hpPct = (0.055 + tier * 0.025) * bossMul;
-  const atkPct = (0.025 + tier * 0.014) * (mon.isBoss ? 1.25 : 1);
-  const defPct = 0.018 + tier * 0.010;
-  mon.hpMax = Math.max(1, Math.floor(mon.hpMax * (1 + hpPct)));
-  mon.hp = mon.hpMax;
-  mon.atk = Math.max(1, Math.floor(mon.atk * (1 + atkPct)));
-  mon.def = Math.max(0, Math.floor(mon.def * (1 + defPct)));
-  mon._specAdaptTier = tier;
-  mon._specAdaptName = SPEC_ADAPTATION_NAMES[state.cls] || '专精适应';
-  mon._specAdaptDesc = `敌人正在适应你的专精循环: 生命+${Math.round(hpPct*100)}%, 攻击+${Math.round(atkPct*100)}%, 防御+${Math.round(defPct*100)}%`;
-  if(mon.isBoss || state.mode === 'dungeon' || state.mode === 'mythic'){
-    mon.dmgReduction = Math.max(mon.dmgReduction || 0, Math.min(0.26, 0.04 + tier * 0.018));
-  }
-  setMonsterTrickAura(mon, 'specAdapt', { name:mon._specAdaptName, icon:'🧬', desc:mon._specAdaptDesc }, 0, { stacks:tier });
-  return mon;
-}
-function currentSpecMeterForCombat(){
-  if(typeof currentSpecCombatMeter === 'function') return currentSpecCombatMeter();
-  if(typeof globalThis?.currentSpecCombatMeter === 'function') return globalThis.currentSpecCombatMeter();
-  return null;
-}
-function triggerMonsterSpecAdaptationPressure(mon, now){
-  if(!mon || mon.hp <= 0 || !mon._specAdaptTier) return;
-  const meter = currentSpecMeterForCombat();
-  if(!meter || !(meter.max > 0)) return;
-  const hot = (meter.stacks || 0) >= Math.max(3, Math.ceil(meter.max * 0.8));
-  if(!hot) return;
-  const cd = mon.isBoss ? 6000 : 9000;
-  if(!classRuntimeReady('monster-spec-adapt:' + (mon._uid || mon.name), cd, now)) return;
-  const tier = mon._specAdaptTier || 1;
-  const shield = Math.max(1, Math.floor(mon.hpMax * (mon.isBoss ? 0.018 : 0.012) * Math.min(5, tier)));
-  mon._arcaneShield = (mon._arcaneShield || 0) + shield;
-  syncMonsterShieldAura(mon);
-  mon._trickSpdBuff = Math.max(mon._trickSpdBuff || 0, now + (mon.isBoss ? 4200 : 2800));
-  mon._trickSpdPct = Math.max(mon._trickSpdPct || 0, 10 + tier * 5);
-  setMonsterTrickAura(mon, 'specPressure', { name:'专精反制', icon:'🧬', desc:`你即将完成${meter.name || '专精'}循环,敌人获得护盾与急速` }, mon._trickSpdBuff);
-  showMonsterFloat(mon, '🧬反制', '#f9a8d4', { variant:'boss', scale:1.05 });
-  if(mon.isBoss) log(`🧬 ${mon.bossName || mon.name} 适应了你的${meter.name || '专精节奏'}, 获得护盾与急速`, 'bad');
 }
 
 function applyThreatStatMods(mon, source, pressure, roleMult){
@@ -432,7 +370,6 @@ function spawnMonster(){
     const m=makeMonster(mobName,lvl,false,maxR);
     applyWildMonsterHpScaling(m, lvl);
     applyWorldRenownAlertScalingToMonster(m, map);
-    applySpecAdaptationToMonster(m);
     if(atkDamp!==1)m.atk=Math.max(1,Math.floor(m.atk*atkDamp));
     m.threat=m.atk*(0.6+Math.random()*0.8);   // 初始仇恨(攻击越高越容易被英雄锁定)
     state.currentMonsters.push(m);
@@ -455,7 +392,6 @@ function spawnZoneBoss(){
     if(map.boss.passive.leech)mon.lifeSteal=map.boss.passive.leech;
   }
   applyWorldRenownAlertScalingToMonster(mon, map, { boss:true });
-  applySpecAdaptationToMonster(mon, { extra:1 });
   state.currentMonsters.push(mon);
   applyCompanionChallengeScalingToCurrent();
 }
@@ -549,16 +485,6 @@ function spawnDungeonMonster(){
     mon.baseXp = Math.floor(mon.baseXp * (1 + ((contract.reward || 1) - 1) * 0.5));
     mon._dungeonContractLevel = ds.contractLevel;
   }
-  const alertInfo = (state.mode === 'dungeon' && typeof dungeonAlertInfo === 'function') ? dungeonAlertInfo(ds) : null;
-  if (alertInfo && alertInfo.level > 0) {
-    mon.hpMax = Math.floor(mon.hpMax * alertInfo.hp); mon.hp = mon.hpMax;
-    mon.atk = Math.floor(mon.atk * alertInfo.atk);
-    mon.def = Math.floor(mon.def * alertInfo.def);
-    mon.atkInterval = Math.max(isBoss ? 720 : 840, Math.floor(mon.atkInterval / alertInfo.haste));
-    mon.goldReward = Math.floor(mon.goldReward * alertInfo.reward);
-    mon.baseXp = Math.floor(mon.baseXp * (1 + ((alertInfo.reward || 1) - 1) * 0.5));
-    mon._dungeonAlertLevel = alertInfo.level;
-  }
   if (state.mode === 'dungeon' && ds.timer?.expired && ds.timer.overtimeStacks > 0) {
     const overtime = Math.min(12, ds.timer.overtimeStacks || 0);
     const mult = 1 + overtime * 0.045;
@@ -627,32 +553,6 @@ function spawnDungeonMonster(){
       state.currentMonsters.push(patrol);
     }
   }
-  if (alertInfo && alertInfo.level >= 3 && !isBoss && Math.random() < alertInfo.eliteChance) {
-    const captain = Object.assign({}, mon, {
-      name: `${temoji}戒备队长`,
-      hpMax: Math.max(1, Math.floor(mon.hpMax * 0.85)),
-      hp: Math.max(1, Math.floor(mon.hpMax * 0.85)),
-      atk: Math.max(1, Math.floor(mon.atk * 0.82)),
-      def: Math.max(0, Math.floor(mon.def * 1.10)),
-      goldReward: Math.max(1, Math.floor(mon.goldReward * 0.70)),
-      honorReward: Math.max(1, Math.floor((mon.honorReward || 1) * 0.70)),
-      baseXp: Math.max(1, Math.floor(mon.baseXp * 0.70)),
-      dropRate: Math.min(0.24, (mon.dropRate || 0.1) + 0.04),
-      gemChance: Math.min(0.08, (mon.gemChance || 0) + 0.02),
-      _uid: monUidSeq++,
-      _dots: {},
-      _dotLegacyImported: true,
-      _lastDotTick: 0,
-      _dungeonAdd: true,
-      _spawnAt: Date.now(),
-      _supportSkillCooldowns: {},
-      _lastSkill: Date.now() - rng(800, 2200),
-      _lastAtk: Date.now() - rng(0, 800),
-      _lastSupportSkill: Date.now() - rng(1200, 3600),
-    });
-    state.currentMonsters.push(captain);
-    log(`🚨 警戒${alertInfo.level}: ${captain.name} 加入战斗`, 'bad');
-  }
   // 主题词缀增援(禁令系统已删除, 仅保留军势类词缀的增援概率)
   const affixAddChance = state.mode === 'dungeon' && !isBoss
     ? (Array.isArray(ds.affixes) ? ds.affixes : [])
@@ -686,22 +586,6 @@ function spawnDungeonMonster(){
   }
   if (isBoss && typeof getDungeonBossCouncilMembers === 'function') {
     spawnDungeonCouncilMembers(mon, boss, dg, ds);
-  }
-  if (isBoss && typeof applyDungeonBossTacticsOnSpawn === 'function') {
-    for(const bossUnit of (state.currentMonsters || [])){
-      if(bossUnit && bossUnit.hp > 0 && bossUnit.isBoss && (bossUnit.bossName === boss.name || bossUnit._councilGroupName === boss.name)){
-        applyDungeonBossTacticsOnSpawn(bossUnit, boss, dg, ds);
-        if(typeof applyDungeonBossChallengesOnSpawn === 'function') applyDungeonBossChallengesOnSpawn(bossUnit, boss, dg, ds);
-        if(typeof applyDungeonBossGrandMechanicsOnSpawn === 'function') applyDungeonBossGrandMechanicsOnSpawn(bossUnit, boss, dg, ds);
-      }
-    }
-  }
-  if (state.mode === 'dungeon' && typeof applyDungeonCombatRoomSpawn === 'function') {
-    applyDungeonCombatRoomSpawn(ds, dg, mon, isBoss, Date.now());
-  }
-  for(const unit of (state.currentMonsters || [])){
-    if(unit && unit.hp > 0) applyDungeonCataclysmSpawnScaling(unit, ds, !!unit.isBoss);
-    if(unit && unit.hp > 0) applySpecAdaptationToMonster(unit, { extra:isFinalBoss ? 1 : 0 });
   }
   if(isBoss) attachBossSignature(mon, dg, isFinalBoss);
   if(isBoss && isFinalBoss && typeof showStoryModal === 'function' && typeof dungeonBossIntroScript === 'function'){

@@ -303,7 +303,7 @@ const WORLD_BOSS_STAGE_HP_BUFF = 2.55;
 const WORLD_BOSS_STAGE_ATK_BUFF = 1.20;
 const WORLD_BOSS_STAGE_DEF_BUFF = 1.08;
 const WORLD_BOSS_APEX_HP_BUFF = 5.0;    // 战力收敛到四个来源后由 10.2 下调
-const WORLD_BOSS_APEX_ATK_BUFF = 1.9;   // 同上,由 5.9 下调
+const WORLD_BOSS_APEX_ATK_BUFF = 0.6;
 const WORLD_BOSS_APEX_DEF_BUFF = 2.35;
 function buildWorldBossMonsterData(wb) {
   const boss = wb || {};
@@ -796,9 +796,8 @@ function renderWorldBossSub() {
     const assaults = getWorldBossAssaults(wb, level);
     const phases = getWorldBossPhaseEvents(wb, level);
     const skillCount = (wb.skills || []).length;
-    const passiveCount = (wb.passive?.tricks || []).length;
     const traitText = (wb.nightmareTraits || []).slice(0, 3).map(t => `${t.icon || '🌌'}${t.name}`).join(' · ');
-    return `<div class="muted wb-contract-tip" data-wb-key="${wb.key}" data-contract-level="${level}" style="font-size:10px;margin-top:3px">💀 噩梦挑战 · 强度高于同级史诗团本尾王 · 戒律 ${assaults.length} · 阶段 ${phases.length} · 技能 ${skillCount} · 被动 ${passiveCount}${traitText ? ` · ${traitText}` : ''}</div>
+    return `<div class="muted wb-contract-tip" data-wb-key="${wb.key}" data-contract-level="${level}" style="font-size:10px;margin-top:3px">💀 噩梦挑战 · 强度高于同级史诗团本尾王 · 戒律 ${assaults.length} · 阶段 ${phases.length} · 技能 ${skillCount}${traitText ? ` · ${traitText}` : ''}</div>
       <div class="muted" style="font-size:10px;margin-top:3px">戒律: ${assaults.map(a => `<span class="wb-assault-tip" data-wb-key="${wb.key}" data-contract-level="${level}" data-wb-assault-key="${a.key}" style="cursor:help">${a.icon}${a.name}</span>`).join(' · ')} · 阶段 ${phases.map(p => `<span class="wb-phase-tip" data-wb-key="${wb.key}" data-contract-level="${level}" data-wb-phase-key="${p.phaseKey}" style="cursor:help">${Math.round(p.threshold * 100)}%${p.icon || '⚔️'}</span>`).join(' · ') || '0'}</div>`;
   };
 
