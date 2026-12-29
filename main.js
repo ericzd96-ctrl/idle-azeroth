@@ -118,6 +118,49 @@ function applyResponsiveLayout() {
   updateHeroMobileToggle();
 }
 
+/* ---------- 一级导航 ---------- */
+let _navGroup = 'adventure';
+const _navGroupLastTab = {};
+
+function navGroupTabs(group) {
+  return group.tabs.map(k => document.querySelector(`.tab[data-tab="${k}"]`)).filter(Boolean);
+}
+
+/* 让一级入口的选中/锁定/红点跟随二级页签,并只显示当前入口下的页签 */
+function syncNavGroups() {
+  const root = $('nav-groups');
+  if (!root) return;
+  const activeTab = document.querySelector('#system-tabs .tab.active');
+  const current = activeTab && navGroupOf(activeTab.dataset.tab);
+  if (current) { _navGroup = current.key; _navGroupLastTab[current.key] = activeTab.dataset.tab; }
+  for (const group of NAV_GROUPS) {
+    const btn = root.querySelector(`[data-nav-group="${group.key}"]`);
+    if (!btn) continue;
+    const tabs = navGroupTabs(group);
+    const open = tabs.filter(t => !t.disabled);
+    const isCurrent = group.key === _navGroup;
+    tabs.forEach(t => t.classList.toggle('tab-off-group', !isCurrent));
+    btn.disabled = open.length === 0;
+    btn.classList.toggle('active', isCurrent);
+    btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+    btn.classList.toggle('has-badge', !isCurrent && open.some(t => t.classList.contains('has-badge')));
+    const need = Math.min(...tabs.map(t => Number(t.dataset.unlock) || 1));
+    btn.title = btn.disabled ? `${group.name} · ${need}级解锁` : group.name;
+    const lock = btn.querySelector('.nav-group-lock');
+    if (lock) lock.textContent = btn.disabled ? `${need}级` : '';
+    if (isCurrent) $('system-tabs').classList.toggle('single-tab', tabs.filter(t => !t.hidden).length <= 1);
+  }
+}
+
+function openNavGroup(key) {
+  const group = NAV_GROUPS.find(g => g.key === key);
+  if (!group) return;
+  const open = navGroupTabs(group).filter(t => !t.disabled)
+    .filter(t => t.dataset.tab !== 'hero');   // 角色面板是独立区块,默认进背包
+  const target = open.find(t => t.dataset.tab === _navGroupLastTab[key]) || open[0];
+  if (target) target.click();
+}
+
 function syncProgressiveNav(announce) {
   const lvl = Math.max(1, state?.hero?.lvl || 1);
   const tabsRoot = $('system-tabs');
@@ -150,20 +193,9 @@ function syncProgressiveNav(announce) {
   document.body.classList.toggle('starter-ui', lvl < 5);
   document.body.classList.toggle('new-player-ui', lvl < 10);
 
-  const moreBtn = $('btn-more-tabs');
-  const secondaryUnlocked = [...tabsRoot.querySelectorAll('.tab-secondary')].filter(tab => !tab.hidden);
-  if (moreBtn) {
-    moreBtn.hidden = secondaryUnlocked.length === 0;
-    const expanded = tabsRoot.classList.contains('systems-expanded');
-    moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    moreBtn.setAttribute('aria-label', expanded ? '收起更多系统' : `更多系统，共${secondaryUnlocked.length}项`);
-    const label = moreBtn.querySelector('span');
-    if (label) label.textContent = expanded ? '收起' : '更多';
-    moreBtn.title = expanded ? '收起次要系统' : `展开更多系统（${secondaryUnlocked.length}）`;
-  }
-
   const active = tabsRoot.querySelector('.tab.active');
   if (active?.hidden) tabsRoot.querySelector('.tab[data-tab="map"]')?.click();
+  syncNavGroups();
   if (announce && _lastNavSyncLevel !== null && lvl > _lastNavSyncLevel && unlockedNow.length) {
     log(`🧭 新系统解锁: ${unlockedNow.join('、')}`, 'good');
   }
@@ -976,6 +1008,7 @@ function setupMainButtons() {
     if (!confirm('确定重新开始?所有进度将丢失!')) return;
     suppressSave = true;                 // 阻止 beforeunload / 自动存档把存档写回
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SAVE_BACKUP_KEY);
     location.reload();
   });
 
@@ -990,11 +1023,11 @@ function setupMainButtons() {
     if (!data) return;
     try {
       const json = decodeURIComponent(escape(atob(data)));
-      JSON.parse(json);
+      parseSave(json);
       localStorage.setItem(SAVE_KEY, json);
       suppressSave = true;                 // 防止 beforeunload 用内存里的旧存档覆盖导入的存档
       location.reload();
-    } catch (e) { alert('存档无效'); }
+    } catch (e) { alert('存档无效或版本不兼容'); }
   });
 
   // 伤害统计重置按钮(在 stage 内)
@@ -1022,76 +1055,10 @@ function setupMainButtons() {
     setMobilePanelOpen(false);
   });
 
-  const moreTabsBtn = $('btn-more-tabs');
-  if (moreTabsBtn) moreTabsBtn.addEventListener('click', () => {
-    const tabsRoot = $('system-tabs');
-    if (!tabsRoot) return;
-    const menu = $('systems-menu');
-    if (!menu) { tabsRoot.classList.toggle('systems-expanded'); syncProgressiveNav(false); return; }
-    const opening = menu.hidden;
-    if (opening) renderSystemsMenu();
-    menu.hidden = !opening;
-    tabsRoot.classList.toggle('systems-expanded', opening);
-    moreTabsBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
-    syncProgressiveNav(false);
-  });
-
-  /* 系统分类菜单: 16+个二级系统按用途分组, 替代原来的单行平铺 */
-  const SYSTEM_TAB_GROUPS = [
-    { name:'⚔️ 战斗', keys:['dungeon','arena','events'] },
-    { name:'🌱 养成', keys:['companion','artifact','life','progression','ascend','paragon'] },
-    { name:'🏰 经营', keys:['expedition','guild','stronghold','astrology','market','vault'] },
-    { name:'📜 信息', keys:['quests','leaderboard'] },
-  ];
-  function renderSystemsMenu(){
-    const menu = $('systems-menu');
-    const tabsRoot = $('system-tabs');
-    if (!menu || !tabsRoot) return;
-    const parts = [];
-    for (const g of SYSTEM_TAB_GROUPS) {
-      const btns = g.keys
-        .map(k => tabsRoot.querySelector('.tab[data-tab="' + k + '"]'))
-        .filter(Boolean)
-        .filter(t => !t.hidden)
-        .sort((a, b) => parseInt(a.dataset.unlock || '1') - parseInt(b.dataset.unlock || '1'));
-      if (!btns.length) continue;
-      parts.push('<div class="systems-menu-group"><div class="systems-menu-head">' + g.name + '</div>' +
-        btns.map(t => {
-          const label = t.querySelector('.tab-label')?.textContent || t.getAttribute('aria-label') || t.dataset.tab;
-          const dot = t.classList.contains('has-badge') ? '<i class="systems-menu-dot"></i>' : '';
-          const locked = t.disabled;
-          return '<button type="button" class="systems-menu-item' + (locked ? ' locked' : '') + (t.classList.contains('active') ? ' active' : '') + '" data-menutab="' + t.dataset.tab + '" data-menulocked="' + (locked ? t.dataset.unlock : '') + '" title="' + label + '">' + (locked ? '🔒' : '') + label + (locked ? ` (${t.dataset.unlock}级)` : '') + dot + '</button>';
-        }).join('') + '</div>');
-    }
-    menu.innerHTML = parts.join('');
-  }
-  function closeSystemsMenu(){
-    const menu = $('systems-menu');
-    const tabsRoot = $('system-tabs');
-    if (menu) menu.hidden = true;
-    if (tabsRoot) tabsRoot.classList.remove('systems-expanded');
-    const btn = $('btn-more-tabs');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
-  const systemsMenuEl = $('systems-menu');
-  if (systemsMenuEl) systemsMenuEl.addEventListener('click', e => {
-    const item = e.target.closest('[data-menutab]');
-    if (!item) return;
-    const real = document.querySelector('.tab[data-tab="' + item.dataset.menutab + '"]');
-    if (real && real.disabled) {
-      closeSystemsMenu();
-      const lk = item.dataset.menulocked || '?';
-      log(`🔒 「${item.title || item.dataset.menutab}」需要 ${lk} 级解锁, 继续冒险吧!`, 'info');
-      return;
-    }
-    closeSystemsMenu();
-    if (real && !real.hidden) real.click();
-  });
-  document.addEventListener('click', e => {
-    const menu = $('systems-menu');
-    if (!menu || menu.hidden) return;
-    if (e.target.closest('#systems-menu') || e.target.closest('#btn-more-tabs')) return;
-    closeSystemsMenu();
+  const navGroupsEl = $('nav-groups');
+  if (navGroupsEl) navGroupsEl.addEventListener('click', e => {
+    const btn = e.target.closest('[data-nav-group]');
+    if (btn && !btn.disabled) openNavGroup(btn.dataset.navGroup);
   });
 
   // Tabs
@@ -1105,6 +1072,7 @@ function setupMainButtons() {
         t.classList.add('active');
         t.setAttribute('aria-selected', 'true');
         $('tab-' + t.dataset.tab).classList.add('active');
+        syncNavGroups();
         focusHeroPanel();
         return;
       }
@@ -1119,6 +1087,7 @@ function setupMainButtons() {
       t.classList.add('active');
       t.setAttribute('aria-selected', 'true');
       $('tab-' + t.dataset.tab).classList.add('active');
+      syncNavGroups();
       if(t.dataset.tab==='companion') { renderCompanion(); if (typeof renderMounts==='function') renderMounts(); }
       if(t.dataset.tab==='progression'&&typeof renderProgression==='function') renderProgression();
       if(t.dataset.tab==='events'&&typeof renderEvents==='function') renderEvents();
@@ -1535,6 +1504,7 @@ function setupCharListEvents() {
 
 /* ---------- 启动 ---------- */
 function boot() {
+  applyFeatureFlags();
   applyResponsiveLayout();
   if (typeof applyCombatFxPreference === 'function') applyCombatFxPreference();
   setupDelegation();
@@ -1568,6 +1538,7 @@ function boot() {
         if (typeof processDirty === 'function') processDirty();   // 角色切换/创建时同步重绘, 不依赖游戏循环
     log('🌟 重返艾泽拉斯', 'good');
   }
+  if (saveLoadNotice) { log(`⚠️ ${saveLoadNotice}`, 'bad'); alert(saveLoadNotice); }
   loop();
 }
 

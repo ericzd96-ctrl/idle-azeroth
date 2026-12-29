@@ -2,7 +2,10 @@
    data.js — 所有静态数据(职业/地图/副本/装备/商店)
    ========================================================= */
 
-const SAVE_KEY = 'idle_azeroth_save_v4';
+const SAVE_VERSION = 5;   // 重构版存档,不兼容 v4 及更早版本
+const SAVE_KEY = 'idle_azeroth_save_v5';
+const SAVE_BACKUP_KEY = SAVE_KEY + '_backup';   // 最近一次成功读取的存档
+const SAVE_BROKEN_KEY = SAVE_KEY + '_broken';   // 读取失败的原始存档
 const MAX_LEVEL = 80;
 const XP_CURVE_MULT = 5.0;   // 升级所需经验倍率(放慢升级,目标满级≈19小时;越大越慢,可调)
 

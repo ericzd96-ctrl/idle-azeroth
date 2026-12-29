@@ -1063,6 +1063,7 @@ function updateNavBadges() {
   if (paragonTab) {
     paragonTab.classList.toggle('has-badge', (typeof paragonHasPoints === 'function') && paragonHasPoints());
   }
+  if (typeof syncNavGroups === 'function') syncNavGroups();   // 红点汇总到一级入口
   // 目标引导 / 今日事务:地图页可见时一并刷新
   const mapPanel = document.getElementById('tab-map');
   if (mapPanel && mapPanel.classList.contains('active')) {

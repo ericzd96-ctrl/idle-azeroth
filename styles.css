@@ -6396,40 +6396,30 @@ button.epic    { background: linear-gradient(180deg, #a335ee, #6b21a8); border-c
   position: relative; appearance: none; font-family: inherit;
   gap: 5px;
 }
-.tab[hidden], .tab-more[hidden] { display: none !important; }
+.tab[hidden] { display: none !important; }
 .tab .tab-label { display: none; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .tab.active .tab-label { display: inline; }
-.tab:focus-visible,
-.tab-more:focus-visible {
+.tab:focus-visible {
   outline: 2px solid #67e8f9;
   outline-offset: 2px;
 }
-.tabs:not(.systems-expanded) .tab-secondary { display: none; }
-.tab-more {
-  flex: 1;
-  min-width: 42px;
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 8px;
-  border: 1px dashed rgba(148,163,184,.34);
-  border-radius: 6px;
-  background: rgba(15,23,42,.55);
-  color: #94a3b8;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
+/* 一级导航: 6 个入口 */
+.nav-groups { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+.nav-group {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 0; min-height: 48px; padding: 5px 2px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2);
+  color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.tab-more > span { display: none; }
-.tabs.systems-expanded .tab-more {
-  border-style: solid;
-  border-color: rgba(103,232,249,.34);
-  color: #bae6fd;
+.nav-group.active { color: #fff; border-color: #1d4ed8; background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+.nav-group:disabled { cursor: not-allowed; opacity: .45; }
+.nav-group:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.nav-group-lock { position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 600; }
+.nav-group.has-badge::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+  border-radius: 50%; background: #ef4444;
 }
+.tab.tab-off-group, .tabs.single-tab { display: none !important; }
 body.starter-ui .combat-skill-chain,
 body.starter-ui #dmg-meter { display: none; }
 body.starter-ui .log { height: 104px; }
@@ -10633,66 +10623,6 @@ html[data-combat-fx="cinematic"] .basic-attack-spark {
 }
 .world-event-card .we-opts button.ghost:hover { background: rgba(148, 163, 184, .2); }
 
-/* ---------- 系统分类菜单(•••展开) ---------- */
-.tabs { position: relative; }
-.tabs.systems-expanded .tab-secondary { display: none; }
-.systems-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(103, 232, 249, .22);
-  background: linear-gradient(180deg, rgba(15, 23, 42, .97), rgba(2, 6, 23, .97));
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
-}
-.systems-menu[hidden] { display: none; }
-.systems-menu-group { display: flex; flex-direction: column; gap: 4px; }
-.systems-menu-head {
-  font-size: 10px;
-  font-weight: 800;
-  color: #7dd3fc;
-  padding: 2px 4px 4px;
-  border-bottom: 1px dashed rgba(125, 211, 252, .25);
-  margin-bottom: 2px;
-}
-.systems-menu-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 5px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  background: rgba(30, 41, 59, .55);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  appearance: none;
-  font-family: inherit;
-  text-align: left;
-}
-.systems-menu-item:hover { color: #e2e8f0; border-color: rgba(103, 232, 249, .4); background: rgba(51, 65, 85, .6); }
-.systems-menu-item.active { color: #fbbf24; border-color: rgba(251, 191, 36, .45); background: rgba(120, 85, 10, .18); }
-.systems-menu-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #ef4444;
-  box-shadow: 0 0 4px rgba(239, 68, 68, .8);
-  flex: 0 0 6px;
-}
-@media (max-width: 920px) {
-  .systems-menu { grid-template-columns: repeat(2, 1fr); max-height: 55vh; overflow-y: auto; }
-}
-
 /* ---------- Boss招牌机制: 地雷红圈 ---------- */
 .boss-sig-mine {
   position: absolute;
@@ -10812,15 +10742,18 @@ html[data-combat-fx="cinematic"] .basic-attack-spark {
 .tab:disabled .tab-label { opacity: .45; }
 .tab:disabled { cursor: not-allowed; filter: saturate(.4); }
 
-/* 页签文字常显(桌面端): 纯图标页签难以辨认系统名 */
-@media (min-width: 921px) {
-  .tab .tab-label { display: inline; }
-}
+/* 页签文字常显: 纯图标页签难以辨认系统名 */
+.tab .tab-label { display: inline; }
 
-/* 锁定预览页签常驻页签栏(不受 secondary 折叠影响) */
-.tabs:not(.systems-expanded) .tab.tab-locked-preview { display: flex; }
-.systems-menu-item.locked { opacity: .55; }
-.systems-menu-item.locked:hover { color: #94a3b8; }
+/* 主线卡片按自身宽度排版: 侧栏较窄时改为上下结构,避免按钮压住战役路线 */
+.campaign-board { container-type: inline-size; }
+@container (max-width: 520px) {
+  .campaign-body { grid-template-columns: 1fr; }
+  .campaign-order { min-height: 0; border-right: 0; border-bottom: 1px solid #2b344d; }
+  .campaign-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .campaign-sidebar-block + .campaign-sidebar-block { margin: 0; padding: 0 0 0 11px; border-top: 0; border-left: 1px solid #2c3650; }
+  .campaign-primary { width: 100%; }
+}
 
 /* 详情面板好感度行 */
 .comp-affinity-line {
@@ -10835,3 +10768,15 @@ html[data-combat-fx="cinematic"] .basic-attack-spark {
   display: inline-block;
 }
 .comp-affinity-line small { color: #94a3b8; font-weight: 500; }
+
+/* 手机端: 6 个入口贴底,二级页签只在面板打开时出现,面板贴着底栏向上展开 */
+@media (max-width: 920px) {
+  body.mobile-ui #side-panel { display: flex; flex-direction: column; }
+  body.mobile-ui #side-panel > .tabs { order: 1; margin-bottom: 6px; }
+  body.mobile-ui #side-panel > .nav-groups { order: 2; margin-bottom: 0; }
+  body.mobile-ui:not(.mobile-panel-open) #side-panel > .tabs { display: none; }
+  body.mobile-ui.mobile-panel-open .side-panel .tab-panel.active { position: absolute; bottom: calc(100% + 4px); }
+}
+
+/* 桌面端左侧已有完整角色面板,不再显示空的角色页签 */
+body:not(.mobile-ui) .tab[data-tab="hero"] { display: none; }

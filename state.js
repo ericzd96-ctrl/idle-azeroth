@@ -537,50 +537,64 @@ function mergeState(saved) {
   });
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) {
-      characters = [];
-      activeCharIndex = 0;
-      account = defaultAccount();
-      ensureSharedFields(account, []);
-      const s = defaultState(); installSharedAccessors(s); return s;
-    }
-    const data = JSON.parse(raw);
-    // 迁移旧版单角色存档
-    if (!data.characters) {
-      const migrated = mergeState(data);
-      migrated.name = migrated.cls ? (CLASSES[migrated.cls]?.name || '冒险者') : '';
-      characters = [migrated];
-      activeCharIndex = 0;
-      account = migrateAccountFromCharacters(characters);
-      ensureSharedFields(account, characters);
-      characters.forEach(installSharedAccessors);
-      characters.forEach(migrateCharItems);   // 旧装备副属性钳到惊喜上限
-      return migrated;
-    }
-    characters = data.characters.map(c => mergeState(c));
-    activeCharIndex = data.activeIndex || 0;
-    // account 加载: 优先取已存在的 account 字段;旧存档(无 account)从角色聚合
-    if (data.account) account = mergeAccount(data.account);
-    else account = migrateAccountFromCharacters(characters);
-    ensureSharedFields(account, characters);   // 公共资源首次聚合(幂等)
-    characters.forEach(installSharedAccessors);
-    if (characters.length === 0) {
-      activeCharIndex = 0;
-      const s = defaultState(); installSharedAccessors(s); return s;
-    }
-    if (activeCharIndex >= characters.length) activeCharIndex = 0;
-    return characters[activeCharIndex];
-  } catch (e) {
-    console.error('loadState failed:', e);
-    characters = [];
+let saveLoadNotice = '';   // 读档异常时给玩家的提示,由 boot() 显示
+
+function resetToEmptySave() {
+  characters = [];
+  activeCharIndex = 0;
+  account = defaultAccount();
+  ensureSharedFields(account, []);
+  const s = defaultState(); installSharedAccessors(s); return s;
+}
+
+/* 校验存档文本,不合法时抛错。导入存档也用它 */
+function parseSave(raw) {
+  const data = JSON.parse(raw);
+  if (!data || typeof data !== 'object' || !Array.isArray(data.characters)) throw new Error('存档结构不正确');
+  if (data.version !== SAVE_VERSION) throw new Error(`存档版本不兼容(${data.version || '旧版'})`);
+  return data;
+}
+
+function restoreSave(raw) {
+  const data = parseSave(raw);
+  characters = data.characters.map(c => mergeState(c));
+  activeCharIndex = data.activeIndex || 0;
+  account = data.account ? mergeAccount(data.account) : migrateAccountFromCharacters(characters);
+  ensureSharedFields(account, characters);   // 公共资源首次聚合(幂等)
+  characters.forEach(installSharedAccessors);
+  if (characters.length === 0) {
     activeCharIndex = 0;
-    account = defaultAccount();
-    ensureSharedFields(account, []);
     const s = defaultState(); installSharedAccessors(s); return s;
   }
+  if (activeCharIndex >= characters.length) activeCharIndex = 0;
+  return characters[activeCharIndex];
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { console.error('localStorage unavailable:', e); }
+  if (!raw) return resetToEmptySave();
+  try {
+    const restored = restoreSave(raw);
+    try { localStorage.setItem(SAVE_BACKUP_KEY, raw); } catch (e) { console.error('save backup failed:', e); }
+    return restored;
+  } catch (e) {
+    console.error('loadState failed:', e);
+  }
+  // 主存档损坏: 先留底再做别的。留底失败就停掉自动保存,绝不覆盖原档
+  try { localStorage.setItem(SAVE_BROKEN_KEY, raw); }
+  catch (e) { suppressSave = true; console.error('broken save copy failed:', e); }
+  const tail = suppressSave ? '原存档未改动,本次游戏不会自动保存。' : '损坏的存档已另存留底。';
+  try {
+    const backup = localStorage.getItem(SAVE_BACKUP_KEY);
+    if (backup) {
+      const restored = restoreSave(backup);
+      saveLoadNotice = '存档损坏,已恢复到上次启动时的备份。' + tail;
+      return restored;
+    }
+  } catch (e) { console.error('backup restore failed:', e); }
+  saveLoadNotice = '存档损坏且没有可用备份。' + tail;
+  return resetToEmptySave();
 }
 
 let suppressSave = false;   // 重新开始时置 true,阻止 beforeunload/自动存档把已清的存档写回
@@ -593,7 +607,7 @@ function saveState() {
   }
   if (!account) account = defaultAccount();
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ characters, activeIndex: activeCharIndex, account }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, characters, activeIndex: activeCharIndex, account }));
   } catch (e) { console.error('saveState failed:', e); }
 }
 

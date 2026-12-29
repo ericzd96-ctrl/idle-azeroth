@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>艾泽拉斯放置勇者</title>
 <link rel="icon" type="image/jpeg" href="assets/wow/ui/ability_warrior_savageblow.jpg">
-<link rel="stylesheet" href="styles.css?v=20260914story2">
+<link rel="stylesheet" href="styles.css?v=20261229slim1">
 </head>
 <body>
 <div class="wrap">
@@ -15,12 +15,12 @@
       <span id="h-name" style="cursor:pointer" title="切换角色"><span data-ui-icon="hero" data-ui-size="sm" data-ui-label="角色"></span> <b>-</b></span>
       <span><span data-ui-icon="location" data-ui-size="sm" data-ui-label="位置"></span> <b id="h-zone">-</b></span>
       <span title="金币 — 主货币。用途:装备强化/重铸、背包扩容、觉醒。来源:击杀怪物、副本、远征军团。"><span data-ui-icon="gold" data-ui-size="sm" data-ui-label="金币"></span> <b id="h-gold">0</b></span>
-      <span title="钻石 — 稀有货币(账号共享)。用途:抽随从、扩容、加速、黑市。来源:成就、首领、每日/每周任务、远征。"><span data-ui-icon="gem" data-ui-size="sm" data-ui-label="宝石"></span> <b id="h-gem">0</b></span>
-      <span class="advanced-resource" data-min-level="5" title="通用券 — 用途:冷却中跳过副本/地图首领直接再战。来源:段位/任务奖励、黑市。"><span data-ui-icon="ticket" data-ui-size="sm" data-ui-label="通用券"></span> <b id="h-tickets">0</b></span>
-      <span class="advanced-resource" data-min-level="3" title="随从券 — 用途:在随从页抽取随从。来源:每日/每周任务、黑市。"><span data-ui-icon="companion" data-ui-size="sm" data-ui-label="随从券"></span> <b id="h-comp-tickets">0</b></span>
-      <span class="advanced-resource" data-min-level="15" title="荣誉 — 竞技场货币(账号共享)。用途:荣誉商店竞技场强化、换对手、黑市。来源:竞技场排位/切磋、任务。"><span data-ui-icon="honor" data-ui-size="sm" data-ui-label="荣誉"></span> <b id="h-honor">0</b></span>
-      <span class="advanced-resource" data-min-level="20" title="塔币 — 无尽塔货币。用途:无尽塔商店、黑市兑换。来源:攀爬无尽塔。"><span data-ui-icon="towercoin" data-ui-size="sm" data-ui-label="塔币"></span> <b id="h-towercoin">0</b></span>
-      <span class="advanced-resource" data-min-level="10" title="魔法精华 — 用途:附魔、装备重铸、词缀升阶/转换。来源:副本、任务、远征、黑市。"><span data-ui-icon="essence" data-ui-size="sm" data-ui-label="精华"></span> <b id="h-essence">0</b></span>
+      <span title="钻石 — 稀有货币(账号共享)。用途:抽随从、扩容、加速。来源:成就、首领、每日/每周任务、远征。"><span data-ui-icon="gem" data-ui-size="sm" data-ui-label="宝石"></span> <b id="h-gem">0</b></span>
+      <span class="advanced-resource" data-min-level="5" title="通用券 — 用途:冷却中跳过副本/地图首领直接再战。来源:段位/任务奖励。"><span data-ui-icon="ticket" data-ui-size="sm" data-ui-label="通用券"></span> <b id="h-tickets">0</b></span>
+      <span class="advanced-resource" data-min-level="3" title="随从券 — 用途:在随从页抽取随从。来源:每日/每周任务。"><span data-ui-icon="companion" data-ui-size="sm" data-ui-label="随从券"></span> <b id="h-comp-tickets">0</b></span>
+      <span class="advanced-resource" data-min-level="15" title="荣誉 — 竞技场货币(账号共享)。用途:荣誉商店竞技场强化、换对手。来源:竞技场排位/切磋、任务。"><span data-ui-icon="honor" data-ui-size="sm" data-ui-label="荣誉"></span> <b id="h-honor">0</b></span>
+      <span class="advanced-resource" data-min-level="20" title="塔币 — 无尽塔货币。用途:无尽塔商店。来源:攀爬无尽塔。"><span data-ui-icon="towercoin" data-ui-size="sm" data-ui-label="塔币"></span> <b id="h-towercoin">0</b></span>
+      <span class="advanced-resource" data-min-level="10" title="魔法精华 — 用途:附魔、装备重铸、词缀升阶/转换。来源:副本、任务、远征。"><span data-ui-icon="essence" data-ui-size="sm" data-ui-label="精华"></span> <b id="h-essence">0</b></span>
       <span class="pill"><span data-ui-icon="clock" data-ui-size="xs" data-ui-label="时钟"></span><b id="h-clock">00:00</b></span>
     </div>
   </header>
@@ -167,36 +167,42 @@
 
   <!-- Right: tabs -->
   <section class="panel side-panel" id="side-panel">
-    <div class="tabs" id="system-tabs" aria-label="游戏系统">
+    <nav class="nav-groups" id="nav-groups" aria-label="主导航">
+      <button type="button" class="nav-group" data-nav-group="adventure"><span data-ui-icon="map" data-ui-size="sm"></span><span>冒险</span><small class="nav-group-lock"></small></button>
+      <button type="button" class="nav-group" data-nav-group="hero"><span data-ui-icon="hero" data-ui-size="sm"></span><span>角色</span><small class="nav-group-lock"></small></button>
+      <button type="button" class="nav-group" data-nav-group="dungeon"><span data-ui-icon="dungeon" data-ui-size="sm"></span><span>副本</span><small class="nav-group-lock"></small></button>
+      <button type="button" class="nav-group" data-nav-group="companion"><span data-ui-icon="companion" data-ui-size="sm"></span><span>伙伴</span><small class="nav-group-lock"></small></button>
+      <button type="button" class="nav-group" data-nav-group="camp"><span data-ui-icon="profession" data-ui-size="sm"></span><span>营地</span><small class="nav-group-lock"></small></button>
+      <button type="button" class="nav-group" data-nav-group="peak"><span data-ui-icon="ascend" data-ui-size="sm"></span><span>巅峰</span><small class="nav-group-lock"></small></button>
+    </nav>
+    <div class="tabs" id="system-tabs" aria-label="当前入口下的页面">
       <button type="button" class="tab" data-tab="hero" data-unlock="1" title="角色" aria-label="角色"><span data-ui-icon="hero" data-ui-size="sm"></span><span class="tab-label">角色</span></button>
-      <button type="button" class="tab active" data-tab="map" data-unlock="1" title="冒险" aria-label="冒险" aria-selected="true"><span data-ui-icon="map" data-ui-size="sm"></span><span class="tab-label">冒险</span></button>
+      <button type="button" class="tab active" data-tab="map" data-unlock="1" title="地图与主线" aria-label="地图" aria-selected="true"><span data-ui-icon="map" data-ui-size="sm"></span><span class="tab-label">地图</span></button>
       <button type="button" class="tab" data-tab="inv" data-unlock="1" title="背包" aria-label="背包"><span data-ui-icon="inventory" data-ui-size="sm"></span><span class="tab-label">背包</span></button>
       <button type="button" class="tab" data-tab="shop" data-unlock="1" title="成长" aria-label="成长"><span data-ui-icon="stats" data-ui-size="sm"></span><span class="tab-label">成长</span></button>
       <button type="button" class="tab" data-tab="skill" data-unlock="1" title="技能" aria-label="技能"><span data-ui-icon="guide" data-ui-size="sm"></span><span class="tab-label">技能</span></button>
       <button type="button" class="tab" data-tab="talent" data-unlock="2" title="天赋 · 2级解锁" aria-label="天赋"><span data-ui-icon="talent" data-ui-size="sm"></span><span class="tab-label">天赋</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="companion" data-unlock="3" title="随从 · 3级解锁" aria-label="随从"><span data-ui-icon="companion" data-ui-size="sm"></span><span class="tab-label">随从</span></button>
+      <button type="button" class="tab" data-tab="companion" data-unlock="3" title="随从 · 3级解锁" aria-label="随从"><span data-ui-icon="companion" data-ui-size="sm"></span><span class="tab-label">随从</span></button>
       <button type="button" class="tab" data-tab="dungeon" data-unlock="10" title="副本 · 10级解锁" aria-label="副本"><span data-ui-icon="dungeon" data-ui-size="sm"></span><span class="tab-label">副本</span></button>
       <button type="button" class="tab" data-tab="arena" data-unlock="15" title="竞技场 · 15级解锁" aria-label="竞技场"><span data-ui-icon="arena" data-ui-size="sm"></span><span class="tab-label">竞技场</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="artifact" data-unlock="20" title="神器 · 20级解锁" aria-label="神器"><span data-ui-icon="artifact" data-ui-size="sm"></span><span class="tab-label">神器</span></button>
-      <button type="button" class="tab tab-life tab-secondary" data-tab="life" data-unlock="5" title="专业 · 5级解锁" aria-label="专业">
+      <button type="button" class="tab" data-tab="artifact" data-unlock="20" title="神器 · 20级解锁" aria-label="神器"><span data-ui-icon="artifact" data-ui-size="sm"></span><span class="tab-label">神器</span></button>
+      <button type="button" class="tab tab-life" data-tab="life" data-unlock="5" title="专业 · 5级解锁" aria-label="专业">
         <span data-ui-icon="profession" data-ui-size="sm"></span>
         <span class="tab-label tab-text">专业</span>
         <span class="tab-badge" id="life-tab-badge" hidden></span>
       </button>
-      <button type="button" class="tab tab-secondary" data-tab="progression" data-unlock="5" title="成就 · 5级解锁" aria-label="成就"><span data-ui-icon="progression" data-ui-size="sm"></span><span class="tab-label">成就</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="events" data-unlock="10" title="活动 · 10级解锁" aria-label="活动"><span data-ui-icon="events" data-ui-size="sm"></span><span class="tab-label">活动</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="expedition" data-unlock="20" title="远征军团 · 20级解锁" aria-label="远征军团">🚩<span class="tab-label">远征</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="guild" data-unlock="20" title="公会 · 20级解锁" aria-label="公会">🏰<span class="tab-label">公会</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="stronghold" data-unlock="30" title="要塞建设 · 30级解锁" aria-label="要塞建设">🏗️<span class="tab-label">要塞</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="astrology" data-unlock="40" title="占星命盘 · 40级解锁" aria-label="占星命盘">✨<span class="tab-label">占星</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="market" data-unlock="15" title="轮换黑市 · 15级解锁" aria-label="轮换黑市">🛒<span class="tab-label">黑市</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="quests" data-unlock="3" title="任务板 · 3级解锁" aria-label="任务板">📋<span class="tab-label">任务</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="vault" data-unlock="20" title="每周宝库 · 20级解锁" aria-label="每周宝库">🎁<span class="tab-label">宝库</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="leaderboard" data-unlock="20" title="天梯排行榜 · 20级解锁" aria-label="天梯排行榜">🏆<span class="tab-label">天梯</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="ascend" data-unlock="80" title="觉醒 · 80级解锁" aria-label="觉醒"><span data-ui-icon="ascend" data-ui-size="sm"></span><span class="tab-label">觉醒</span></button>
-      <button type="button" class="tab tab-secondary" data-tab="paragon" data-unlock="80" title="巅峰系统 · 80级解锁" aria-label="巅峰系统">🌟<span class="tab-label">巅峰</span></button>
-      <button type="button" class="tab-more" id="btn-more-tabs" aria-expanded="false" aria-label="更多系统" title="展开更多系统">•••<span>更多</span></button>
-      <div class="systems-menu" id="systems-menu" hidden></div>
+      <button type="button" class="tab" data-tab="progression" data-unlock="5" title="成就 · 5级解锁" aria-label="成就"><span data-ui-icon="progression" data-ui-size="sm"></span><span class="tab-label">成就</span></button>
+      <button type="button" class="tab" data-tab="events" data-unlock="10" title="活动 · 10级解锁" aria-label="活动"><span data-ui-icon="events" data-ui-size="sm"></span><span class="tab-label">活动</span></button>
+      <button type="button" class="tab" data-tab="expedition" data-unlock="20" title="远征军团 · 20级解锁" aria-label="远征军团">🚩<span class="tab-label">远征</span></button>
+      <button type="button" class="tab" data-tab="guild" data-unlock="20" title="公会 · 20级解锁" aria-label="公会">🏰<span class="tab-label">公会</span></button>
+      <button type="button" class="tab" data-tab="stronghold" data-unlock="30" title="要塞建设 · 30级解锁" aria-label="要塞建设">🏗️<span class="tab-label">要塞</span></button>
+      <button type="button" class="tab" data-tab="astrology" data-unlock="40" title="占星命盘 · 40级解锁" aria-label="占星命盘">✨<span class="tab-label">占星</span></button>
+      <button type="button" class="tab" data-tab="market" data-unlock="15" title="轮换黑市 · 15级解锁" aria-label="轮换黑市">🛒<span class="tab-label">黑市</span></button>
+      <button type="button" class="tab" data-tab="quests" data-unlock="3" title="任务板 · 3级解锁" aria-label="任务板">📋<span class="tab-label">任务</span></button>
+      <button type="button" class="tab" data-tab="vault" data-unlock="20" title="每周宝库 · 20级解锁" aria-label="每周宝库">🎁<span class="tab-label">宝库</span></button>
+      <button type="button" class="tab" data-tab="leaderboard" data-unlock="20" title="天梯排行榜 · 20级解锁" aria-label="天梯排行榜">🏆<span class="tab-label">天梯</span></button>
+      <button type="button" class="tab" data-tab="ascend" data-unlock="80" title="觉醒 · 80级解锁" aria-label="觉醒"><span data-ui-icon="ascend" data-ui-size="sm"></span><span class="tab-label">觉醒</span></button>
+      <button type="button" class="tab" data-tab="paragon" data-unlock="80" title="巅峰系统 · 80级解锁" aria-label="巅峰系统">🌟<span class="tab-label">巅峰</span></button>
     </div>
 
     <div class="tab-panel" id="tab-hero">
@@ -546,7 +552,8 @@
   </div>
 </div>
 
-<script src="data.js?v=20260914story2"></script>
+<script src="data.js?v=20261229slim1"></script>
+<script src="features.js"></script>
 <script src="icons.js"></script>
 <script src="ui_icons.js?v=20260908ux1"></script>
 <script src="talents_ext.js?v=20260714o"></script>
@@ -557,7 +564,7 @@
 <script src="companion_ext.js?v=20260714g"></script>
 <script src="sfx.js?v=20260913sfx1"></script>
 <script src="story.js?v=20260914story2"></script>
-<script src="state.js?v=20260913sfx1"></script>
+<script src="state.js?v=20261229slim1"></script>
 <script src="enhance.js?v=20260713b"></script>
 <script src="progression.js"></script>
 <script src="class_orders.js"></script>
@@ -608,7 +615,7 @@
 <script src="dailyhub.js?v=20260908ux2"></script>
 <script src="passives.js"></script>
 <script src="spd_tuning.js"></script>
-<script src="render.js?v=20260914ux1"></script>
-<script src="main.js?v=20260914ux1"></script>
+<script src="render.js?v=20261229slim1"></script>
+<script src="main.js?v=20261229slim1"></script>
 </body>
 </html>
