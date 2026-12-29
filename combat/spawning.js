@@ -247,7 +247,7 @@ function applyWorldZoneThreatEffects(mon, now){
     if(mod.shieldPct){
       for(const target of live){
         const shield = Math.max(1, Math.floor(target.hpMax * mod.shieldPct * p));
-        target._arcaneShield = (target._arcaneShield || 0) + shield;
+        addMonsterShield(target, shield);
         syncMonsterShieldAura(target);
         showMonsterFloat(target, `${src.icon || '🛡️'}盾`, '#93c5fd');
       }
@@ -292,7 +292,7 @@ function applyWorldRenownAlertEffects(mon, now){
   for(const target of live){
     if(alert >= 4){
       const shield = Math.max(1, Math.floor(target.hpMax * Math.min(0.08, 0.012 + alert * 0.004)));
-      target._arcaneShield = (target._arcaneShield || 0) + shield;
+      addMonsterShield(target, shield);
       syncMonsterShieldAura(target);
     }
     if(alert >= 7){
@@ -441,6 +441,7 @@ function spawnDungeonMonster(){
   // 来源难度梯队:怪物强度 普通(0) < 英雄(1) < 团本(2) < 史诗团本(3=原史诗团本值,不变)
   const mon = state.currentMonsters[state.currentMonsters.length-1];
   const DG_TIER_MON = {
+    0:{ trash:{hp:1,atk:1,def:1}, boss:{hp:1,atk:1,def:1}, final:{hp:1,atk:1,def:1} },   // 普通
     1:{ trash:{hp:1.55,atk:1.34,def:1.20}, boss:{hp:1.90,atk:1.56,def:1.34}, final:{hp:2.20,atk:1.74,def:1.42} },   // 英雄
     2:{ trash:{hp:1.95,atk:1.56,def:1.28}, boss:{hp:2.60,atk:1.95,def:1.48}, final:{hp:3.10,atk:2.24,def:1.64} },   // 团本
     3:{ trash:{hp:2.25,atk:1.74,def:1.34}, boss:{hp:3.05,atk:2.18,def:1.60}, final:{hp:3.80,atk:2.52,def:1.84} },   // 史诗团本
@@ -449,7 +450,7 @@ function spawnDungeonMonster(){
   const _tm = DG_TIER_MON[_dgTier];
   if (_tm) {
     const m = isBoss ? (isFinalBoss ? _tm.final : _tm.boss) : _tm.trash;
-    const tune = GameBalanceRules.dungeonTierTuning(_dgTier);
+    const tune = state.mode === 'mythic' ? { hp:1, atk:1 } : GameBalanceRules.dungeonTierTuning(_dgTier, dungeonPower);   // 大秘境按层数自行缩放
     mon.hpMax = Math.floor(mon.hpMax * m.hp * tune.hp); mon.hp = mon.hpMax;
     mon.atk = Math.floor(mon.atk * m.atk * tune.atk);
     mon.def = Math.floor(mon.def * m.def);
@@ -457,24 +458,6 @@ function spawnDungeonMonster(){
       mon.goldReward = Math.floor(mon.goldReward * (isBoss ? 1.5 : 1.25));
       mon.baseXp = Math.floor(mon.baseXp * (isBoss ? 1.45 : 1.2));
     }
-  }
-  // 低级普通副本以前太容易被一身绿装的爆发技能跳过机制。这里给 30 级前普通本补耐久,
-  // 让 BOSS 至少能进入循环,但不影响英雄/团本/史诗本的既有难度曲线。
-  const earlyDungeonBand = (state.mode === 'dungeon' && !isRaid && _dgTier === 0 && req < 30)
-    ? Math.max(0, Math.min(1, (30 - req) / 18))
-    : 0;
-  if (earlyDungeonBand > 0) {
-    const hpMult = isBoss
-      ? (1 + earlyDungeonBand * (isFinalBoss ? 1.05 : 0.85))
-      : (1 + earlyDungeonBand * 0.38);
-    const defMult = isBoss ? (1 + earlyDungeonBand * 0.22) : (1 + earlyDungeonBand * 0.10);
-    mon.hpMax = Math.floor(mon.hpMax * hpMult); mon.hp = mon.hpMax;
-    mon.def = Math.floor(mon.def * defMult);
-    mon._earlyDungeonResolve = {
-      hpMult,
-      defMult,
-      dr: isBoss ? Math.min(0.32, 0.10 + earlyDungeonBand * 0.22) : Math.min(0.16, 0.04 + earlyDungeonBand * 0.08)
-    };
   }
   if (state.mode === 'dungeon' && ds.contractLevel > 0 && typeof dungeonContractInfo === 'function') {
     const contract = dungeonContractInfo(ds.contractLevel);
@@ -506,9 +489,6 @@ function spawnDungeonMonster(){
     } else {
       mon.dodgeChance=0.15; mon.critChance=0.25; mon.stunChance=0.12;
     }
-  }
-  if (mon._earlyDungeonResolve?.dr) {
-    mon.dmgReduction = Math.max(mon.dmgReduction || 0, mon._earlyDungeonResolve.dr);
   }
   if (ds.affixes) {
     mon._affixes = ds.affixes;

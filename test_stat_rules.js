@@ -33,7 +33,7 @@ for (const r of run('LIFE_RECIPES.filter(r=>r.buffMod).map(r=>[r.name,r.desc,Obj
   for (const v of r[2]) assert.ok(r[1].includes(`+${v}%`), `${r[0]} 的说明缺少 +${v}%`);
 for (const m of run('ASCEND_MILESTONES')) for (const v of Object.values(m.mod)) assert.ok(m.desc.includes(`+${v}%`), `觉醒 ${m.lvl} 说明不符`);
 
-assert.deepStrictEqual(dungeonTierTuning(0), { hp: 1, atk: 1 });
+assert.deepStrictEqual(dungeonTierTuning(9), { hp: 1, atk: 1 });
 /* 副本: 每个变体都能从基础副本的卡片选到 */
 const orphan = run("DUNGEONS.filter(d=>!DUNGEONS.some(b=>b.key===baseDungeonKey(d.key))).map(d=>d.key)");
 assert.deepStrictEqual(orphan, []);

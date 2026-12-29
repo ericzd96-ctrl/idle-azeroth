@@ -145,7 +145,7 @@ function skillEffects(wc,mon,taken,now,opts){
   if(wc.vulnerable){applyDebuff('vulnerable',6000);log('🩸 '+enemyName+(wc.icon||'')+(target==='companion'?'压出了随从的破绽!':'让你变得易伤!'),'bad');}
   if(wc.shieldPct && mon && target==='hero'){
     const shield = Math.max(1, Math.floor(mon.hpMax * wc.shieldPct));
-    mon._arcaneShield = (mon._arcaneShield || 0) + shield;
+    addMonsterShield(mon, shield);
     syncMonsterShieldAura(mon);
     showMonsterFloat(mon, '🛡️+' + shield, '#93c5fd', { variant:'shield', scale:1.04 });
   }

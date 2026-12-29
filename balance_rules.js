@@ -48,15 +48,22 @@
 
   /* 高难副本怪物系数(乘在 DG_TIER_MON 之上)。
      战力收敛到装备/天赋/随从/巅峰后,原数值对应的约 5 倍杂项战力已不存在,因此按档下调。
-     1=英雄 4=史诗5人 2=团本 3=史诗团本 */
+     0=普通(升级途中) 1=英雄 4=史诗5人 2=团本 3=史诗团本 */
   const DUNGEON_TIER_TUNING = {
+    0: { hp:0.50, atk:0.42 },
     1: { hp:0.36, atk:0.38 },
     4: { hp:0.30, atk:0.30 },
     2: { hp:0.25, atk:0.25 },
     3: { hp:0.25, atk:0.26 },
   };
-  function dungeonTierTuning(tier) {
-    return DUNGEON_TIER_TUNING[tier] || { hp:1, atk:1 };
+  /* 强度超过 85 后怪物数值按此指数回收:否则敌人成长快于掉落,后期只靠装备追不上。 */
+  const DUNGEON_LATE_CURVE = 1.1;
+  function dungeonTierTuning(tier, power) {
+    const t = DUNGEON_TIER_TUNING[tier];
+    if (!t) return { hp:1, atk:1 };
+    // 满级后的强度回收;80 以前的团本则给练级角色留出缓坡
+    const late = power > 85 ? Math.pow(85 / power, DUNGEON_LATE_CURVE) : (tier === 2 && power < 82 ? Math.pow(power / 82, 5) : 1);
+    return { hp:t.hp * late, atk:t.atk * late };
   }
 
   /* 专精攻击系数:让 27 个专精的实战输出落在同一区间(坦克、治疗约为输出专精的七成)。
@@ -77,7 +84,24 @@
     return 1 + (k - 1) * Math.max(0, Math.min(1, ((lvl || 1) - 20) / 60));
   }
 
+  /* 推荐装等:用战士、法师、牧师三个专精实测"刚好能打赢"的装等后拟合,取三者里要求最高的。
+     改动副本倍率或后期曲线后需要重新测。 */
+  const REC_ILVL = { heroic:[3.4, -55], epic5:[3.6, -70], raid:[3, -20], epicRaid:[3.7, -40] };
+  function recommendedItemLevel(kind, power) {
+    const k = REC_ILVL[kind];
+    return k ? Math.round((k[0] * power + k[1]) / 5) * 5 : 0;
+  }
+  // 终局世界首领按等级分段,取不高于自身等级的最近一档
+  const WORLD_BOSS_REC_ILVL = [[85, 300], [88, 305], [90, 315], [91, 335], [93, 390], [96, 405], [102, 425], [104, 430]];
+  function worldBossRecommendedItemLevel(lvl) {
+    let out = 0;
+    for (const [l, ilvl] of WORLD_BOSS_REC_ILVL) if (lvl >= l) out = ilvl;
+    return out;
+  }
+
   const rules = Object.freeze({
+    recommendedItemLevel,
+    worldBossRecommendedItemLevel,
     SPEC_ATK_TUNING,
     specAtkTuning,
     DUNGEON_TIER_TUNING,

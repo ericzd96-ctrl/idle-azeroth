@@ -30,4 +30,17 @@ for (const [cls, t] of Object.entries(rules.SPEC_ATK_TUNING)) for (const [spec, 
 }
 assert.strictEqual(rules.specAtkTuning('mage', undefined, 80), 1);
 
+// 推荐装等随强度递增,且史诗团本的推荐不高于上一档掉落(强度低 2 点的史诗团本紫装)
+let prev = 0;
+for (let p = 82; p <= 153; p++) {
+  const need = rules.recommendedItemLevel('epicRaid', p);
+  assert.ok(need >= prev); prev = need;
+  assert.ok(need <= 3 * (p - 2) + 24 + 55 + 6, `强度 ${p} 的史诗团本推荐 ${need} 超过上一档掉落`);
+}
+assert.strictEqual(rules.recommendedItemLevel('', 60), 0);
+assert.ok(rules.worldBossRecommendedItemLevel(104) > rules.worldBossRecommendedItemLevel(85));
+// 普通副本与练级团本要留出余地,满级后强度回收
+assert.ok(rules.dungeonTierTuning(0, 40).atk < 0.6);
+assert.ok(rules.dungeonTierTuning(3, 150).hp < rules.dungeonTierTuning(3, 85).hp);
+
 console.log('Balance rule checks passed.');

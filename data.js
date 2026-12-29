@@ -6678,55 +6678,45 @@ const EPIC_RAID_SET_THEME = {
   curse_ulatek:{ tier:'T37', name:'乌拉泰克诅咒', short:'终咒' },
 };
 const RAID_PROGRESSION = {
-  mc:{ order:1, expansion:'经典旧世', epicIlvl:320 },
-  bwl:{ order:2, expansion:'经典旧世', epicIlvl:328 },
-  aq40:{ order:3, expansion:'经典旧世', epicIlvl:336 },
-  naxx:{ order:4, expansion:'经典旧世', epicIlvl:344 },
-  karazhan:{ order:5, expansion:'燃烧的远征', epicIlvl:352 },
-  ssc:{ order:6, expansion:'燃烧的远征', epicIlvl:360 },
-  tk:{ order:7, expansion:'燃烧的远征', epicIlvl:368 },
-  hyjal:{ order:8, expansion:'燃烧的远征', epicIlvl:376 },
-  bt:{ order:9, expansion:'燃烧的远征', epicIlvl:384 },
-  sunwell:{ order:10, expansion:'燃烧的远征', epicIlvl:392 },
-  ulduar:{ order:11, expansion:'巫妖王之怒', epicIlvl:400 },
-  icc:{ order:12, expansion:'巫妖王之怒', epicIlvl:408 },
-  ruby:{ order:13, expansion:'巫妖王之怒', epicIlvl:416 },
-  firelands:{ order:14, expansion:'大地的裂变', epicIlvl:424 },
-  dragonsoul:{ order:15, expansion:'大地的裂变', epicIlvl:432 },
-  throne:{ order:16, expansion:'熊猫人之谜', epicIlvl:440 },
-  soo:{ order:17, expansion:'熊猫人之谜', epicIlvl:448 },
-  hfc:{ order:18, expansion:'德拉诺之王', epicIlvl:456 },
-  nightmare:{ order:19, expansion:'军团再临', epicIlvl:464 },
-  nighthold:{ order:20, expansion:'军团再临', epicIlvl:472 },
-  tomb:{ order:21, expansion:'军团再临', epicIlvl:480 },
-  antorus:{ order:22, expansion:'军团再临', epicIlvl:488 },
-  uldir:{ order:23, expansion:'争霸艾泽拉斯', epicIlvl:496 },
-  eternalpalace:{ order:24, expansion:'争霸艾泽拉斯', epicIlvl:504 },
-  nyalotha:{ order:25, expansion:'争霸艾泽拉斯', epicIlvl:512 },
-  nathria:{ order:26, expansion:'暗影国度', epicIlvl:520 },
-  aberrus:{ order:27, expansion:'巨龙时代', epicIlvl:528 },
-  amirdrassil:{ order:28, expansion:'巨龙时代', epicIlvl:536 },
-  nerubar:{ order:29, expansion:'地心之战', epicIlvl:544 },
-  manaforge_omega:{ order:30, expansion:'地心之战', epicIlvl:552 },
-  shandorah_conclave:{ order:31, expansion:'地心之战', epicIlvl:560 },
-  voidrazor_sanctum:{ order:32, expansion:'地心之战', epicIlvl:568 },
-  sporefall:{ order:33, expansion:'午夜', epicIlvl:576 },
-  curse_ulatek:{ order:34, expansion:'午夜', epicIlvl:584 },
+  mc:{ order:1, expansion:'经典旧世' },
+  bwl:{ order:2, expansion:'经典旧世' },
+  aq40:{ order:3, expansion:'经典旧世' },
+  naxx:{ order:4, expansion:'经典旧世' },
+  karazhan:{ order:5, expansion:'燃烧的远征' },
+  ssc:{ order:6, expansion:'燃烧的远征' },
+  tk:{ order:7, expansion:'燃烧的远征' },
+  hyjal:{ order:8, expansion:'燃烧的远征' },
+  bt:{ order:9, expansion:'燃烧的远征' },
+  sunwell:{ order:10, expansion:'燃烧的远征' },
+  ulduar:{ order:11, expansion:'巫妖王之怒' },
+  icc:{ order:12, expansion:'巫妖王之怒' },
+  ruby:{ order:13, expansion:'巫妖王之怒' },
+  firelands:{ order:14, expansion:'大地的裂变' },
+  dragonsoul:{ order:15, expansion:'大地的裂变' },
+  throne:{ order:16, expansion:'熊猫人之谜' },
+  soo:{ order:17, expansion:'熊猫人之谜' },
+  hfc:{ order:18, expansion:'德拉诺之王' },
+  nightmare:{ order:19, expansion:'军团再临' },
+  nighthold:{ order:20, expansion:'军团再临' },
+  tomb:{ order:21, expansion:'军团再临' },
+  antorus:{ order:22, expansion:'军团再临' },
+  uldir:{ order:23, expansion:'争霸艾泽拉斯' },
+  eternalpalace:{ order:24, expansion:'争霸艾泽拉斯' },
+  nyalotha:{ order:25, expansion:'争霸艾泽拉斯' },
+  nathria:{ order:26, expansion:'暗影国度' },
+  aberrus:{ order:27, expansion:'巨龙时代' },
+  amirdrassil:{ order:28, expansion:'巨龙时代' },
+  nerubar:{ order:29, expansion:'地心之战' },
+  manaforge_omega:{ order:30, expansion:'地心之战' },
+  shandorah_conclave:{ order:31, expansion:'地心之战' },
+  voidrazor_sanctum:{ order:32, expansion:'地心之战' },
+  sporefall:{ order:33, expansion:'午夜' },
+  curse_ulatek:{ order:34, expansion:'午夜' },
 };
-const RAID_NORMAL_ILVL_BASE = 118;
-const RAID_NORMAL_ILVL_STEP = 6;
-const RAID_EPIC_ILVL_BASE = 320;
-const RAID_EPIC_ILVL_STEP = 8;
 const RAID_NORMAL_POWER_BASE = 67;
 const RAID_NORMAL_POWER_STEP = 1.8;
 const RAID_EPIC_POWER_BASE = 82;
 const RAID_EPIC_POWER_STEP = 2.15;
-function raidNormalIlvlForOrder(order) {
-  return Math.round(RAID_NORMAL_ILVL_BASE + Math.max(0, (order || 1) - 1) * RAID_NORMAL_ILVL_STEP);
-}
-function raidEpicIlvlForOrder(order) {
-  return Math.round(RAID_EPIC_ILVL_BASE + Math.max(0, (order || 1) - 1) * RAID_EPIC_ILVL_STEP);
-}
 function raidNormalPowerForOrder(order) {
   return Math.round(RAID_NORMAL_POWER_BASE + Math.max(0, (order || 1) - 1) * RAID_NORMAL_POWER_STEP);
 }
@@ -6881,21 +6871,15 @@ function raidProgression(baseKey) {
       order: 0,
       expansion: '未知资料片',
       tier: theme.tier,
-      normalIlvl: 140,
-      epicIlvl: 160,
       normalPowerLvl: 60,
       epicPowerLvl: 80,
     };
   }
-  const epicIlvl = raw.epicIlvlOverride || raw.epicIlvl || raidEpicIlvlForOrder(raw.order);
-  const normalIlvl = raw.normalIlvl || raidNormalIlvlForOrder(raw.order);
   return {
     key,
     order: raw.order,
     expansion: raw.expansion,
     tier: theme.tier,
-    normalIlvl,
-    epicIlvl,
     normalPowerLvl: raw.normalPowerLvl || raidNormalPowerForOrder(raw.order),
     epicPowerLvl: raw.epicPowerLvl || raidEpicPowerForOrder(raw.order),
   };
@@ -6941,16 +6925,12 @@ function raidBossIndexInfo(baseKey, bossName, bossIndex, bossCount) {
   const count = Number.isFinite(bossCount) && bossCount > 0 ? bossCount : Math.max(1, bosses.length);
   return { bossIndex: Math.max(0, idx), bossCount: count };
 }
-function raidDropIlvl(baseKey, rarityKey, epicMode, bossIndex, bossCount) {
+/* 团本掉落强度 = 副本强度,越靠后的首领略高;装等由 computeItemLevel 按真实属性推出 */
+function raidDropPower(baseKey, epicMode, bossIndex, bossCount) {
   const prog = raidProgression(baseKey);
-  const base = epicMode ? prog.epicIlvl : prog.normalIlvl;
+  const base = epicMode ? prog.epicPowerLvl : Math.max(getDungeonDef(baseKey)?.reqLvl || 1, prog.normalPowerLvl);
   const ratio = bossCount <= 1 ? 1 : Math.max(0, Math.min(1, bossIndex / (bossCount - 1)));
-  const bossBump = Math.round(ratio * 4);
-  const rarityBump = ({ common:-18, uncommon:-14, rare:-8, epic:0, legend:8 })[rarityKey || 'epic'] || 0;
-  return Math.max(1, Math.round(base + bossBump + rarityBump));
-}
-function raidDropPowerFromIlvl(ilvl) {
-  return Math.max(1, Math.round(ilvl / 3));
+  return base + Math.round(ratio * 2);
 }
 function raidEntryLevelForMode(baseKey, epicMode) {
   const base = getDungeonDef(baseKey);
@@ -6961,7 +6941,6 @@ function applyRaidLootProgression(item, baseKey, bossName, epicMode, bossIndex, 
   if (!item) return item;
   const info = raidBossIndexInfo(baseKey, bossName, bossIndex, bossCount);
   const prog = raidProgression(baseKey);
-  const ilvl = raidDropIlvl(baseKey, item.rarity, epicMode, info.bossIndex, info.bossCount);
   item.raidExpansion = prog.expansion;
   item.raidOrder = prog.order;
   item.raidTier = prog.tier;
@@ -6969,8 +6948,7 @@ function applyRaidLootProgression(item, baseKey, bossName, epicMode, bossIndex, 
   item.raidBossIndex = info.bossIndex;
   item.raidBossCount = info.bossCount;
   item.raidEpicMode = !!epicMode;
-  item.raidIlvl = ilvl;
-  item.rollPower = raidDropPowerFromIlvl(ilvl);
+  item.rollPower = raidDropPower(baseKey, epicMode, info.bossIndex, info.bossCount);
   const dg = getDungeonDef(epicMode ? epicRaidKey(baseKey) : baseKey) || getDungeonDef(baseKey);
   item.reqLvlOverride = Math.max(1, Math.floor(dg?.reqLvl || raidEntryLevelForMode(baseKey, epicMode)));
   return item;
@@ -6983,7 +6961,6 @@ function applyRaidProgressionToDungeon(dg) {
   dg.raidExpansion = prog.expansion;
   dg.raidOrder = prog.order;
   dg.raidTier = prog.tier;
-  dg.raidIlvl = epicMode ? prog.epicIlvl : prog.normalIlvl;
   dg.powerLvl = epicMode ? prog.epicPowerLvl : Math.max(dg.reqLvl || 1, prog.normalPowerLvl);
   dg.sortPower = prog.order * 10 + (epicMode ? 1 : 0);
   return dg;
@@ -7222,11 +7199,10 @@ function createEpicRaidCatalog() {
     clone.baseKey = base.key;
     clone.name = `${base.name}·史诗`;
     clone.reqLvl = raidEntryLevelForMode(base.key, true);
-    clone.desc = `${prog.expansion} · 史诗团本 · 开放等级 ${clone.reqLvl} · 推荐装等 ${prog.epicIlvl} · ${base.name} 的极限难度版本`;
+    clone.desc = `${prog.expansion} · 史诗团本 · 开放等级 ${clone.reqLvl} · ${base.name} 的极限难度版本`;
     clone.raidExpansion = prog.expansion;
     clone.raidOrder = prog.order;
     clone.raidTier = prog.tier;
-    clone.raidIlvl = prog.epicIlvl;
     clone.powerLvl = prog.epicPowerLvl;
     clone.sortPower = prog.order * 10 + 1;
     clone.cd = Math.max(base.cd || 0, 1500);

@@ -139,7 +139,7 @@ function tickBattle(now){
       // 奥术:每15秒给BOSS盾
       if (mod.arcane && mon.isBoss && now - (ms.lastArcane||0) > 15000) {
         ms.lastArcane = now;
-        mon._arcaneShield = (mon._arcaneShield||0) + Math.floor(mon.hpMax * 0.15);
+        addMonsterShield(mon, Math.floor(mon.hpMax * 0.15));
         showMonsterFloat(mon, '🔮盾', '#a78bfa');
         ms.affixHits = (ms.affixHits || 0) + 1;
       }
@@ -157,7 +157,7 @@ function tickBattle(now){
         for (const target of (state.currentMonsters || [])) {
           if (!target || target.hp <= 0) continue;
           const shield = Math.max(1, Math.floor(target.hpMax * (mod.monsterShieldPct || 0.03)));
-          target._arcaneShield = (target._arcaneShield || 0) + shield;
+          addMonsterShield(target, shield);
           syncMonsterShieldAura(target);
           showMonsterFloat(target, `${af.icon || '🔷'}盾`, '#93c5fd');
         }

@@ -335,7 +335,7 @@ function applyMonsterSupportSkill(mon, skill, now, opts){
   }
   if(skill.shieldPct){
     const shield = Math.max(1, Math.floor(mon.hpMax * skill.shieldPct));
-    mon._arcaneShield = (mon._arcaneShield || 0) + shield;
+    addMonsterShield(mon, shield);
     syncMonsterShieldAura(mon);
     showMonsterFloat(mon, '🛡️+' + shield, '#93c5fd', { variant:'shield', scale:1.04 });
     pulseMonsterEl(mon, 'shield', 260);
@@ -554,7 +554,7 @@ function applyWorldBossAssaultEffects(encounter, mon, now){
       for(const target of (state.currentMonsters || [])){
         if(!target || target.hp <= 0) continue;
         const shield = Math.max(1, Math.floor(target.hpMax * (mod.monsterShieldPct || 0.04)));
-        target._arcaneShield = (target._arcaneShield || 0) + shield;
+        addMonsterShield(target, shield);
         syncMonsterShieldAura(target);
         showMonsterFloat(target, `${assault.icon || '🔷'}盾`, '#93c5fd');
       }
@@ -597,7 +597,7 @@ function advanceWorldBossPressure(encounter, mon, now){
   mon.atk = Math.max(1, Math.floor(mon.atk * (1 + 0.020 * nightmareLevel)));
   mon.def = Math.max(1, Math.floor(mon.def * (1 + 0.014 * nightmareLevel)));
   const shield = Math.max(1, Math.floor(mon.hpMax * (0.018 + nightmareLevel * 0.008)));
-  mon._arcaneShield = (mon._arcaneShield || 0) + shield;
+  addMonsterShield(mon, shield);
   syncMonsterShieldAura(mon);
   const dmg = Math.max(1, Math.floor((state.hero.hpMax || 1) * (0.016 + nightmareLevel * 0.007)));
   applyHeroDamage(dmg, mon, { label:t=>'🔥-' + t, color:'#fb7185', now });
@@ -631,7 +631,7 @@ function applyDungeonTimerPressure(ds, mon, now){
     if(!target || target.hp <= 0) continue;
     target.atk = Math.floor(target.atk * 1.03);
     const shield = Math.max(1, Math.floor(target.hpMax * (0.015 + stack * 0.002)));
-    target._arcaneShield = (target._arcaneShield || 0) + shield;
+    addMonsterShield(target, shield);
     syncMonsterShieldAura(target);
     showMonsterFloat(target, `⏳压迫${stack}`, '#fb7185');
   }
@@ -664,7 +664,7 @@ function applyCouncilBossMechanics(now){
       state._councilCoordination[key] = now;
       for(const m of members){
         const shield = Math.max(1, Math.floor(m.hpMax * 0.025));
-        m._arcaneShield = (m._arcaneShield || 0) + shield;
+        addMonsterShield(m, shield);
         syncMonsterShieldAura(m);
         showMonsterFloat(m, '⚖️协同', '#facc15');
       }

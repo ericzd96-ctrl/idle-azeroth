@@ -582,7 +582,6 @@ function rerollItemFully(itemId) {
     raidBossIndex: it.raidBossIndex,
     raidBossCount: it.raidBossCount,
     raidEpicMode: it.raidEpicMode,
-    raidIlvl: it.raidIlvl,
     reqLvlOverride: it.reqLvlOverride,
     reqLvl: it.reqLvl,
     _baseName: it._baseName || it.name,

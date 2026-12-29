@@ -126,13 +126,12 @@ function dungeonLootIlvlText(dg) {
     if (!min || !max) return '';
     return `${dg.epic5 ? '史诗5人' : (dg.heroic ? '英雄首领' : '首领')}掉落装等 ${min}-${max}`;
   }
-  if (typeof raidDropIlvl !== 'function') return '';
   const baseKey = (typeof baseDungeonKey === 'function') ? baseDungeonKey(dg.key) : (dg.baseKey || dg.key);
   const bossCount = Math.max(1, (dg.bosses || []).length);
   const epicMode = !!dg.epicRaid;
   const minRarity = epicMode ? 'epic' : 'rare';
-  const min = raidDropIlvl(baseKey, minRarity, epicMode, 0, bossCount);
-  const max = raidDropIlvl(baseKey, 'legend', epicMode, Math.max(0, bossCount - 1), bossCount);
+  const at = (rarity, i) => computeItemLevel({ rarity, gearTier:gearTierForDungeon(dg.key), _rollPower:raidDropPower(baseKey, epicMode, i, bossCount) });
+  const min = at(minRarity, 0), max = at('legend', bossCount - 1);
   return `掉落装等 ${min}-${max}`;
 }
 const DUNGEON_SHARED_ART_KEYS = new Set([
@@ -330,7 +329,7 @@ function dungeonLootRowsHtml(dg, items) {
   return items.map(it => {
     const r = RARITY.find(x => x.key === it.rarity);
     // 用真实掉落公式生成典型属性,保证预览与实际一致
-    const sample = finishItem({ slot:it.slot, name:it.name, rarity:it.rarity, epicRaid:it.epicRaid, gearTier:tier, raidIlvl:it.raidIlvl, raidExpansion:it.raidExpansion, raidOrder:it.raidOrder, raidTier:it.raidTier, reqLvlOverride:it.reqLvlOverride }, it.slot, r, (it.rollPower > 0 ? it.rollPower : power), it.stats || {}, { noRandom:true });
+    const sample = finishItem({ slot:it.slot, name:it.name, rarity:it.rarity, epicRaid:it.epicRaid, gearTier:tier, raidExpansion:it.raidExpansion, raidOrder:it.raidOrder, raidTier:it.raidTier, reqLvlOverride:it.reqLvlOverride }, it.slot, r, (it.rollPower > 0 ? it.rollPower : power), it.stats || {}, { noRandom:true });
     const rate = Math.round((it.dropChance || weight(it) / total) * 100);
     return `<div class="dgi-loot"><span class="${r?.cls || ''}">${it.name}${itemEpicRaidBadge(it, true)}</span><b>${rate}%</b><small>${Object.entries(sample.stats || {}).map(([k, v]) => fmtMod(k, v)).join(' ')}</small></div>`;
   }).join('');
@@ -495,7 +494,7 @@ function renderDungeon() {
     const ilvlLine = recIlvl > 0
       ? `<div class="muted" style="font-size:11px;color:${reqIlvl > 0 && avgIlvl < reqIlvl ? '#fb7185' : '#f6c453'}">🎚️ ${reqIlvl > 0 ? '史诗团本准入' : '推荐装备'}: 平均装等 ${reqIlvl || recIlvl}+${avgIlvl ? ` · 当前 ${avgIlvl}` : ''}</div>`
       : '';
-    const raidProgressLine = dg.type === 'raid' && (dg.raidExpansion || dg.raidIlvl || powerText || lootIlvlText)
+    const raidProgressLine = dg.type === 'raid' && (dg.raidExpansion || powerText || lootIlvlText)
       ? ` · ${[dg.raidExpansion, powerText, lootIlvlText].filter(Boolean).join(' · ')}`
       : '';
     div.innerHTML = `

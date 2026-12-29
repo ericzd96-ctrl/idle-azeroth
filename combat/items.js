@@ -340,12 +340,8 @@ function rollItem(maxRarity,fromLvl,dungeonKey,bossName,opts){
     for(const p of lootPool){__r-=(p.dropWeight||RARITY.find(r=>r.key===p.rarity)?.weight||1);if(__r<=0){pick=p;break;}}
     let pickRarity=RARITY.find(r=>r.key===pick.rarity)||rarity;
     if(_minRank>=0&&lootRarityRank(pick.rarity)<_minRank)pickRarity=RARITY.find(r=>r.key===opts.minRarity)||pickRarity;   // 英雄本及以上:低于史诗的池内物品提升为史诗(保留主题名)
-    let poolRaidIlvl=pick.raidIlvl;
-    if(typeof poolRaidIlvl==='number'&&pickRarity.key!==pick.rarity&&typeof raidDropIlvl==='function'){
-      poolRaidIlvl=raidDropIlvl(pick.raidBaseKey||((typeof baseDungeonKey==='function')?baseDungeonKey(dungeonKey):dungeonKey),pickRarity.key,!!pick.raidEpicMode,pick.raidBossIndex||0,pick.raidBossCount||1);
-    }
-    const itemPower=(typeof poolRaidIlvl==='number'&&typeof raidDropPowerFromIlvl==='function')?raidDropPowerFromIlvl(poolRaidIlvl):((typeof pick.rollPower==='number'&&pick.rollPower>0)?pick.rollPower:power);
-    const poolItem={id:itemIdSeq++,slot:pick.slot||slotKey,name:pick.name,rarity:pickRarity.key,rarityName:pickRarity.name,cls:pickRarity.cls,bcls:pickRarity.bcls,stats:{},sell:0,epicRaid:!!pick.epicRaid,setKey:pick.setKey,setName:pick.setName,setEffects:pick.setEffects?JSON.parse(JSON.stringify(pick.setEffects)):undefined,setPieces:pick.setPieces,gearTier:gearTierForDungeon(dungeonKey),sourceDungeonKey:dungeonKey,sourceBossName:bossName,raidExpansion:pick.raidExpansion,raidOrder:pick.raidOrder,raidTier:pick.raidTier,raidBaseKey:pick.raidBaseKey,raidBossIndex:pick.raidBossIndex,raidBossCount:pick.raidBossCount,raidEpicMode:pick.raidEpicMode,raidIlvl:poolRaidIlvl,reqLvlOverride:pick.reqLvlOverride};
+    const itemPower=(pick.rollPower>0?pick.rollPower:power);
+    const poolItem={id:itemIdSeq++,slot:pick.slot||slotKey,name:pick.name,rarity:pickRarity.key,rarityName:pickRarity.name,cls:pickRarity.cls,bcls:pickRarity.bcls,stats:{},sell:0,epicRaid:!!pick.epicRaid,setKey:pick.setKey,setName:pick.setName,setEffects:pick.setEffects?JSON.parse(JSON.stringify(pick.setEffects)):undefined,setPieces:pick.setPieces,gearTier:gearTierForDungeon(dungeonKey),sourceDungeonKey:dungeonKey,sourceBossName:bossName,raidExpansion:pick.raidExpansion,raidOrder:pick.raidOrder,raidTier:pick.raidTier,raidBaseKey:pick.raidBaseKey,raidBossIndex:pick.raidBossIndex,raidBossCount:pick.raidBossCount,raidEpicMode:pick.raidEpicMode,reqLvlOverride:pick.reqLvlOverride};
     return finishItem(poolItem,pick.slot||slotKey,pickRarity,itemPower,pick.stats||{},opts);
   }}
   const item={id:itemIdSeq++,slot:slotKey,name:genName(slotKey,rarity),rarity:rarity.key,rarityName:rarity.name,cls:rarity.cls,bcls:rarity.bcls,stats:{},sell:0,gearTier:dungeonKey?gearTierForDungeon(dungeonKey):0,sourceDungeonKey:dungeonKey||undefined};
@@ -363,7 +359,6 @@ function rollItemOfRarity(rarityKey,fromLvl){
    与 finishItem 实际属性缩放(power×rarity.mult×_tierMult)同序——品质越高、副本梯队越高,装等越高。 */
 function computeItemLevel(item){
   if(!item) return 0;
-  if(typeof item.raidIlvl==='number'&&item.raidIlvl>0) return Math.max(1,Math.round(item.raidIlvl));
   let power=(typeof item._rollPower==='number'&&item._rollPower>0)?item._rollPower:0;
   if(!power) power=item.reqLvl?Math.round(item.reqLvl/0.9):1;   // 老存档无 _rollPower 时由 reqLvl 反推
   const rk=item.rarity||'common';

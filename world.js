@@ -48,14 +48,8 @@ function contentReqLabel(req) {
 function dungeonRecommendedItemLevel(dg) {
   if (!dg) return 0;
   const power = (typeof dg.powerLvl === 'number' && dg.powerLvl > 0) ? dg.powerLvl : (dg.reqLvl || 1);
-  if (dg.epicRaid) {
-    const ilvl = (typeof dg.raidIlvl === 'number' && dg.raidIlvl > 0) ? dg.raidIlvl : 320;
-    return Math.max(285, Math.round(ilvl - 35));
-  }
-  if (dg.epic5) return Math.max(240, Math.round(power * 3 + 28));
-  if (dg.heroic) return Math.max(205, Math.round(power * 3 + 8));
-  if (dg.type === 'raid' && typeof dg.raidIlvl === 'number') return Math.max(1, Math.round(dg.raidIlvl - 8));
-  return 0;
+  const kind = dg.epicRaid ? 'epicRaid' : dg.epic5 ? 'epic5' : dg.heroic ? 'heroic' : dg.type === 'raid' && dg.powerLvl > 0 ? 'raid' : '';
+  return GameBalanceRules.recommendedItemLevel(kind, power);
 }
 
 function dungeonRequiredItemLevel(dg) {

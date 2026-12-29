@@ -90,6 +90,9 @@ const WORLD_BOSSES = [
 for (const wb of WORLD_BOSSES) {
   const profile = (typeof WORLD_BOSS_SKILLSETS === 'object' && WORLD_BOSS_SKILLSETS[wb.key]) || null;
   if (profile) Object.assign(wb, profile);
+  // 减伤、闪避、吸血封顶:三者叠高后伤害会被全部抵消或吸回,看起来就是"打不动"
+  const p = wb.passive;
+  if (p) for (const [k, cap] of [['dmgReduction', 0.5], ['dodgeChance', 0.18], ['leech', 0.08]]) if (p[k] > cap) p[k] = cap;
 }
 const WBOSS_CD_HOURS = 8;
 const LEGEND_EXCHANGE_HONOR = 15000;   // 合成 1 件当前等级橙装
@@ -187,6 +190,7 @@ function worldBossAccessLevel() {
 function worldBossMeetsReq(wb) {
   return worldBossAccessLevel() >= worldBossMinLevel(wb);
 }
+function worldBossRecIlvl(wb) { return GameBalanceRules.worldBossRecommendedItemLevel(wb?.lvl || 1); }
 function worldBossReqLabel(wb) {
   if (typeof contentReqLabel === 'function') return contentReqLabel(worldBossMinLevel(wb));
   return `Lv.${worldBossMinLevel(wb)}`;
@@ -299,8 +303,8 @@ function currentXpGate() {
 }
 
 // 世界Boss强度系数:守关Boss轻度增强;终局Boss必须高于同级史诗团本尾王。
-const WORLD_BOSS_STAGE_HP_BUFF = 2.55;
-const WORLD_BOSS_STAGE_ATK_BUFF = 1.20;
+const WORLD_BOSS_STAGE_HP_BUFF = 1.8;
+const WORLD_BOSS_STAGE_ATK_BUFF = 0.65;
 const WORLD_BOSS_STAGE_DEF_BUFF = 1.08;
 const WORLD_BOSS_APEX_HP_BUFF = 5.0;    // 战力收敛到四个来源后由 10.2 下调
 const WORLD_BOSS_APEX_ATK_BUFF = 0.6;
@@ -320,8 +324,10 @@ function buildWorldBossMonsterData(wb) {
   const hpBase = apex ? (100 + boss.lvl * boss.lvl * 8.8) : (100 + boss.lvl * boss.lvl * 6.0);
   const atkBase = apex ? (12 + boss.lvl * 3.7 + Math.pow(boss.lvl || 1, 1.16) * 1.35) : (8 + boss.lvl * 3.0);
   const defBase = apex ? (4 + boss.lvl * 1.7) : (3 + boss.lvl * 1.3);
-  const baseHp = Math.floor(hpBase * (boss.hpMul || 1) * hpBuff * levelCurve * (contract.hp || 1));
-  const baseAtk = Math.floor(atkBase * (boss.atkMul || 1) * atkBuff * (apex ? levelCurve : 1) * (contract.atk || 1));
+  // 85 级以后压平成长,避免后期首领只涨数值、装备追不上
+  const late = apex ? Math.min(1, 85 / (boss.lvl || 85)) : 1;
+  const baseHp = Math.floor(Math.pow(late, 5) * hpBase * (boss.hpMul || 1) * hpBuff * levelCurve * (contract.hp || 1));
+  const baseAtk = Math.floor(Math.pow(late, 3) * atkBase * (boss.atkMul || 1) * atkBuff * (apex ? levelCurve : 1) * (contract.atk || 1));
   const def = Math.floor(defBase * (boss.defMul || 1) * defBuff * (contract.def || 1));
   const supportCount = (boss.supportCount || 4) + (encounter?.contractLevel || 0);
   return {
@@ -838,7 +844,7 @@ function renderWorldBossSub() {
       <div class="wb-main">
         <div class="wb-name wb-name-tip" data-wb-key="${wb.key}" style="color:${wb.color};cursor:help">${wb.emoji} ${wb.name} <span class="muted" style="font-size:10px">Lv.${wb.lvl}</span></div>
         <div class="muted" style="font-size:11px">${wb.desc}</div>
-        <div class="muted" style="font-size:10px;margin-top:2px">${accessText} · 奖励: ${renderRewardLine(wb)}</div>
+        <div class="muted" style="font-size:10px;margin-top:2px">${accessText} · <span class="${averageEquippedItemLevel() < worldBossRecIlvl(wb) ? 'neg' : 'pos'}">推荐装等 ${worldBossRecIlvl(wb)}(当前 ${Math.floor(averageEquippedItemLevel())})</span> · 奖励: ${renderRewardLine(wb)}</div>
         ${renderNightmareLine(wb)}
         ${contractLine}
       </div>

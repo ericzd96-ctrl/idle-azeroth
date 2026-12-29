@@ -17,6 +17,13 @@ function monArmor(mon){
   return def;
 }
 /* 英雄视角的目标有效护甲(含"破甲"天赋:无视部分护甲) */
+/* 怪物护盾统一入口:总量不超过最大生命的 15%,12 秒内只能获得一次,避免护盾比血条还厚 */
+function addMonsterShield(mon, amount){
+  const now = Date.now();
+  if(!mon || !(amount > 0) || (mon._shieldReadyAt || 0) > now) return;
+  mon._shieldReadyAt = now + 12000;
+  mon._arcaneShield = Math.min(Math.floor(mon.hpMax * 0.15), (mon._arcaneShield || 0) + amount);
+}
 function heroTargetDef(mon){ return Math.floor(monArmor(mon)*(1-(state.hero.armorPen||0)/100)); }
 function currentMythicPressure(){
   if(state.mode !== 'mythic') return 0;
