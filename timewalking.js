@@ -234,10 +234,6 @@ function timewalkingLootContextKey(targetKey, era) {
   return map[targetKey] || targetKey || era?.lootFallback || 'aq40';
 }
 
-function timewalkingBrokerActive() {
-  return !!account?.market?.routes?.invested?.timewalking_broker;
-}
-
 function createTimewalkingMissions(weekId) {
   const week = typeof weekId === 'number' ? weekId : timewalkingWeekId();
   const era = activeTimewalkingEra(week);
@@ -726,12 +722,11 @@ function timewalkingDungeonDistortionAffixes(dg) {
 function grantTimewalkingReward(r, targetKey, bossName, options) {
   if (!r) return null;
   const tw = ensureTimewalkingState();
-  const broker = timewalkingBrokerActive();
   const distortion = timewalkingDistortionRewardProfile();
-  if (r.gold) state.gold += Math.floor((broker ? 1.1 : 1) * r.gold * (1 + (distortion.goldPct || 0)));
-  if (r.gem) state.gem += Math.ceil((broker ? 1.1 : 1) * r.gem * (1 + (distortion.gemPct || 0)));
-  if (r.honor) state.honor += Math.floor((broker ? 1.08 : 1) * r.honor * (1 + (distortion.honorPct || 0))) + (r.points ? (distortion.honorFlat || 0) : 0);
-  if (r.essence) state.essence = (state.essence || 0) + Math.floor((broker ? 1.1 : 1) * r.essence * (1 + (distortion.essencePct || 0)));
+  if (r.gold) state.gold += Math.floor(r.gold * (1 + (distortion.goldPct || 0)));
+  if (r.gem) state.gem += Math.ceil(r.gem * (1 + (distortion.gemPct || 0)));
+  if (r.honor) state.honor += Math.floor(r.honor * (1 + (distortion.honorPct || 0))) + (r.points ? (distortion.honorFlat || 0) : 0);
+  if (r.essence) state.essence = (state.essence || 0) + Math.floor(r.essence * (1 + (distortion.essencePct || 0)));
   if (r.points) tw.totalBadges += r.points;   // 漫游功绩:只用于成就进度,不可消费
   if (r.title && typeof unlockTitle === 'function') unlockTitle(r.title);
   let item = null;
@@ -739,7 +734,7 @@ function grantTimewalkingReward(r, targetKey, bossName, options) {
     const era = timewalkingEra();
     const lootKey = timewalkingLootContextKey(targetKey, era);
     const dg = (typeof DUNGEONS !== 'undefined' ? DUNGEONS : []).find(x => x.key === lootKey);
-    const power = dg ? ((dg.powerLvl || dg.reqLvl || 75) + (broker ? 2 : 0) + (distortion.lootPower || 0)) : 80;
+    const power = dg ? ((dg.powerLvl || dg.reqLvl || 75) + (distortion.lootPower || 0)) : 80;
     const canLegend = !!options?.legendary || ((distortion.legendaryChance || 0) > 0 && Math.random() < distortion.legendaryChance);
     const maxRarity = canLegend ? 'legend' : (dg?.type === 'raid' ? 'legend' : 'epic');
     const minRarity = dg?.type === 'raid' ? 'epic' : 'rare';
@@ -749,7 +744,7 @@ function grantTimewalkingReward(r, targetKey, bossName, options) {
       if (typeof eventsOnItemGet === 'function') eventsOnItemGet(item);
       if (item.rarity === 'legend' && typeof progressionOnLegendary === 'function') progressionOnLegendary();
     }
-    if ((broker || (distortion.dropPct || 0) > 0) && typeof rollItem === 'function' && Math.random() < Math.min(0.55, (broker ? 0.25 : 0) + (distortion.dropPct || 0))) {
+    if ((distortion.dropPct || 0) > 0 && typeof rollItem === 'function' && Math.random() < Math.min(0.55, distortion.dropPct || 0)) {
       const extra = rollItem('epic', Math.max(70, power - 1), lootKey, bossName || timewalkingDungeonFinalBoss(lootKey), { minRarity:'rare' });
       if (extra) {
         addToInventory(extra);
@@ -851,7 +846,7 @@ function exchangeTimewalkingCache() {
   const era = timewalkingEra();
   const targetKey = tw.missions.find(m => m.type === 'raidKey')?.key || era.lootFallback;
   const reward = { gold:240000, gem:36, honor:1800, essence:46 };
-  const item = grantTimewalkingReward(reward, targetKey, timewalkingDungeonFinalBoss(targetKey), { legendary:Math.random() < (timewalkingBrokerActive() ? 0.28 : 0.16) });
+  const item = grantTimewalkingReward(reward, targetKey, timewalkingDungeonFinalBoss(targetKey), { legendary:Math.random() < 0.16 });
   timewalkingRecordThreat();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
   if (typeof markDirty === 'function') markDirty('events', 'hero', 'inventory', 'progression');
@@ -867,7 +862,6 @@ function renderTimewalkingSub() {
   const claimed = Object.keys(tw.claimed || {}).length;
   const ready = tw.missions.filter(m => !tw.claimed[m.id] && (m.progress || 0) >= (m.goal || 1)).length;
   const allDone = tw.missions.every(m => (m.progress || 0) >= (m.goal || 1));
-  const broker = timewalkingBrokerActive();
   const researchTotal = timewalkingResearchTotal();
   const collectionTotal = timewalkingCollectionCount();
   const metaTotal = timewalkingMetaClaimCount();
@@ -967,7 +961,7 @@ function renderTimewalkingSub() {
   return `<div class="timewalking-panel">
     <div class="timewalking-hero" style="background-image:linear-gradient(90deg, rgba(8,12,24,.92), rgba(8,12,24,.56)), url('${heroBanner}')">
       <div class="timewalking-title">${era.icon} ${era.name}</div>
-      <div class="timewalking-text">周重置 ${fmtCd(left)} · 已领取 <b>${claimed}/${TIMEWALKING_MISSION_COUNT}</b> 条路线 · 可领取 <b style="color:var(--legend)">${ready}</b> 条 · 时序压力 <b>${threat}</b>${broker ? ' · 掮客加成已启用' : ''}</div>
+      <div class="timewalking-text">周重置 ${fmtCd(left)} · 已领取 <b>${claimed}/${TIMEWALKING_MISSION_COUNT}</b> 条路线 · 可领取 <b style="color:var(--legend)">${ready}</b> 条 · 时序压力 <b>${threat}</b></div>
     </div>
     <div class="timewalking-wallet">
       <span>荣誉 <b>${fmt(state.honor || 0)}</b></span>

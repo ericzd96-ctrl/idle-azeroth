@@ -135,7 +135,6 @@ function upgradeStrongholdBuilding(key) {
   if (typeof recomputeStats === 'function') recomputeStats();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
   if (typeof renderStronghold === 'function') renderStronghold();
-  if (typeof renderHeader === 'function') renderHeader();
   if (typeof markDirty === 'function') markDirty('hero', 'progression', 'stronghold');
   if (typeof saveState === 'function') saveState();
   log(`🏰 ${building.name} 升到 ${nextLevel} 级，${strongholdEffectText(building, nextLevel)}`, 'legend');

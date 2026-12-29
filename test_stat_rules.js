@@ -9,8 +9,8 @@ const ctx = { console: { log() {}, warn() {}, error() {} }, setInterval() {}, se
   localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: el(), addEventListener() {}, performance: { now: () => 0 } };
 ctx.window = ctx; vm.createContext(ctx);
 const html = fs.readFileSync('index.html', 'utf8');
-for (const [, f] of html.matchAll(/<script src="([\w]+\.js)/g)) {
-  if (f === 'render.js' || f === 'main.js') continue;
+for (const [, f] of html.matchAll(/<script src="([\w/]+\.js)/g)) {
+  if (f.startsWith("render/") || f === "main.js") continue;
   vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
 }
 const run = code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, ctx));
@@ -21,7 +21,6 @@ check('编年史', run('CHRONICLE_CHAPTERS.map(c=>c.reward&&c.reward.stat||null)
 check('职业委托', run('CLASS_ORDER_MISSION_TEMPLATES.map(m=>m.reward.stat||null)'));
 check('坐骑', run('MOUNTS.map(m=>m.mod).concat(MOUNT_MILESTONES.map(m=>m.mod))'));
 check('竞技场', run('ARENA_TIERS.map(t=>t.mod).concat(ARENA_VENDOR.map(i=>({[i.stat]:1})))'));
-check('公会', run('GUILD_TECHS.concat(GUILD_MEMBERS).map(t=>t.mod)'));
 check('营地', run('STRONGHOLD_BUILDINGS.map(b=>b.mod)'));
 check('觉醒', run('ASCEND_MILESTONES.map(m=>m.mod)'));
 check('专业', run('LIFE_RECIPES.map(r=>r.buffMod||null)'));

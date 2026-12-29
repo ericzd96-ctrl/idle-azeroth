@@ -78,10 +78,6 @@ function collectNextGoals() {
   if (typeof paragonHasPoints === 'function' && paragonHasPoints())
     goals.push({ prio: 78, icon: '🌟', text: `有 ${state.paragon.points} 点巅峰点未分配,去强化角色`, tab: 'paragon' });
 
-  // 黑市有可买
-  if (typeof marketHasAffordableDeal === 'function' && marketHasAffordableDeal())
-    goals.push({ prio: 50, icon: '🛒', text: '黑市有买得起的商品,消化盈余货币', tab: 'market' });
-
   // 可觉醒
   if (lvl >= ((typeof ASCEND_LEVEL_REQ === 'number') ? ASCEND_LEVEL_REQ : 80)) {
     const cost = (typeof ascendCost === 'function' && typeof account !== 'undefined') ? ascendCost(account.ascendCount || 0) : Infinity;

@@ -81,11 +81,6 @@ function accountChronicleClaimedCount() {
     ? chronicleClaimedCount()
     : Object.keys(accEns().chronicles?.claimed || {}).length;
 }
-function accountTradeRouteInvestedCount() {
-  return typeof tradeRouteInvestedCount === 'function'
-    ? tradeRouteInvestedCount()
-    : Object.keys(accEns().market?.routes?.invested || {}).length;
-}
 function accountWorldInvasionClaimedCount() {
   return typeof invasionCompletedCount === 'function'
     ? invasionCompletedCount()
@@ -95,10 +90,6 @@ function accountStrongholdUpgradeCount() {
   if (typeof strongholdTotalUpgrades === 'function') return strongholdTotalUpgrades();
   const buildings = accEns().stronghold?.buildings || {};
   return Object.values(buildings).reduce((sum, lvl) => sum + (lvl || 0), 0);
-}
-function accountAstrologyNodeCount() {
-  if (typeof astrologyUnlockedCount === 'function') return astrologyUnlockedCount();
-  return Object.keys(accEns().astrology?.unlocked || {}).length;
 }
 function accountTimewalkingBadgeTotal() {
   return accEns().timewalking?.totalBadges || 0;
@@ -375,13 +366,6 @@ const ACHIEVEMENTS = [
   { key:'chronicle36', name:'群星编年官', cat:'编年史', icon:'👑',
     cond:()=>({cur:accountChronicleClaimedCount(),goal:36}), reward:{gold:1800000,gem:1000,honor:18000,title:'群星编年官',stat:{atkPct:8,hpPct:8,defPct:5,mastery:20,dropMult:18}} },
 
-  // 贸易航线
-  { key:'trade_route4', name:'贸易承包人', cat:'贸易', icon:'🧾',
-    cond:()=>({cur:accountTradeRouteInvestedCount(),goal:4}), reward:{gold:260000,gem:180,honor:2600,stat:{goldMult:4}} },
-  { key:'trade_route8', name:'大陆贸易官', cat:'贸易', icon:'🛒',
-    cond:()=>({cur:accountTradeRouteInvestedCount(),goal:8}), reward:{gold:760000,gem:420,honor:7600,title:'大陆贸易官',stat:{goldMult:8,dropMult:6,mastery:8}} },
-  { key:'trade_route12', name:'群星贸易亲王', cat:'贸易', icon:'🌌',
-    cond:()=>({cur:accountTradeRouteInvestedCount(),goal:12}), reward:{gold:1800000,gem:1000,honor:18000,title:'群星贸易亲王',stat:{goldMult:16,dropMult:12,mastery:16}} },
 
   // 世界入侵
   { key:'invasion5', name:'前线压制者', cat:'世界入侵', icon:'🛡️',
@@ -399,13 +383,6 @@ const ACHIEVEMENTS = [
   { key:'stronghold50', name:'王城缔造者', cat:'营地', icon:'👑',
     cond:()=>({cur:accountStrongholdUpgradeCount(),goal:25}), reward:{gold:2600000,gem:1500,honor:26000,title:'王城缔造者',stat:{atkPct:10,hpPct:10,defPct:6,mastery:24,dropMult:18,goldMult:18}} },
 
-  // 占星命盘
-  { key:'astro12', name:'初识星图', cat:'占星', icon:'✨',
-    cond:()=>({cur:accountAstrologyNodeCount(),goal:12}), reward:{gold:420000,gem:260,honor:4200,stat:{mastery:6,xpMult:4}} },
-  { key:'astro30', name:'群星测绘师', cat:'占星', icon:'🔭',
-    cond:()=>({cur:accountAstrologyNodeCount(),goal:30}), reward:{gold:1400000,gem:820,honor:14000,title:'群星测绘师',stat:{atkPct:5,hpPct:5,mastery:14,dropMult:10}} },
-  { key:'astro48', name:'天命观测者', cat:'占星', icon:'🌌',
-    cond:()=>({cur:accountAstrologyNodeCount(),goal:48}), reward:{gold:3200000,gem:1800,honor:32000,title:'天命观测者',stat:{atkPct:10,hpPct:10,defPct:6,mastery:28,xpMult:16,goldMult:16,dropMult:16}} },
 
   // 时光漫游
   { key:'timewalking_badges40', name:'时光商栈常客', cat:'时光漫游', icon:'🏅',

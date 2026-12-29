@@ -1022,15 +1022,7 @@
     if (!state?.hero) return;
     // 套装属性加成
     const mod = collectSetBonusMod();
-    // 幻象挑战能力加成
-    let rlMod = {};
-    if (typeof globalThis.collectRoguelikeMod === 'function') {
-      rlMod = globalThis.collectRoguelikeMod();
-    }
-    // 合并
-    const allMod = {};
-    for (const [k, v] of Object.entries(mod)) allMod[k] = (allMod[k] || 0) + v;
-    for (const [k, v] of Object.entries(rlMod)) allMod[k] = (allMod[k] || 0) + v;
+    const allMod = mod;
     const src = {};
     const applyPct = (field, pct, srcKey) => {
       if (!pct) return;
@@ -1064,7 +1056,7 @@
     }
     // 来源标注
     if (!state._statSources) state._statSources = {};
-    if (Object.keys(src).length) state._statSources['套装+幻象'] = src;
+    if (Object.keys(src).length) state._statSources['套装'] = src;
     if (!state._statSources._total) state._statSources._total = {};
     for (const [k, v] of Object.entries(src)) state._statSources._total[k] = (state._statSources._total[k] || 0) + v;
   };

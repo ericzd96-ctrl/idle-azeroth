@@ -529,9 +529,7 @@ function setupDelegation() {
       document.querySelectorAll('#tab-dungeon > .sub-tabs .sub-tab').forEach(x => x.classList.toggle('active', x.dataset.dgsub === key));
       $('dungeon-sub-dungeon').style.display = key === 'dungeon' ? '' : 'none';
       $('dungeon-sub-tower').style.display = key === 'tower' ? '' : 'none';
-      $('dungeon-sub-roguelike').style.display = key === 'roguelike' ? '' : 'none';
       if (key === 'tower' && typeof renderTowerPanel === 'function') renderTowerPanel();
-      if (key === 'roguelike' && typeof renderRoguelikePanel === 'function') renderRoguelikePanel();
       return;
     }
     const diffBtn = e.target.closest('button[data-action="dgdiff"]');
@@ -606,43 +604,6 @@ function setupDelegation() {
       else if (act === 'towerBuy')       { towerBuy(btn.dataset.key); renderTowerPanel(); }
     });
   }
-  // 幻象挑战 事件代理
-  const roguelikeRoot = $('roguelike-panel');
-  if (roguelikeRoot) {
-    roguelikeRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const act = btn.dataset.action;
-      if (act === 'enterRoguelike') { if(typeof enterRoguelike==='function') enterRoguelike(); }
-      else if (act === 'leaveRoguelike') {
-        if (!confirm('确定放弃幻象挑战?(已得幻象币保留)')) return;
-        if(typeof leaveRoguelike==='function') leaveRoguelike();
-      }
-      else if (act === 'roguelikeShrineBuy') { if(typeof roguelikeShrineBuy==='function') roguelikeShrineBuy(btn.dataset.key); }
-    });
-  }
-  // Roguelike 子标签切换
-  $('dungeon-sub-roguelike').addEventListener('click', e => {
-    const tab = e.target.closest('[data-roguesub]');
-    if (!tab) return;
-    roguelikeSubTab = tab.dataset.roguesub;
-    if (typeof renderRoguelikePanel === 'function') renderRoguelikePanel();
-  });
-  // Roguelike 能力选择卡片点击
-  const rlModal = $('roguelike-choice-modal');
-  if (rlModal) {
-    rlModal.addEventListener('click', e => {
-      e.preventDefault();
-      const card = e.target.closest('.roguelike-card');
-      if (card && card.dataset.choice != null) {
-        e.stopPropagation();
-        if (typeof roguelikeSelectAbility === 'function') roguelikeSelectAbility(parseInt(card.dataset.choice));
-        return;
-      }
-      e.stopPropagation();
-    });
-  }
-
   // 商店
   $('shop-list').addEventListener('click', e => {
     const btn = e.target.closest('button[data-action]');
@@ -920,11 +881,6 @@ function setupMainButtons() {
       log('🚪 撤离 无尽塔', 'info');
       leaveTower();
       markDirty('dungeon');
-    } else if (state.mode === 'roguelike') {
-      if (!confirm('确定放弃幻象挑战?(已得幻象币保留)')) return;
-      log('🚪 撤离 幻象挑战', 'info');
-      if (typeof leaveRoguelike === 'function') leaveRoguelike();
-      markDirty('dungeon');
     } else if (state.mode === 'worldboss') {
       if (!confirm('撤离世界Boss战?(CD不重置,可重打)')) return;
       log('🚪 撤离 世界Boss 战', 'info');
@@ -1037,11 +993,8 @@ function setupMainButtons() {
       if(t.dataset.tab==='artifact'&&typeof renderArtifact==='function') renderArtifact();
       if(t.dataset.tab==='arena'&&typeof renderArena==='function') renderArena();
       if(t.dataset.tab==='stronghold'&&typeof renderStronghold==='function') renderStronghold();
-      if(t.dataset.tab==='astrology'&&typeof renderAstrology==='function') renderAstrology();
-      if(t.dataset.tab==='market'&&typeof renderMarket==='function') renderMarket();
       if(t.dataset.tab==='quests'&&typeof renderQuests==='function') renderQuests();
       if(t.dataset.tab==='paragon'&&typeof renderParagon==='function') renderParagon();
-      if(t.dataset.tab==='leaderboard'&&typeof renderLeaderboard==='function') renderLeaderboard();
       if(t.dataset.tab==='talent'&&typeof renderTalents==='function') renderTalents();
       if (isMobileLayout()) setMobilePanelOpen(true);
     });
@@ -1057,31 +1010,6 @@ function setupMainButtons() {
       if (btn.dataset.action === 'strongholdUpgrade' && typeof upgradeStrongholdBuilding === 'function') {
         upgradeStrongholdBuilding(btn.dataset.key);
       }
-    });
-  }
-
-  // 占星命盘 事件代理
-  const astrologyRoot = $('tab-astrology');
-  if (astrologyRoot) {
-    astrologyRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      if (btn.dataset.action === 'astroObserve' && typeof claimAstrologyStardust === 'function') {
-        claimAstrologyStardust();
-      } else if (btn.dataset.action === 'astroUnlock' && typeof unlockAstrologyNode === 'function') {
-        unlockAstrologyNode(btn.dataset.constellation, btn.dataset.idx);
-      }
-    });
-  }
-
-  // 黑市 事件代理
-  const marketRoot = $('tab-market');
-  if (marketRoot) {
-    marketRoot.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      if (btn.dataset.action === 'marketBuy' && typeof buyMarketDeal === 'function') buyMarketDeal(btn.dataset.key);
-      else if (btn.dataset.action === 'tradeInvest' && typeof investTradeRoute === 'function') investTradeRoute(btn.dataset.key);
     });
   }
 
@@ -1407,7 +1335,6 @@ function setupCharListEvents() {
 
 /* ---------- 启动 ---------- */
 function boot() {
-  applyFeatureFlags();
   applyResponsiveLayout();
   if (typeof applyCombatFxPreference === 'function') applyCombatFxPreference();
   setupDelegation();

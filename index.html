@@ -190,12 +190,8 @@
       </button>
       <button type="button" class="tab" data-tab="progression" data-unlock="5" title="成就 · 5级解锁" aria-label="成就"><span data-ui-icon="progression" data-ui-size="sm"></span><span class="tab-label">成就</span></button>
       <button type="button" class="tab" data-tab="events" data-unlock="10" title="活动 · 10级解锁" aria-label="活动"><span data-ui-icon="events" data-ui-size="sm"></span><span class="tab-label">活动</span></button>
-      <button type="button" class="tab" data-tab="guild" data-unlock="20" title="公会 · 20级解锁" aria-label="公会">🏰<span class="tab-label">公会</span></button>
       <button type="button" class="tab" data-tab="stronghold" data-unlock="20" title="营地 · 20级解锁" aria-label="营地">🏕️<span class="tab-label">建设</span></button>
-      <button type="button" class="tab" data-tab="astrology" data-unlock="40" title="占星命盘 · 40级解锁" aria-label="占星命盘">✨<span class="tab-label">占星</span></button>
-      <button type="button" class="tab" data-tab="market" data-unlock="15" title="轮换黑市 · 15级解锁" aria-label="轮换黑市">🛒<span class="tab-label">黑市</span></button>
       <button type="button" class="tab" data-tab="quests" data-unlock="3" title="任务板 · 3级解锁" aria-label="任务板">📋<span class="tab-label">任务</span></button>
-      <button type="button" class="tab" data-tab="leaderboard" data-unlock="20" title="天梯排行榜 · 20级解锁" aria-label="天梯排行榜">🏆<span class="tab-label">天梯</span></button>
       <button type="button" class="tab" data-tab="ascend" data-unlock="80" title="觉醒 · 80级解锁" aria-label="觉醒"><span data-ui-icon="ascend" data-ui-size="sm"></span><span class="tab-label">觉醒</span></button>
       <button type="button" class="tab" data-tab="paragon" data-unlock="80" title="巅峰系统 · 80级解锁" aria-label="巅峰系统">🌟<span class="tab-label">巅峰</span></button>
     </div>
@@ -295,7 +291,6 @@
       <div class="sub-tabs">
         <span class="sub-tab active" data-dgsub="dungeon"><span data-ui-icon="dungeon" data-ui-size="xs"></span>副本</span>
         <span class="sub-tab" data-dgsub="tower"><span data-ui-icon="towercoin" data-ui-size="xs"></span>无尽塔</span>
-        <span class="sub-tab" data-dgsub="roguelike">🌌 幻象</span>
       </div>
       <div id="dungeon-sub-dungeon">
         <div id="dungeon-sheet-tabs"></div>
@@ -315,9 +310,6 @@
       <div id="dungeon-sub-tower" style="display:none">
         <div id="tower-panel"></div>
       </div>
-      <div id="dungeon-sub-roguelike" style="display:none">
-        <div id="roguelike-panel"></div>
-      </div>
     </div>
 
     <div class="tab-panel" id="tab-arena"></div>
@@ -334,17 +326,9 @@
       <div class="muted" style="margin-bottom:6px">世界首领 / 日常 / 赛季</div>
     </div>
 
-    <div class="tab-panel" id="tab-guild"></div>
-
     <div class="tab-panel" id="tab-stronghold"></div>
 
-    <div class="tab-panel" id="tab-astrology"></div>
-
-    <div class="tab-panel" id="tab-market"></div>
-
     <div class="tab-panel" id="tab-quests"></div>
-
-    <div class="tab-panel" id="tab-leaderboard"></div>
 
     <div class="tab-panel" id="tab-ascend">
       <div class="muted" style="margin-bottom:6px">觉醒 / 光辉值</div>
@@ -495,9 +479,6 @@
   </div>
 </div>
 
-<!-- Roguelike ability choice -->
-<div class="modal-bg" id="roguelike-choice-modal" style="display:none"></div>
-
 <!-- Arena fight result -->
 <div class="modal-bg" id="modal-arena-result">
   <div class="modal" style="max-width:400px">
@@ -523,7 +504,7 @@
 </div>
 
 <script src="data.js?v=20261229slim1"></script>
-<script src="features.js?v=20261229slim4"></script>
+<script src="features.js?v=20261229slim5"></script>
 <script src="icons.js"></script>
 <script src="ui_icons.js?v=20260908ux1"></script>
 <script src="talents_ext.js?v=20260714o"></script>
@@ -535,55 +516,76 @@
 <script src="sfx.js?v=20260913sfx1"></script>
 <script src="story.js?v=20260914story2"></script>
 <script src="currency.js?v=20261229slim4"></script>
-<script src="state.js?v=20261229slim4"></script>
+<script src="state.js?v=20261229slim5"></script>
 <script src="enhance.js?v=20260713b"></script>
-<script src="progression.js?v=20261229slim4"></script>
+<script src="progression.js?v=20261229slim5"></script>
 <script src="class_orders.js?v=20261229slim4"></script>
 <script src="chronicles.js?v=20261229slim4"></script>
-<script src="astrology.js"></script>
 <script src="events.js?v=20261229slim4"></script>
 <script src="ascend.js?v=20261229slim4"></script>
 <script src="balance_rules.js?v=20261229slim2"></script>
-<script src="combat.js?v=20261229slim4"></script>
+<script src="combat/feedback.js?v=20261229slim5"></script>
+<script src="combat/talent_effects.js?v=20261229slim5"></script>
+<script src="combat/skill_systems.js?v=20261229slim5"></script>
+<script src="combat/spec_mechanics.js?v=20261229slim5"></script>
+<script src="combat/skill_ai.js?v=20261229slim5"></script>
+<script src="combat/stats.js?v=20261229slim5"></script>
+<script src="combat/monsters.js?v=20261229slim5"></script>
+<script src="combat/spawning.js?v=20261229slim5"></script>
+<script src="combat/encounters.js?v=20261229slim5"></script>
+<script src="combat/dungeon_boss.js?v=20261229slim5"></script>
+<script src="combat/damage.js?v=20261229slim5"></script>
+<script src="combat/battle_loop.js?v=20261229slim5"></script>
+<script src="combat/items.js?v=20261229slim5"></script>
+<script src="combat/casting.js?v=20261229slim5"></script>
+<script src="combat/meter.js?v=20261229slim5"></script>
+<script src="combat/companion_data.js?v=20261229slim5"></script>
+<script src="combat/companion_combat.js?v=20261229slim5"></script>
+<script src="combat/boss_signature.js?v=20261229slim5"></script>
 <script src="companion_ext2.js?v=20260913pack1"></script>
 <script src="companion_ext3.js?v=20260913pack3"></script>
 <script src="companion_ext4.js?v=20260913pack4"></script>
 <script src="companion_ext5.js?v=20260913legend2"></script>
 <script src="companion_gameplay.js?v=20260913gp1"></script>
-<script src="companion_combo.js?v=20260913combo1"></script>
-<script src="world.js?v=20261229slim4"></script>
+<script src="companion_combo.js?v=20261229slim5"></script>
+<script src="world.js?v=20261229slim5"></script>
 <script src="delves.js?v=20261229slim4"></script>
 <script src="tower.js?v=20261229slim4"></script>
 <script src="life.js?v=20261229slim4"></script>
 <script src="artifact.js?v=20260714o"></script>
 <script src="relic.js"></script>
 <script src="mount.js?v=20261229slim2"></script>
-<script src="roguelike.js"></script>
-<script src="midgame_ext.js?v=20261229slim4"></script>
+<script src="midgame_ext.js?v=20261229slim5"></script>
 <script src="companion_ext6.js?v=20260913skill1"></script>
 <script src="companion_ext7.js?v=20260913mech1"></script>
 <script src="dragon_treasures.js?v=20261229slim4"></script>
 <script src="world_invasions.js?v=20261229slim4"></script>
 <script src="karesh_expedition.js?v=20261229slim4"></script>
-<script src="timewalking.js?v=20261229slim4"></script>
+<script src="timewalking.js?v=20261229slim5"></script>
 <script src="arena.js?v=20261229slim4"></script>
 <script src="expedition.js?v=20261229slim3"></script>
-<script src="guild.js?v=20261229slim2"></script>
-<script src="stronghold.js?v=20261229slim3"></script>
+<script src="stronghold.js?v=20261229slim5"></script>
 <script src="loadout.js?v=20260713a"></script>
-<script src="market.js"></script>
 <script src="quests.js?v=20261229slim4"></script>
 <script src="vault.js?v=20261229slim4"></script>
 <script src="paragon.js"></script>
-<script src="leaderboard.js"></script>
 <script src="zone_bounty.js?v=20261229slim4"></script>
 <script src="campaign.js?v=20261229slim3"></script>
-<script src="nextgoal.js?v=20261229slim3"></script>
-<script src="dailyhub.js?v=20261229slim3"></script>
+<script src="nextgoal.js?v=20261229slim5"></script>
+<script src="dailyhub.js?v=20261229slim5"></script>
 <script src="passives.js"></script>
 <script src="spd_tuning.js"></script>
 <script src="stat_rules.js?v=20261229slim3"></script>
-<script src="render.js?v=20261229slim4"></script>
-<script src="main.js?v=20261229slim4"></script>
+<script src="render/battle_fx.js?v=20261229slim5"></script>
+<script src="render/tooltips.js?v=20261229slim5"></script>
+<script src="render/battle_view.js?v=20261229slim5"></script>
+<script src="render/hero_panel.js?v=20261229slim5"></script>
+<script src="render/skill_panel.js?v=20261229slim5"></script>
+<script src="render/map_panel.js?v=20261229slim5"></script>
+<script src="render/companion_tips.js?v=20261229slim5"></script>
+<script src="render/companion_panel.js?v=20261229slim5"></script>
+<script src="render/dungeon_panel.js?v=20261229slim5"></script>
+<script src="render/dispatch.js?v=20261229slim5"></script>
+<script src="main.js?v=20261229slim5"></script>
 </body>
 </html>

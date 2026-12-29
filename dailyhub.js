@@ -1,7 +1,7 @@
 /* =========================================================
    dailyhub.js — 今日事务总览(只读聚合器,主屏 QoL)
    ----------------------------------------------------------
-   痛点:任务/竞技/公会/黑市/远征 等系统各自每日刷新,玩家要逐个点 tab
+   痛点:任务/竞技/营地 等系统各自每日刷新,玩家要逐个点 tab
         才知道"今天还有啥没做",容易漏、也焦虑。导航红点只说"哪个 tab 有事",
         没有一眼看全的清单。
    方案:把这些每日可做的事聚合成一行带状态的小药丸,渲染进地图页(主屏)
@@ -36,21 +36,6 @@ function collectDailyTasks() {
       status: left <= 0 ? 'done' : 'avail',
       detail: left <= 0 ? '已打满' : `剩 ${left} 场`,
     });
-  }
-
-  // 轮换黑市
-  if (typeof getMarketDeals === 'function' && typeof ensureMarketState === 'function') {
-    const m = ensureMarketState();
-    if (m) {
-      const deals = getMarketDeals();
-      const buyable = deals.filter(d => !m.bought.includes(d.key) && (typeof marketCanAfford === 'function') && marketCanAfford(d)).length;
-      const unbought = deals.filter(d => !m.bought.includes(d.key)).length;
-      out.push({
-        icon: '🛒', name: '黑市', tab: 'market',
-        status: buyable > 0 ? 'avail' : (unbought === 0 ? 'done' : 'progress'),
-        detail: buyable > 0 ? `${buyable} 件可买` : (unbought === 0 ? '已扫空' : '货币不足'),
-      });
-    }
   }
 
   // 远征储备

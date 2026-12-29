@@ -95,10 +95,6 @@ const defaultState = () => ({
   tower: { highest:0, weeklyHighest:0, weeklyResetAt:0, milestonesClaimed:{}, totalRuns:0 },
   towerState: null,         // 进行中: { floor, startFloor, loot:[], coinThisRun:0 }
   towerStartFloor: 1,       // 玩家选择从哪一层开始(下次进入)
-  // ---- 幻象挑战(Roguelike) ----
-  roguelikeState: null,     // 进行中: { floor, abilityChoices:[], chosenAbilities:[], coinThisRun:0 }
-  roguelike: { highest:0, totalRuns:0, milestonesClaimed:{}, weeklyHighest:0, weeklyResetAt:0 },
-  roguelikeCoin: 0,         // 🤖 幻象币
   // ---- 生活技能 ----
   life: { mining:{lvl:0,xp:0}, fishing:{lvl:0,xp:0}, herb:{lvl:0,xp:0}, mats:{}, tools:{ mining:0, fishing:0, herb:0 }, orders:{ nextRefreshAt:0, slots:[] } },
   lifeAction: null,         // { type, startedAt, lastYieldAt }
@@ -123,7 +119,7 @@ let account;  // 所有角色共享的账号级数据(成就/图鉴/声望/光�
 /* 账号共享的"公共资源"字段(2026-06-15):货币/材料/票券/随从图鉴。
    这些字段在每个角色 state 上是转发到 account 的访问器(installSharedAccessors),
    所有现有 state.gold / state.companions 等读写都透明命中共享池。activeCompanion 仍按角色。 */
-const SHARED_FIELDS = ['gold','gem','honor','essence','roguelikeCoin','gems','companions','companionWishlist','companionMissions','life'];
+const SHARED_FIELDS = ['gold','gem','honor','essence','gems','companions','companionWishlist','companionMissions','life'];
 
 function defaultAccount() {
   return {
@@ -131,7 +127,6 @@ function defaultAccount() {
     sound: 'on',            // 游戏音效: on / off
     // ---- 公共资源(账号共享) ----
     gold: 0, gem: 60, honor: 0, essence: 0,
-    roguelikeCoin: 0,
     gems: {},                 // 宝石库存 {gemKey:count}
     companions: [],           // 随从图鉴 [{key,stars}]
     companionWishlist: [],    // 随从收藏目标 key[]
@@ -174,7 +169,6 @@ function defaultAccount() {
     kareshExpedition: { weekId:0, missions:[], claimed:{}, totalClaims:0, cacheClaims:0, metaClaimed:false, history:[] }, // 卡雷什终局远征周常
     timewalking: { weekId:0, eraKey:'classic', missions:[], claimed:{}, totalBadges:0, totalClaims:0, cacheClaims:0, metaClaimed:false, metaClaims:0, history:[], research:{}, bought:{}, erasMastered:{}, maxThreat:0, distortions:[], selected:{}, distortionClears:0 }, // 时光漫游周轮换
     stronghold: { buildings:{}, totalUpgrades:0 }, // 营地建设(账号共享):建筑等级与长期经营目标
-    astrology: { stardust:0, unlocked:{}, lastObserve:0, totalObserved:0 }, // 占星命盘:星尘与点亮节点
     // 光辉值(账号共享)
     ascendLvl: 0,
     ascendCount: 0,
@@ -186,15 +180,12 @@ function defaultAccount() {
     // 放置小号军团/远征(账号共享):非当前角色被动产出金币/精华/钻石,惰性按时间结算
     expedition: { level: 0, lastClaim: 0, acc: { gold: 0, essence: 0, gem: 0 } },
     // 公会/社团(账号共享):每日捐献→贡献点→公会科技永久加成
-    guild: { level: 1, xp: 0, contrib: 0, tech: {}, donatedDay: 0, donatedKeys: [] },
     // 轮换黑市(账号共享):每日刷新商品,每件每天限购一次
-    market: { day: -1, bought: [], routes: { invested:{} } },
     // 每日/每周任务板(账号共享):自动刷新目标 → 完成领奖
     quests: { day: -1, week: -1, daily: [], weekly: [], dailyBonusClaimed: false, weeklyBonusClaimed: false },
     // 每周宝库(账号共享):积累 endgame 活跃度 → 周结算锁入 → 挑 1 件领取
     vault: { week: -1, prog: { dungeon:0, mythic:0, arena:0 }, reward: null },
     // 幻象神龛(账号共享):幻象币买的常驻强化,仅幻象 run 内生效
-    roguelikeShrine: {},
   };
 }
 
@@ -256,24 +247,11 @@ function mergeAccount(saved) {
     stronghold: saved.stronghold ? Object.assign({}, d.stronghold, saved.stronghold, {
       buildings: saved.stronghold.buildings || {},
     }) : d.stronghold,
-    astrology: saved.astrology ? Object.assign({}, d.astrology, saved.astrology, {
-      unlocked: saved.astrology.unlocked || {},
-    }) : d.astrology,
     ascendMilestones: saved.ascendMilestones || {},
     season: mo(d.season, saved.season),
     expedition: saved.expedition ? Object.assign({}, d.expedition, saved.expedition, {
       acc: Object.assign({}, d.expedition.acc, saved.expedition.acc || {}),
     }) : d.expedition,
-    guild: saved.guild ? Object.assign({}, d.guild, saved.guild, {
-      tech: saved.guild.tech || {},
-      donatedKeys: Array.isArray(saved.guild.donatedKeys) ? saved.guild.donatedKeys : [],
-    }) : d.guild,
-    market: saved.market ? Object.assign({}, d.market, saved.market, {
-      bought: Array.isArray(saved.market.bought) ? saved.market.bought : [],
-      routes: saved.market.routes ? Object.assign({}, d.market.routes, saved.market.routes, {
-        invested: saved.market.routes.invested || {},
-      }) : d.market.routes,
-    }) : d.market,
     quests: saved.quests ? Object.assign({}, d.quests, saved.quests, {
       daily: Array.isArray(saved.quests.daily) ? saved.quests.daily : [],
       weekly: Array.isArray(saved.quests.weekly) ? saved.quests.weekly : [],
@@ -281,7 +259,6 @@ function mergeAccount(saved) {
     vault: saved.vault ? Object.assign({}, d.vault, saved.vault, {
       prog: Object.assign({}, d.vault.prog, saved.vault.prog || {}),
     }) : d.vault,
-    roguelikeShrine: saved.roguelikeShrine && typeof saved.roguelikeShrine === 'object' ? saved.roguelikeShrine : {},
     mounts: saved.mounts || {},
     relics: Array.isArray(saved.relics) ? saved.relics : [],
     // 公共资源:数值类靠 Object.assign(d,saved) 已带过来;对象/数组做空值保护
@@ -322,7 +299,6 @@ function ensureSharedFields(acc, chars) {
     const sum = k => chars.reduce((s, c) => s + (typeof c[k] === 'number' ? c[k] : 0), 0);
     acc.gold = sum('gold'); acc.gem = sum('gem'); acc.honor = sum('honor');
     acc.essence = sum('essence');
-    acc.roguelikeCoin = sum('roguelikeCoin');
     const sumObj = k => { const o = {}; for (const c of chars) { const m = c[k] || {}; for (const kk in m) o[kk] = (o[kk] || 0) + m[kk]; } return o; };
     acc.gems = sumObj('gems');
     const cm = {}; for (const c of chars) for (const comp of (c.companions || [])) { const e = cm[comp.key]; if (!e || (comp.stars || 1) > (e.stars || 1)) cm[comp.key] = { key: comp.key, stars: comp.stars || 1 }; }
@@ -496,10 +472,6 @@ function mergeState(saved) {
     tower: mo(d.tower, saved.tower),
     towerState: null,
     towerStartFloor: typeof saved.towerStartFloor === 'number' ? saved.towerStartFloor : 1,
-    // 幻象挑战
-    roguelikeState: null,
-    roguelike: mo(d.roguelike, saved.roguelike),
-    roguelikeCoin: typeof saved.roguelikeCoin === 'number' ? saved.roguelikeCoin : 0,
     // 生活技能
     life: saved.life ? Object.assign({}, d.life, saved.life, { mats: saved.life.mats || {} }) : d.life,
     lifeAction: saved.lifeAction || null,
@@ -783,7 +755,7 @@ function isMobilePerfMode() {
 
 function inHeavyCombatMode() {
   const mode = state && state.mode;
-  return mode === 'boss' || mode === 'dungeon' || mode === 'mythic' || mode === 'worldboss' || mode === 'tower' || mode === 'roguelike';
+  return mode === 'boss' || mode === 'dungeon' || mode === 'mythic' || mode === 'worldboss' || mode === 'tower';
 }
 
 function isImportantLog(text) {

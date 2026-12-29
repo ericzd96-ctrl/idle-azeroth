@@ -1,15 +1,15 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
-const { FEATURES, NAV_GROUPS, navGroupOf } = require('./features.js');
+const { NAV_GROUPS, navGroupOf } = require('./features.js');
 
-/* 导航: 每个页签必须恰好属于一个入口,或已被开关关闭 */
+/* 导航: 每个页签必须恰好属于一个入口,不能遗漏 */
 const html = fs.readFileSync('index.html', 'utf8');
 const tabs = [...html.matchAll(/class="tab[^"]*" data-tab="(\w+)"/g)].map(m => m[1]);
-assert.ok(tabs.length > 15);
+assert.ok(tabs.length > 12);
 for (const tab of tabs) {
   const owners = NAV_GROUPS.filter(g => g.tabs.includes(tab)).length;
-  assert.strictEqual(owners, FEATURES[tab] === false ? 0 : 1, `页签 ${tab} 归属数量不对`);
+  assert.strictEqual(owners, 1, `页签 ${tab} 归属数量不对`);
 }
 for (const group of NAV_GROUPS) {
   assert.ok(html.includes(`data-nav-group="${group.key}"`), `缺少入口 ${group.key}`);

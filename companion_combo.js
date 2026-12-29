@@ -48,7 +48,7 @@
   window.tickCompanionCombo = function (now) {
     if (typeof document === 'undefined' || document.hidden) return;
     if (!state.companions || !state.companions.length) return;
-    const modes = ['world','dungeon','boss','mythic','tower','worldboss','roguelike'];
+    const modes = ['world','dungeon','boss','mythic','tower','worldboss'];
     if (!modes.includes(state.mode)) return;
     const act = state.companions[state.activeCompanion];
     if (!act) return;

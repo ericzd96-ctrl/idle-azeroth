@@ -11,11 +11,17 @@
 ```
 index.html          — 主页面
 styles.css          — 样式
-features.js         — 系统开关(FEATURES)与 6 个一级导航入口(NAV_GROUPS)
+features.js         — 6 个一级导航入口(NAV_GROUPS)
+currency.js         — 四种货币规则与旧货币折算
+stat_rules.js       — 战力/资源加成的来源清单
+balance_rules.js    — 野外与高难副本的数值系数
 data.js             — 职业/技能/天赋/装备池/怪物/地图/物品 等数据
 state.js            — 存档/状态管理
-combat.js           — 战斗计算/属性重算/装备生成
-render.js           — UI 渲染
+combat/             — 战斗:属性重算(stats)、主循环(battle_loop)、刷怪(spawning)、
+                      装备(items)、施法(casting)、随从(companion_*)等 18 个文件
+render/             — 界面:按面板拆分的 10 个文件,dispatch 负责 dirty 分发
+stronghold.js       — 营地建设与远征(expedition.js)
+quests.js           — 任务板(含宝库、区域悬赏、赛季)
 main.js             — 启动/游戏循环/事件代理
 skills_ext.js       — 职业技能与 BUFF_FX 表
 talents_ext.js      — 扩展天赋
@@ -45,11 +51,12 @@ assets/wow/         — 魔兽图标资源
 ## 重构约定
 
 - 核心循环:刷怪推图 → 装备 → 天赋技能 → 副本 → 主线。不服务这条线的系统合并或下线。
-- 下线系统先在 `features.js` 里关掉,确认不需要后再删代码。当前关闭:占星、黑市、天梯、幻象、公会(并入营地)。
+- `combat/` 与 `render/` 的脚本按 index.html 中的顺序加载,共享全局作用域;每个文件首行注明职责。
 - 战力只来自装备(含神器)、天赋、随从、巅峰;其他系统只给经验/金币/掉率。来源清单在 `stat_rules.js`,`test_stat_rules.js` 会检查。
 - 只有四种货币:金币、钻石、精华、荣誉(唯一的挑战代币)。规则与旧货币折算在 `currency.js`,不要为单个玩法新增代币。
-- 已整体下线、只留文件的模块:世界之魂、相位潜航、生态演替、界碑。
+- 已删除的系统(占星、黑市、天梯、幻象、公会、世界之魂、相位潜航、生态演替、界碑)可从 Git 历史找回。
 - 高难副本怪物强度在 `balance_rules.js` 的 `DUNGEON_TIER_TUNING` 调整。
+- 提交前运行全部 `test_*.js`;`test_undeclared.js` 会找出用到却没声明的变量。
 - 新增页签必须归入 `NAV_GROUPS` 的某个入口,`test_features.js` 会检查。
 - 存档键为 `idle_azeroth_save_v5`,不兼容旧版;结构不兼容时递增 `SAVE_VERSION`。
 
