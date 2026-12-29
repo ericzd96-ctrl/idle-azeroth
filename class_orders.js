@@ -19,7 +19,7 @@ const CLASS_ORDER_THEMES = {
 const CLASS_ORDER_MISSION_TEMPLATES = [
   { key:'oath', icon:'📜', goalText:'当前角色达到 Lv.20', reqs:[{type:'charLevel', goal:20}], reward:{gold:18000, gem:12, essence:6} },
   { key:'field', icon:'⚔️', goalText:'账号累计击杀 1200', reqs:[{type:'kills', goal:1200}], reward:{gold:52000, honor:700, essence:12} },
-  { key:'arsenal', icon:'🏰', goalText:'账号累计通关副本 8 次', reqs:[{type:'dungeon', goal:8}], reward:{gold:90000, gem:35, tickets:1, stat:{atkPct:1,hpPct:1}} },
+  { key:'arsenal', icon:'🏰', goalText:'账号累计通关副本 8 次', reqs:[{type:'dungeon', goal:8}], reward:{gold:90000, gem:40, stat:{atkPct:1,hpPct:1}} },
   { key:'hunt', icon:'🐲', goalText:'账号累计击败世界Boss 10 次', reqs:[{type:'worldBoss', goal:10}], reward:{gold:180000, gem:80, honor:1800, essence:35, stat:{mastery:4}} },
   { key:'final', icon:'👑', goalText:'当前角色 Lv.80 且副本通关 25 次', reqs:[{type:'charLevel', goal:80}, {type:'dungeon', goal:25}], reward:{gold:360000, gem:160, honor:3600, essence:70, stat:{atkPct:3,hpPct:3,defPct:2,mastery:8}} },
 ];
@@ -101,7 +101,6 @@ function classOrderRewardText(r) {
   if (r.gem) parts.push(`${r.gem}💎`);
   if (r.honor) parts.push(`${fmt(r.honor)}🏅`);
   if (r.essence) parts.push(`${r.essence}✨`);
-  if (r.tickets) parts.push(`${r.tickets}🎟️`);
   if (r.stat) {
     const stats = Object.entries(r.stat).map(([k, v]) => typeof fmtMod === 'function' ? fmtMod(k, v) : `${k}+${v}`);
     if (stats.length) parts.push(stats.join(' / '));
@@ -115,7 +114,6 @@ function classOrderGrantReward(r) {
   if (r.gem) state.gem += r.gem;
   if (r.honor) state.honor += r.honor;
   if (r.essence) state.essence += r.essence;
-  if (r.tickets) state.tickets = (state.tickets || 0) + r.tickets;
   if (r.title && typeof unlockTitle === 'function') unlockTitle(r.title);
   if (r.stat) {
     const acc = typeof accEns === 'function' ? accEns() : account;

@@ -288,38 +288,38 @@
   const REP_LINES = {
     '联盟': [
       { rep:1000, reward:{ gold:2000, gem:5 }, label:'军需补给' },
-      { rep:5000, reward:{ tickets:1, essence:6 }, label:'前线军令' },
-      { rep:15000, reward:{ compTickets:1, gem:15 }, label:'荣耀嘉奖' },
+      { rep:5000, reward:{ gem:5, essence:6 }, label:'前线军令' },
+      { rep:15000, reward:{ gem:25 }, label:'荣耀嘉奖' },
       { rep:40000, reward:{ mount:'sabertooth' }, label:'骑兵通行' },
     ],
     '部落': [
       { rep:1000, reward:{ gold:2000, honor:150 }, label:'战团补给' },
-      { rep:5000, reward:{ tickets:1, essence:6 }, label:'酋长号令' },
-      { rep:15000, reward:{ compTickets:1, gem:15 }, label:'氏族凯歌' },
+      { rep:5000, reward:{ gem:5, essence:6 }, label:'酋长号令' },
+      { rep:15000, reward:{ gem:25 }, label:'氏族凯歌' },
       { rep:40000, reward:{ mount:'kodo' }, label:'战兽赐名' },
     ],
     '中立': [
       { rep:1000, reward:{ gold:1800, gem:4 }, label:'自由商路' },
       { rep:5000, reward:{ essence:8, honor:200 }, label:'行会担保' },
-      { rep:15000, reward:{ tickets:1, compTickets:1 }, label:'中立密约' },
+      { rep:15000, reward:{ gem:15 }, label:'中立密约' },
       { rep:40000, reward:{ gem:25, essence:18 }, label:'大商会授勋' },
     ],
     '外域': [
       { rep:1000, reward:{ gold:2400, essence:4 }, label:'裂隙勘探' },
       { rep:5000, reward:{ gem:8, honor:250 }, label:'要塞补给' },
-      { rep:15000, reward:{ compTickets:1, essence:10 }, label:'远征委任' },
+      { rep:15000, reward:{ gem:10, essence:10 }, label:'远征委任' },
       { rep:40000, reward:{ mount:'shadowHawk' }, label:'虚空飞骑' },
     ],
     '诺森德': [
       { rep:1000, reward:{ gold:2600, essence:4 }, label:'前哨军械' },
       { rep:5000, reward:{ gem:10, honor:260 }, label:'北境军报' },
-      { rep:15000, reward:{ tickets:1, compTickets:1 }, label:'寒锋授印' },
+      { rep:15000, reward:{ gem:15 }, label:'寒锋授印' },
       { rep:40000, reward:{ mount:'protoDrake' }, label:'龙眠军衔' },
     ],
     '龙岛': [
       { rep:1000, reward:{ gold:3200, essence:6 }, label:'龙鳞补给' },
       { rep:5000, reward:{ gem:14, honor:360 }, label:'守护者契约' },
-      { rep:15000, reward:{ tickets:1, compTickets:1, essence:16 }, label:'瓦德拉肯授印' },
+      { rep:15000, reward:{ gem:15, essence:16 }, label:'瓦德拉肯授印' },
       { rep:40000, reward:{ mount:'dragon_isles_winddrake' }, label:'群岛驭龙资格' },
     ],
   };
@@ -344,7 +344,7 @@
   const BOUNTY_REWARDS = {
     easy:{ gold:2800, gem:2, honor:40, essence:2 },
     mid:{ gold:5200, gem:4, honor:80, essence:3 },
-    hard:{ gold:8600, gem:6, honor:140, essence:5, compTickets:1 },
+    hard:{ gold:8600, gem:16, honor:140, essence:5 },
   };
   const DUNGEON_MOUNT_DROPS = {
     stratholme:{ key:'deathcharger', chance:0.012 },
@@ -664,8 +664,6 @@
     if (r.gem) state.gem += r.gem;
     if (r.honor) state.honor += r.honor;
     if (r.essence) state.essence += r.essence;
-    if (r.tickets) state.tickets += r.tickets;
-    if (r.compTickets) state.compTickets += r.compTickets;
     if (r.mount && typeof mountGrant === 'function') mountGrant(r.mount);
     log(`🎖️ 领取 ${fac} 声望线奖励: ${line.label}`,'legend');
     if (typeof recomputeStats === 'function') recomputeStats();
@@ -685,8 +683,6 @@
         if (line.reward.gem) rewards.push(`${line.reward.gem}💎`);
         if (line.reward.honor) rewards.push(`${line.reward.honor}🏅`);
         if (line.reward.essence) rewards.push(`${line.reward.essence}✨`);
-        if (line.reward.tickets) rewards.push(`${line.reward.tickets}🎫`);
-        if (line.reward.compTickets) rewards.push(`${line.reward.compTickets}🐾`);
         if (line.reward.mount) {
           const mm = (typeof MOUNTS !== 'undefined') ? MOUNTS.find(x => x.key === line.reward.mount) : null;
           rewards.push(mm ? mm.name : '坐骑');
@@ -741,7 +737,6 @@
     if (r.gem) state.gem += r.gem;
     if (r.honor) state.honor += r.honor;
     if (r.essence) state.essence += r.essence;
-    if (r.compTickets) state.compTickets += r.compTickets;
     log(`📜 完成悬赏: ${t.name}`,'good');
     if (typeof markDirty === 'function') markDirty('events','hero');
     return true;
@@ -971,7 +966,7 @@
         <div class="daily-main">
           <div class="daily-name">${elite?.emoji || '🎯'} ${task.name}</div>
           <div class="muted" style="font-size:10px">${elite?.desc || ''}</div>
-          <div class="muted" style="font-size:10px">${rw.gold||0}💰 ${rw.gem||0}💎 ${rw.honor||0}🏅 ${rw.essence||0}✨ ${rw.compTickets||0}🐾</div>
+          <div class="muted" style="font-size:10px">${rw.gold||0}💰 ${rw.gem||0}💎 ${rw.honor||0}🏅 ${rw.essence||0}✨</div>
         </div>
         <div class="daily-act">${btn}</div>
       </div>`;

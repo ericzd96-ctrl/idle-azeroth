@@ -37,7 +37,7 @@ function zoneBountyReward(map) {
     gem: 6 + tier * 2,
     essence: 4 + tier * 2,
   };
-  if (high >= 50) reward.tickets = 1;
+  if (high >= 50) reward.gem += 5;
   return reward;
 }
 
@@ -46,7 +46,6 @@ function zoneBountyRewardText(reward) {
   if (reward.gold) parts.push(`${fmt(reward.gold)}金币`);
   if (reward.gem) parts.push(`${reward.gem}钻石`);
   if (reward.essence) parts.push(`${reward.essence}精华`);
-  if (reward.tickets) parts.push(`${reward.tickets}通用券`);
   return parts.join(' · ');
 }
 
@@ -129,7 +128,6 @@ function grantZoneBounty(map, prog) {
   if (r.gold) state.gold += r.gold;
   if (r.gem) state.gem += r.gem;
   if (r.essence) state.essence += r.essence;
-  if (r.tickets) state.tickets += r.tickets;
   ensureZoneBountyState().claimed[map.key] = true;
   return r;
 }

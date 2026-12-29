@@ -1,7 +1,7 @@
 /* karesh_expedition.js - K'aresh Endgame Expedition Board */
 const KARESH_EXPEDITION_BANNER = 'assets/wow/art/karesh-expedition-banner.png';
 const KARESH_EXPEDITION_WEEKLY_GOAL = 5;
-const KARESH_EXPEDITION_CACHE_COST = 10;
+const KARESH_EXPEDITION_CACHE_COST = 12000;   // 荣誉
 const KARESH_EXPEDITION_DELVES = ['archival_assault', 'overlook_zoshul', 'primeus_repository'];
 const KARESH_EXPEDITION_STRIKES = ['ecodome_aldani', 'oasis_succession', 'ecodome_rhovan', 'shadowpoint_breach'];
 const KARESH_EXPEDITION_RAIDS = ['manaforge_omega', 'shandorah_conclave', 'voidrazor_sanctum'];
@@ -71,7 +71,7 @@ function createKareshExpeditionMissions(weekId) {
       desc:`连跑 ${kareshExpeditionDungeonName(delveKey)} 两次,清掉裂隙补给点。`,
       key:delveKey,
       goal:2,
-      reward:{ gold:180000, gem:32, essence:28, waystoneFragments:3, seals:2 },
+      reward:{ honor:1600, gold:180000, gem:32, essence:43 },
     },
     {
       id:'strike_route',
@@ -81,7 +81,7 @@ function createKareshExpeditionMissions(weekId) {
       desc:`推进 ${kareshExpeditionDungeonName(strikeKey)},压住幸存圆顶外沿的敌潮。`,
       key:strikeKey,
       goal:1,
-      reward:{ gold:260000, gem:46, honor:1800, essence:40, waystoneFragments:4, seals:3 },
+      reward:{ gold:260000, gem:46, honor:4200, essence:60 },
     },
     {
       id:'raid_route',
@@ -91,7 +91,7 @@ function createKareshExpeditionMissions(weekId) {
       desc:`打穿 ${kareshExpeditionDungeonName(raidKey)},让舰队与观测站短暂失明。`,
       key:raidKey,
       goal:1,
-      reward:{ gold:420000, gem:72, honor:3200, essence:66, apexMarks:10, waystoneFragments:4, seals:4 },
+      reward:{ gold:420000, gem:72, honor:7400, essence:86 },
     },
     {
       id:'apex_route',
@@ -101,7 +101,7 @@ function createKareshExpeditionMissions(weekId) {
       desc:`击败 ${kareshExpeditionWorldBossName(wbKey)},截断本周最危险的裂界节点。`,
       key:wbKey,
       goal:1,
-      reward:{ gold:380000, gem:60, honor:3000, essence:56, apexMarks:18, seals:3 },
+      reward:{ gold:380000, gem:60, honor:7200, essence:56 },
     },
     {
       id:'survey_route',
@@ -110,23 +110,21 @@ function createKareshExpeditionMissions(weekId) {
       name:'裂界扫荡线',
       desc:'完成任意卡雷什终局活动 6 次: 副本、稀有精英或世界Boss都计入。',
       goal:6,
-      reward:{ gold:320000, gem:52, honor:2200, essence:52, apexMarks:8, waystoneFragments:2, seals:3 },
+      reward:{ gold:320000, gem:52, honor:5400, essence:62 },
     },
   ];
 }
 
 function ensureKareshExpedition() {
   if (typeof account === 'undefined' || !account) {
-    return { weekId:kareshExpeditionWeekId(), missions:createKareshExpeditionMissions(kareshExpeditionWeekId()), claimed:{}, seals:0, totalClaims:0, totalSeals:0, cacheClaims:0, metaClaimed:false, history:[] };
+    return { weekId:kareshExpeditionWeekId(), missions:createKareshExpeditionMissions(kareshExpeditionWeekId()), claimed:{}, totalClaims:0, cacheClaims:0, metaClaimed:false, history:[] };
   }
   if (!account.kareshExpedition) account.kareshExpedition = {};
   const ex = account.kareshExpedition;
   if (typeof ex.weekId !== 'number') ex.weekId = kareshExpeditionWeekId();
   if (!Array.isArray(ex.missions)) ex.missions = [];
   if (!ex.claimed || typeof ex.claimed !== 'object') ex.claimed = {};
-  if (typeof ex.seals !== 'number') ex.seals = 0;
   if (typeof ex.totalClaims !== 'number') ex.totalClaims = 0;
-  if (typeof ex.totalSeals !== 'number') ex.totalSeals = 0;
   if (typeof ex.cacheClaims !== 'number') ex.cacheClaims = 0;
   if (typeof ex.metaClaimed !== 'boolean') ex.metaClaimed = false;
   if (!Array.isArray(ex.history)) ex.history = [];
@@ -135,7 +133,6 @@ function ensureKareshExpedition() {
     ex.history.unshift({
       weekId: ex.weekId,
       completed: Object.keys(ex.claimed || {}).length,
-      seals: ex.seals || 0,
       totalClaims: ex.totalClaims || 0,
     });
     ex.history = ex.history.slice(0, 5);
@@ -201,9 +198,6 @@ function kareshExpeditionRewardText(r) {
   if (r.gem) parts.push(`${r.gem}💎`);
   if (r.honor) parts.push(`${fmt(r.honor)}🏅`);
   if (r.essence) parts.push(`${r.essence}✨`);
-  if (r.apexMarks) parts.push(`${r.apexMarks}✦`);
-  if (r.waystoneFragments) parts.push(`${r.waystoneFragments}🪨`);
-  if (r.seals) parts.push(`${r.seals}🚩`);
   if (r.title) parts.push(`称号「${r.title}」`);
   return parts.join(' ');
 }
@@ -215,18 +209,6 @@ function grantKareshExpeditionReward(r, targetKey, bossName, options) {
   if (r.gem) state.gem += r.gem;
   if (r.honor) state.honor += r.honor;
   if (r.essence) state.essence = (state.essence || 0) + r.essence;
-  if (r.apexMarks) {
-    if (typeof ensureEventState === 'function') ensureEventState();
-    if (!state.worldBoss) state.worldBoss = { lastKill:{}, shards:0, totalKilled:0, stageClears:{}, rareKills:{}, apexMarks:0 };
-    state.worldBoss.apexMarks = (state.worldBoss.apexMarks || 0) + r.apexMarks;
-  }
-  if (r.waystoneFragments && typeof grantWaystoneFragmentsRaw === 'function') {
-    grantWaystoneFragmentsRaw(r.waystoneFragments, 'karesh_expedition');
-  }
-  if (r.seals) {
-    ex.seals += r.seals;
-    ex.totalSeals += r.seals;
-  }
   if (r.title && typeof unlockTitle === 'function') unlockTitle(r.title);
   const awardItem = !options?.noItem;
   let item = null;
@@ -294,7 +276,7 @@ function kareshExpeditionClaimMeta() {
   const allDone = ex.missions.every(m => (m.progress || 0) >= (m.goal || 1));
   if (!allDone) { log('仍有远征路线未完成', 'bad'); return false; }
   ex.metaClaimed = true;
-  const reward = { gold:650000, gem:120, honor:6000, essence:120, apexMarks:18, waystoneFragments:5, seals:2, title:'卡雷什远征队长' };
+  const reward = { gold:650000, gem:120, honor:9400, essence:145, title:'卡雷什远征队长' };
   const item = grantKareshExpeditionReward(reward, 'voidrazor_sanctum', '吞界观测主脑阿兹莫垩', { legendary:true });
   log(`🌌 领取终局远征总奖励 · ${kareshExpeditionRewardText(reward)}${item ? ` · ${item.name}` : ''}`, 'legend');
   return true;
@@ -302,15 +284,15 @@ function kareshExpeditionClaimMeta() {
 
 function exchangeKareshExpeditionCache() {
   const ex = ensureKareshExpedition();
-  if ((ex.seals || 0) < KARESH_EXPEDITION_CACHE_COST) {
-    log(`裂界远征印记不足,需要 ${KARESH_EXPEDITION_CACHE_COST}`, 'bad');
+  if ((state.honor || 0) < KARESH_EXPEDITION_CACHE_COST) {
+    log(`荣誉不足,需要 ${KARESH_EXPEDITION_CACHE_COST}`, 'bad');
     return false;
   }
-  ex.seals -= KARESH_EXPEDITION_CACHE_COST;
+  state.honor -= KARESH_EXPEDITION_CACHE_COST;
   ex.cacheClaims = (ex.cacheClaims || 0) + 1;
   const raidMissions = ex.missions.filter(m => m.type === 'dungeon' && KARESH_EXPEDITION_RAIDS.includes(m.key));
   const bestTarget = raidMissions[0]?.key || ex.missions.find(m => m.key)?.key || 'voidrazor_sanctum';
-  const reward = { gold:300000, gem:42, honor:2400, essence:60, apexMarks:10, waystoneFragments:3 };
+  const reward = { gold:300000, gem:42, honor:3400, essence:75 };
   const item = grantKareshExpeditionReward(reward, bestTarget, kareshExpeditionFinalBossName(bestTarget), { legendary:Math.random() < 0.2 });
   log(`📦 打开裂界远征补给箱 · ${kareshExpeditionRewardText(reward)}${item ? ` · ${item.name}` : ''}`, 'legend');
   return true;
@@ -342,23 +324,22 @@ function renderKareshExpeditionSub() {
       <div class="karesh-expedition-foot">${btn}</div>
     </div>`;
   }).join('');
-  const hist = (ex.history || []).slice(0, 3).map(h => `<div class="muted">周 ${h.weekId}: 完成 ${h.completed || 0} 条 · 印记 ${h.seals || 0}</div>`).join('');
+  const hist = (ex.history || []).slice(0, 3).map(h => `<div class="muted">周 ${h.weekId}: 完成 ${h.completed || 0} 条</div>`).join('');
   return `<div class="karesh-expedition-panel">
     <div class="karesh-expedition-hero" style="background-image:linear-gradient(90deg, rgba(8,12,24,.92), rgba(8,12,24,.56)), url('${KARESH_EXPEDITION_BANNER}')">
       <div class="karesh-expedition-title">🚩 卡雷什终局远征</div>
       <div class="karesh-expedition-text">周重置 ${fmtCd(left)} · 已领取 <b>${claimed}/${KARESH_EXPEDITION_WEEKLY_GOAL}</b> 条路线 · 可领取 <b style="color:var(--legend)">${ready}</b> 条 · 裂界威胁 <b>${threat}</b></div>
     </div>
     <div class="karesh-expedition-wallet">
-      <span>裂界远征印记 <b>${ex.seals || 0}</b></span>
+      <span>荣誉 <b>${fmt(state.honor || 0)}</b></span>
       <span>累计路线 <b>${ex.totalClaims || 0}</b></span>
-      <span>累计印记 <b>${ex.totalSeals || 0}</b></span>
       <span>补给箱 <b>${ex.cacheClaims || 0}</b></span>
     </div>
-    <div class="karesh-expedition-note">本周被点名的地下堡/副本/团本/世界Boss会额外变强,用于抵消远征印记、界碑碎片和星痕带来的成长。大秘境与普通/英雄/史诗变体都能计入对应路线。</div>
+    <div class="karesh-expedition-note">本周被点名的地下堡/副本/团本/世界Boss会额外变强,用于抵消装备带来的成长。大秘境与普通/英雄/史诗变体都能计入对应路线。</div>
     <div class="karesh-expedition-grid">${cards}</div>
     <div class="karesh-expedition-actions">
       <button class="${allDone && !ex.metaClaimed ? 'gold' : ''}" data-action="claimkareshexpeditionmeta" ${allDone && !ex.metaClaimed ? '' : 'disabled'}>${ex.metaClaimed ? '总奖励已领' : '领取周终总奖励'}</button>
-      <button class="${(ex.seals || 0) >= KARESH_EXPEDITION_CACHE_COST ? 'gold' : ''}" data-action="exchangekareshexpedition" ${(ex.seals || 0) >= KARESH_EXPEDITION_CACHE_COST ? '' : 'disabled'}>补给箱 ${KARESH_EXPEDITION_CACHE_COST} 印记</button>
+      <button class="${(state.honor || 0) >= KARESH_EXPEDITION_CACHE_COST ? 'gold' : ''}" data-action="exchangekareshexpedition" ${(state.honor || 0) >= KARESH_EXPEDITION_CACHE_COST ? '' : 'disabled'}>补给箱 ${fmt(KARESH_EXPEDITION_CACHE_COST)}🏅</button>
     </div>
     ${hist ? `<div class="karesh-expedition-history">${hist}</div>` : ''}
   </div>`;

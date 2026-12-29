@@ -4,7 +4,7 @@
    - 每日 3 个、每周 3 个任务,按"天/周种子"确定性洗出(同周期稳定、跨期重洗)
    - 目标复用现有事件:野怪击杀/地图首领/副本通关/竞技场胜/镶嵌宝石/赚金币
    - 进度由各中央钩子调 questAdvance(type, amt) 累计(即使不看面板也照常推进)
-   - 完成可领奖(金币/荣誉/精华/钻石/通用券),全清再给一份额外赏
+   - 完成可领奖(金币/荣誉/精华/钻石),全清再给一份额外赏
    存档:account.quests = { day, week, daily:[{key,prog,claimed}], weekly:[...],
                            dailyBonusClaimed, weeklyBonusClaimed }
    只存 key/prog/claimed,任务定义(名称/目标/奖励)从 POOL 按 key 派生(不序列化函数)。
@@ -31,13 +31,13 @@ const QUEST_DAILY_BONUS = { gold:30000, gem:12, essence:10 };
 const QUEST_WEEKLY_POOL = [
   { key:'w_kill',  type:'kill',    minLvl:1,  icon:'⚔️', goal:2500, label:n=>`本周累计击杀 ${fmt(n)} 只野怪`, reward:{ gold:120000, gem:40, essence:30 } },
   { key:'w_boss',  type:'boss',    minLvl:10, icon:'👹', goal:25,   label:n=>`本周击败 ${n} 个地图首领`,      reward:{ honor:2500, gem:50 } },
-  { key:'w_dgn',   type:'dungeon', minLvl:10, icon:'🏰', goal:12,   label:n=>`本周通关 ${n} 个副本`,          reward:{ essence:80, gem:60, tickets:3 } },
+  { key:'w_dgn',   type:'dungeon', minLvl:10, icon:'🏰', goal:12,   label:n=>`本周通关 ${n} 个副本`,          reward:{ essence:80, gem:75 } },
   { key:'w_arena', type:'arena',   minLvl:15, icon:'🏟️', goal:15,   label:n=>`本周竞技场胜利 ${n} 场`,        reward:{ honor:3000, gem:50 } },
   { key:'w_gem',   type:'gem',     minLvl:10, icon:'💎', goal:20,   label:n=>`本周镶嵌 ${n} 颗宝石`,          reward:{ gold:150000, essence:40 } },
   { key:'w_gather',type:'gather',  minLvl:5,  icon:'🛠️', goal:400,  label:n=>`本周采集 ${fmt(n)} 个生活材料`,  reward:{ gold:130000, essence:50 } },
-  { key:'w_mythic',type:'mythic',  minLvl:80, icon:'🌀', goal:8,    label:n=>`本周完成 ${n} 次大秘境`,        reward:{ essence:90, gem:60, tickets:2 } },
+  { key:'w_mythic',type:'mythic',  minLvl:80, icon:'🌀', goal:8,    label:n=>`本周完成 ${n} 次大秘境`,        reward:{ essence:90, gem:70 } },
 ];
-const QUEST_WEEKLY_BONUS = { gold:300000, gem:80, essence:60, tickets:2 };
+const QUEST_WEEKLY_BONUS = { gold:300000, gem:90, essence:60 };
 
 function questDayIndex() { return Math.floor(Date.now() / 86400000); }
 function questWeekIndex() { return Math.floor(Date.now() / 86400000 / 7); }
@@ -147,7 +147,6 @@ function questRewardText(r) {
   if (r.honor) parts.push(`${r.honor}🎖️`);
   if (r.essence) parts.push(`${r.essence}🔮`);
   if (r.gem) parts.push(`${r.gem}💎`);
-  if (r.tickets) parts.push(`${r.tickets}🎫`);
   return parts.join(' ');
 }
 
@@ -157,7 +156,6 @@ function questGrant(r) {
   if (r.honor) state.honor += r.honor;
   if (r.essence) state.essence += r.essence;
   if (r.gem) state.gem += r.gem;
-  if (r.tickets) state.tickets += r.tickets;
 }
 
 function claimQuest(key) {

@@ -142,7 +142,7 @@ function renderAscend() {
   const pending = state.pendingMythicAscend || 0;
   const inMythic = state.mode === 'mythic';
   const atLv80 = state.hero.lvl >= 80;
-  const canMythic = state.mode === 'world' && state.tickets >= 1 && atLv80;
+  const canMythic = state.mode === 'world' && state.gem >= CD_SKIP_GEM && atLv80;
   let html = `<div class="ascend-head">
     <div class="ascend-num">🌟 光辉值 <b>${l}</b> <span class="muted" style="font-size:11px">(账号共享)</span></div>
     <div class="muted" style="font-size:11px">已觉醒 ${account.ascendCount||0} 次${pending > 0 ? ` · 大秘境累积光辉 +${pending} (觉醒时获得)` : ''}</div>
@@ -172,10 +172,10 @@ function renderAscend() {
       <b style="font-size:16px;min-width:40px;text-align:center">+${selLvl}</b>
       <button data-action="mythicLevelUp" ${selLvl>=ml?'disabled':''} style="padding:4px 10px;font-size:14px">+</button>
     </div>
-    <div class="muted" style="font-size:11px;margin-bottom:4px">怪物属性 ×${selScale.toFixed(1)} · 消耗1通用券</div>
+    <div class="muted" style="font-size:11px;margin-bottom:4px">怪物属性 ×${selScale.toFixed(1)} · 消耗 ${CD_SKIP_GEM}💎</div>
     ${affixPreview ? `<div style="margin-bottom:6px;line-height:1.8">${affixPreview}</div>` : ''}
     <button class="legend" data-action="mythic" ${canMythic ? '' : 'disabled'} style="width:100%;padding:10px;font-weight:bold">
-      🌟 进入大秘境 +${selLvl} (🎫1)
+      🌟 进入大秘境 +${selLvl} (${CD_SKIP_GEM}💎)
     </button>`;
   }
   html += '</div>';

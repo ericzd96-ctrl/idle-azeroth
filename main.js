@@ -598,7 +598,7 @@ function setupDelegation() {
       const act = btn.dataset.action;
       if (act === 'enterTower')      { enterTower();         renderTowerPanel(); }
       else if (act === 'leaveTower') {
-        if (!confirm('确定撤离无尽塔?(本次进度丢失,但塔币和最高层保留)')) return;
+        if (!confirm('确定撤离无尽塔?(本次进度丢失,但已得荣誉和最高层保留)')) return;
         leaveTower(); renderTowerPanel();
       }
       else if (act === 'towerFloorUp')   { towerSetStartFloor(1);  renderTowerPanel(); }
@@ -647,23 +647,14 @@ function setupDelegation() {
   $('shop-list').addEventListener('click', e => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
-    if (btn.dataset.action === 'buyticket') {
-      const amount = parseInt(btn.dataset.amount);
-      const price = parseInt(btn.dataset.price);
-      const type = btn.dataset.type;
-      if (!Number.isFinite(amount) || !Number.isFinite(price) || price <= 0) {
-        log('商店数据异常，购买已取消', 'bad');
-        return;
-      }
+    if (btn.dataset.action === 'buygem') {
+      const amount = parseInt(btn.dataset.amount, 10);
+      const price = parseInt(btn.dataset.price, 10);
+      if (!(amount > 0) || !(price > 0)) return;
       if (state.gold < price) { log('金币不足', 'bad'); return; }
       state.gold -= price;
-      if (type === 'comp') {
-        state.compTickets = (state.compTickets || 0) + amount;
-        log(`🐾 购买了 ${amount} 张随从券, -${price}💰`, 'good');
-      } else {
-        state.tickets += amount;
-        log(`🎫 购买了 ${amount} 张通用券, -${price}💰`, 'good');
-      }
+      state.gem += amount;
+      log(`💎 兑换 ${amount} 钻石, -${fmt(price)}💰`, 'good');
       markDirty('shop');
     }
   });
@@ -925,7 +916,7 @@ function setupMainButtons() {
       spawnMonster();
       markDirty('map');
     } else if (state.mode === 'tower') {
-      if (!confirm('确定撤离无尽塔?(本次进度丢失,但塔币和最高层保留)')) return;
+      if (!confirm('确定撤离无尽塔?(本次进度丢失,但已得荣誉和最高层保留)')) return;
       log('🚪 撤离 无尽塔', 'info');
       leaveTower();
       markDirty('dungeon');
@@ -1130,7 +1121,6 @@ function setupMainButtons() {
       else if (act === 'arenaReroll')   { arenaReroll(); renderArena(); }
       else if (act === 'arenaSetTactic') { arenaSetTactic(btn.dataset.key); renderArena(); }
       else if (act === 'arenaBuy')      { arenaBuy(btn.dataset.key); renderArena(); }
-      else if (act === 'arenaBuyArsenal') { arenaBuyArsenal(btn.dataset.key); renderArena(); }
     });
   }
 

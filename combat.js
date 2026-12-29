@@ -12630,11 +12630,11 @@ const COMPANION_SKILL_DMG_BONUS = 2.05;  // 随从技能伤害全局加成
 const COMPANION_HEAL_SCALE = 1.25;        // 随从治疗统一收口
 const COMPANION_RESONANCE_CD_MS = 60000;  // 羁绊共鸣:收藏羁绊转为低频战斗连携
 const COMPANION_AWAKEN_COST = {
-  white:{ shards:18, gold:80000, essence:25, gem:0, honor:0, statPct:0.15 },
-  green:{ shards:28, gold:160000, essence:45, gem:0, honor:400, statPct:0.20 },
-  blue:{ shards:42, gold:360000, essence:95, gem:15, honor:1000, statPct:0.26 },
-  purple:{ shards:70, gold:900000, essence:220, gem:50, honor:3200, statPct:0.34 },
-  orange:{ shards:110, gold:2200000, essence:520, gem:120, honor:8000, statPct:0.48 },
+  white:{ gold:80000, essence:205, gem:0, honor:0, statPct:0.15 },
+  green:{ gold:160000, essence:325, gem:0, honor:400, statPct:0.20 },
+  blue:{ gold:360000, essence:515, gem:15, honor:1000, statPct:0.26 },
+  purple:{ gold:900000, essence:920, gem:50, honor:3200, statPct:0.34 },
+  orange:{ gold:2200000, essence:1620, gem:120, honor:8000, statPct:0.48 },
 };
 const COMPANION_AWAKEN_HERO_MOD = {
   white:{ atkPct:1, hpPct:1, defPct:1 },
@@ -13271,11 +13271,11 @@ function applyCompanionChallengeScalingToCurrent(){
   for(const mon of state.currentMonsters) applyCompanionChallengeScaling(mon);
 }
 const COMPANION_MISSION_TYPES = [
-  { key:'frontline', name:'前线护送', icon:'🛡️', role:'tank', trait:'support', minutes:18, desc:'护送补给穿过交战区。坦克和护盾型随从更容易拿到额外奖励。', reward:{ gold:220, honor:18, shards:1 } },
-  { key:'recon', name:'荒野侦察', icon:'🏹', role:'dps', trait:'control', minutes:16, desc:'侦察地图、标记稀有怪和伏击点。输出、控制和高星随从会提高完成度。', reward:{ gold:180, essence:5, shards:1 } },
-  { key:'triage', name:'战地救护', icon:'💚', role:'heal', trait:'heal', minutes:20, desc:'救治受伤冒险者并回收可用物资。辅助和治疗随从更擅长这类任务。', reward:{ essence:7, honor:12, shards:1 } },
-  { key:'artifact', name:'遗物回收', icon:'💎', role:'dps', trait:'summon', minutes:28, desc:'深入遗迹回收可用魔法残片。召唤型随从能分摊风险并提高额外随从券概率。', reward:{ gold:260, essence:8, shards:2, ticketChance:0.18 } },
-  { key:'command', name:'指挥桌战役', icon:'📜', role:'tank', trait:'control', minutes:36, desc:'模拟职业大厅指挥桌的长线任务。高品质随从会显著提高奖励倍率。', reward:{ gold:420, honor:28, essence:10, shards:2, ticketChance:0.28 } },
+  { key:'frontline', name:'前线护送', icon:'🛡️', role:'tank', trait:'support', minutes:18, desc:'护送补给穿过交战区。坦克和护盾型随从更容易拿到额外奖励。', reward:{ essence:10, gold:220, honor:18 } },
+  { key:'recon', name:'荒野侦察', icon:'🏹', role:'dps', trait:'control', minutes:16, desc:'侦察地图、标记稀有怪和伏击点。输出、控制和高星随从会提高完成度。', reward:{ gold:180, essence:15 } },
+  { key:'triage', name:'战地救护', icon:'💚', role:'heal', trait:'heal', minutes:20, desc:'救治受伤冒险者并回收可用物资。辅助和治疗随从更擅长这类任务。', reward:{ essence:17, honor:12 } },
+  { key:'artifact', name:'遗物回收', icon:'💎', role:'dps', trait:'summon', minutes:28, desc:'深入遗迹回收可用魔法残片。召唤型随从能分摊风险并提高获得钻石的概率。', reward:{ gold:260, essence:28, gemBonusChance:0.18 } },
+  { key:'command', name:'指挥桌战役', icon:'📜', role:'tank', trait:'control', minutes:36, desc:'模拟职业大厅指挥桌的长线任务。高品质随从会显著提高奖励倍率。', reward:{ gold:420, honor:28, essence:30, gemBonusChance:0.28 } },
 ];
 function ensureCompanionMissionState(){
   if(!state.companionMissions || typeof state.companionMissions !== 'object') state.companionMissions = {active:[], totalCompleted:0, history:[]};
@@ -13335,9 +13335,8 @@ function companionMissionReward(mission, tpl, comp, score, success){
   if(r.gold) out.gold = Math.max(1, Math.floor((r.gold + lvl * 18) * mult));
   if(r.essence) out.essence = Math.max(1, Math.floor((r.essence + lvl * 0.14) * mult));
   if(r.honor) out.honor = Math.max(1, Math.floor((r.honor + lvl * 0.18) * mult));
-  if(r.shards) out.shards = Math.max(1, Math.floor(r.shards + (success ? 1 : 0) + (stars >= 5 ? 1 : 0)));
   const roll = companionMissionRoll(`${mission.key}:${comp.key}:${stars}:${state.companionMissions?.totalCompleted || 0}`);
-  if(r.ticketChance && roll < r.ticketChance + (success ? 0.08 : 0) + (q.key === 'orange' ? 0.05 : 0)) out.compTickets = 1;
+  if(r.gemBonusChance && roll < r.gemBonusChance + (success ? 0.08 : 0) + (q.key === 'orange' ? 0.05 : 0)) out.gem = COMPANION_DRAW_GEM;
   return out;
 }
 function companionMissionRoll(seedText){
@@ -13351,8 +13350,7 @@ function companionMissionRewardText(reward, qualityName){
   if(reward.gold) bits.push(`金币 ${reward.gold}`);
   if(reward.essence) bits.push(`精华 ${reward.essence}`);
   if(reward.honor) bits.push(`荣誉 ${reward.honor}`);
-  if(reward.shards) bits.push(`${qualityName || '品质'}通用碎片×${reward.shards}`);
-  if(reward.compTickets) bits.push(`随从券×${reward.compTickets}`);
+  if(reward.gem) bits.push(`钻石 ${reward.gem}`);
   return bits.join(' · ') || '少量资源';
 }
 function startCompanionMission(compKey, missionKey){
@@ -13388,11 +13386,7 @@ function claimCompanionMission(id){
   state.gold = (state.gold || 0) + (reward.gold || 0);
   state.essence = (state.essence || 0) + (reward.essence || 0);
   state.honor = (state.honor || 0) + (reward.honor || 0);
-  state.compTickets = (state.compTickets || 0) + (reward.compTickets || 0);
-  if(reward.shards){
-    if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
-    state.compUniversalShards[q.key] = (state.compUniversalShards[q.key] || 0) + reward.shards;
-  }
+  state.gem = (state.gem || 0) + (reward.gem || 0);
   ms.active.splice(idx, 1);
   ms.totalCompleted = (ms.totalCompleted || 0) + 1;
   ms.history.unshift({
@@ -13998,11 +13992,7 @@ function tickCompanion(now){const comp=getActiveCompanion();if(!comp)return;cons
     }
   }}
 function companionDraw(){
-  if((state.compTickets||0)<1)return log('🐾随从券不足,去商店购买','bad');
-  state.compTickets--;
-  // 初始化通用碎片
-  if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
-  const univ = state.compUniversalShards;
+  if((state.gem||0)<COMPANION_DRAW_GEM)return log(`钻石不足,抽取需要 ${COMPANION_DRAW_GEM}💎`,'bad');
   // 过滤奖池: 某品质全部拥有且满星 → 排除
   const qualityKeys = ['white','green','blue','purple','orange'];
   const ownedMap = {}; for(const c of state.companions) ownedMap[c.key] = c;
@@ -14015,6 +14005,7 @@ function companionDraw(){
   }
   const pool = COMPANIONS.filter(t => !fullQuality.has(compQuality(t).key));
   if(!pool.length) return log('🎰 所有品质随从均已满星并觉醒!','good');
+  state.gem -= COMPANION_DRAW_GEM;
   // 加权随机
   let total=0;const w=pool.map(c=>{const x=compQuality(c).weight;total+=x;return x;});
   let r=Math.random()*total;let tpl=pool[0];
@@ -14022,10 +14013,10 @@ function companionDraw(){
   const q=compQuality(tpl);
   const existing=state.companions.find(c=>c.key===tpl.key);
   if(existing){
-    // 重复 → 获得该品质通用碎片
-    const shards=({white:1,green:2,blue:3,purple:5,orange:8})[q.key]||1;
-    univ[q.key] = (univ[q.key]||0) + shards;
-    log(`🎰 抽到重复! ${tpl.emoji}${tpl.name}(${q.name})→+${shards}${q.name}通用碎片 (共${univ[q.key]})`,'info');
+    // 重复 → 按品质返还精华(升星材料)
+    const gain=companionDuplicateEssence(q);
+    state.essence=(state.essence||0)+gain;
+    log(`🎰 抽到重复! ${tpl.emoji}${tpl.name}(${q.name})→+${gain}精华`,'info');
   }else{
     state.companions.push({key:tpl.key,stars:1});
     log(`🎰 获得随从! ${tpl.emoji}${tpl.name}【${q.name}】`,(q.key==='orange'||q.key==='purple')?'legend':'good');
@@ -14039,17 +14030,9 @@ function upgradeCompanion(idx){
   if((comp.stars||1)>=5)return log('已满星','bad');
   const q = compQuality(tpl);
   const need=companionUpgradeNeed(comp, q);
-  // 优先用该随从专属碎片, 不足时用通用碎片
-  if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
-  const have = (state.companionShards[comp.key]||0) + (state.compUniversalShards[q.key]||0);
-  if(have<need)return log(`碎片不足(${have}/${need})`,'bad');
-  // 先扣专属碎片, 再扣通用
-  let remaining = need;
-  const specific = state.companionShards[comp.key]||0;
-  const deductSpecific = Math.min(specific, remaining);
-  state.companionShards[comp.key] = specific - deductSpecific;
-  remaining -= deductSpecific;
-  if(remaining > 0) state.compUniversalShards[q.key] -= remaining;
+  const have=state.essence||0;
+  if(have<need)return log(`精华不足(${have}/${need})`,'bad');
+  state.essence-=need;
   comp.stars=(comp.stars||1)+1;
   log(`⭐ ${tpl?.name} 升到 ${comp.stars} 星!`,'good');
   recomputeStats();markDirty('companion','hero');
@@ -14059,21 +14042,17 @@ function getUpgradeCost(comp){
   if(stars>=5)return {type:'满星',need:0,have:0,maxed:true};
   const tpl = COMPANIONS.find(c=>c.key===comp.key);
   const q = compQuality(tpl);
-  if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
-  return {type:'升星',need:companionUpgradeNeed(comp, q),have:(state.companionShards[comp.key]||0)+(state.compUniversalShards[q.key]||0),maxed:false};
+  return {type:'升星',need:companionUpgradeNeed(comp, q),have:state.essence||0,maxed:false};
 }
 function getCompanionAwakenCost(comp, tpl){
   if(!comp || !tpl) return null;
   const q = compQuality(tpl);
   const base = companionAwakenCostBase(q.key);
-  if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
   const cost = {
     type:'觉醒',
     quality:q,
     awakened:companionIsAwakened(comp),
     locked:(comp.stars || 1) < 5,
-    needShards:base.shards,
-    haveShards:state.compUniversalShards[q.key] || 0,
     gold:base.gold || 0,
     essence:base.essence || 0,
     gem:base.gem || 0,
@@ -14081,7 +14060,6 @@ function getCompanionAwakenCost(comp, tpl){
     statPct:base.statPct || 0.1,
   };
   cost.ready = !cost.awakened && !cost.locked &&
-    cost.haveShards >= cost.needShards &&
     (state.gold || 0) >= cost.gold &&
     (state.essence || 0) >= cost.essence &&
     (state.gem || 0) >= cost.gem &&
@@ -14090,7 +14068,7 @@ function getCompanionAwakenCost(comp, tpl){
 }
 function companionAwakenCostText(cost){
   if(!cost) return '';
-  const bits = [`${cost.quality?.name || ''}通用碎片 ${cost.haveShards}/${cost.needShards}`];
+  const bits = [];
   if(cost.gold) bits.push(`金币 ${typeof fmt === 'function' ? fmt(cost.gold) : cost.gold}`);
   if(cost.essence) bits.push(`精华 ${cost.essence}`);
   if(cost.gem) bits.push(`钻石 ${cost.gem}`);
@@ -14104,7 +14082,6 @@ function awakenCompanion(idx){
   if(cost.awakened) return log(`${tpl.name} 已觉醒`,'bad');
   if(cost.locked) return log(`${tpl.name} 需要先升到5星才能觉醒`,'bad');
   if(!cost.ready) return log(`觉醒资源不足: ${companionAwakenCostText(cost)}`,'bad');
-  state.compUniversalShards[cost.quality.key] -= cost.needShards;
   state.gold -= cost.gold;
   state.essence = (state.essence || 0) - cost.essence;
   state.gem = (state.gem || 0) - cost.gem;
@@ -14120,7 +14097,10 @@ function awakenCompanion(idx){
 function companionUpgradeNeed(comp, q){
   const stars = comp?.stars || 1;
   const mult = ({ white:0.55, green:0.70, blue:0.86, purple:1, orange:1 })[q?.key] || 1;
-  return Math.max(2, Math.ceil(stars * 8 * mult));
+  return Math.max(2, Math.ceil(stars * 8 * mult)) * 10;   // 精华
+}
+function companionDuplicateEssence(q){
+  return ({white:10,green:20,blue:30,purple:50,orange:80})[q?.key] || 10;
 }
 
 /* ---------- 副本/大秘境最终Boss招牌机制 ----------

@@ -12,17 +12,17 @@ const WORLD_INVASION_FRONTS = [
   { key:'legion', icon:'😈', name:'军团裂隙', color:'#22c55e', desc:'邪能裂隙撕开天空,召来燃烧军团残部。', goal:760, tags:['kill','rare','worldBoss'], reward:{gold:160000, gem:55, essence:48} },
   { key:'twilight', icon:'👁️', name:'暮光低语', color:'#a855f7', desc:'暮光信徒在低语中寻找新的献祭目标。', goal:700, tags:['kill','rare'], reward:{gold:150000, honor:1400, essence:42} },
   { key:'elemental', icon:'🌋', name:'元素暴走', color:'#f97316', desc:'火焰、风暴与大地在失衡中冲击各地。', goal:680, tags:['kill','dungeon'], reward:{gold:145000, gem:45, essence:50} },
-  { key:'pirate', icon:'⚓', name:'海盗封锁', color:'#38bdf8', desc:'海盗舰队拦截航道,劫掠补给与宝石。', goal:540, tags:['kill','dungeon'], reward:{gold:210000, tickets:1, honor:700} },
+  { key:'pirate', icon:'⚓', name:'海盗封锁', color:'#38bdf8', desc:'海盗舰队拦截航道,劫掠补给与宝石。', goal:540, tags:['kill','dungeon'], reward:{ gem:5, gold:210000, honor:700} },
   { key:'black_dragon', icon:'🐲', name:'黑龙密令', color:'#ef4444', desc:'黑龙信使正在回收危险的古代誓约。', goal:820, tags:['rare','worldBoss'], reward:{gold:220000, gem:75, essence:70} },
   { key:'primalist', icon:'🌩️', name:'原始风暴', color:'#22d3ee', desc:'原始主义者召来风暴,试图重塑群岛秩序。', goal:900, tags:['kill','rare','worldBoss'], reward:{gold:260000, gem:90, honor:1800} },
-  { key:'infinite', icon:'⏳', name:'永恒扰流', color:'#facc15', desc:'永恒龙裔扰乱时间线,让旧敌重新现身。', goal:780, tags:['dungeon','worldBoss'], reward:{gold:240000, essence:90, tickets:2} },
+  { key:'infinite', icon:'⏳', name:'永恒扰流', color:'#facc15', desc:'永恒龙裔扰乱时间线,让旧敌重新现身。', goal:780, tags:['dungeon','worldBoss'], reward:{ gem:10, gold:240000, essence:90} },
   { key:'mogu', icon:'⚡', name:'魔古雷令', color:'#eab308', desc:'雷霆遗民寻找重铸帝国的古代命令。', goal:650, tags:['kill','dungeon'], reward:{gold:175000, honor:1600, essence:45} },
   { key:'nightmare', icon:'🌑', name:'梦魇蔓延', color:'#84cc16', desc:'翡翠梦魇的残根在林地深处继续扩散。', goal:720, tags:['kill','rare'], reward:{gold:190000, gem:65, essence:58} },
   { key:'void', icon:'🕳️', name:'虚空回声', color:'#6366f1', desc:'虚空回声在群星边缘寻找薄弱的现实。', goal:860, tags:['rare','worldBoss'], reward:{gold:280000, gem:100, essence:85} },
-  { key:'karesh_devourer', icon:'🧿', name:'吞界裂潮', color:'#38bdf8', desc:'吞界裂潮撕开卡雷什荒原,幸存圆顶正被成片拖入虚无。', goal:980, tags:['kill','dungeon','rare'], reward:{gold:420000, essence:140, waystoneFragments:4}, mapKeys:['karesh','rhovan'], dungeonKeys:['archival_assault','ecodome_aldani','oasis_succession','ecodome_rhovan'], rareMapKeys:['karesh','rhovan'], art:'assets/wow/art/karesh-map.png', focus:'卡雷什荒原 / 罗凡圆顶', contextBonus:{ kill:1, dungeon:90, rare:120 } },
-  { key:'shadowguard_fleet', icon:'🌑', name:'影卫舰列', color:'#8b5cf6', desc:'影卫舰队在影点与沙恩多拉间重建相位封锁,猎令直指一切援军。', goal:1160, tags:['kill','dungeon','worldBoss'], reward:{gold:520000, honor:4800, apexMarks:20}, mapKeys:['shadow_point','shandorah'], dungeonKeys:['shadowpoint_breach','overlook_zoshul','manaforge_omega','shandorah_conclave'], worldBossKeys:['shadowpoint_vexis','shandorah_astromancer'], art:'assets/wow/art/shadow-point.png', focus:'影点 / 沙恩多拉 / 法力熔炉航线', contextBonus:{ kill:1, dungeon:110, worldBoss:260 } },
-  { key:'primeus_redaction', icon:'📚', name:'普莱姆斯删改令', color:'#67e8f9', desc:'抄录圣所把闯入者与幸存者一并标记为“待删改对象”,秘库正在主动清场。', goal:1040, tags:['kill','dungeon','rare'], reward:{gold:560000, gem:160, essence:160, waystoneFragments:5}, mapKeys:['primeus'], dungeonKeys:['primeus_repository'], rareMapKeys:['primeus'], art:'assets/wow/art/primeus-repository.png', focus:'秘境:普莱姆斯 / 档案秘库', contextBonus:{ kill:2, dungeon:180, rare:180 } },
-  { key:'voidrazor_breach', icon:'🪐', name:'虚刃裂幕', color:'#f472b6', desc:'虚无剃刀庇护所的边界正在崩落,每一道裂幕都在把吞界观测体送往前线。', goal:1240, tags:['dungeon','rare','worldBoss'], reward:{gold:640000, essence:220, apexMarks:28, waystoneFragments:6}, mapKeys:['voidrazor'], dungeonKeys:['voidrazor_sanctum'], rareMapKeys:['voidrazor'], worldBossKeys:['shandorah_astromancer'], art:'assets/wow/art/voidrazor-sanctum.png', focus:'虚无剃刀庇护所 / 终域裂幕', contextBonus:{ dungeon:220, rare:200, worldBoss:320 } },
+  { key:'karesh_devourer', icon:'🧿', name:'吞界裂潮', color:'#38bdf8', desc:'吞界裂潮撕开卡雷什荒原,幸存圆顶正被成片拖入虚无。', goal:980, tags:['kill','dungeon','rare'], reward:{gold:420000, essence:160}, mapKeys:['karesh','rhovan'], dungeonKeys:['archival_assault','ecodome_aldani','oasis_succession','ecodome_rhovan'], rareMapKeys:['karesh','rhovan'], art:'assets/wow/art/karesh-map.png', focus:'卡雷什荒原 / 罗凡圆顶', contextBonus:{ kill:1, dungeon:90, rare:120 } },
+  { key:'shadowguard_fleet', icon:'🌑', name:'影卫舰列', color:'#8b5cf6', desc:'影卫舰队在影点与沙恩多拉间重建相位封锁,猎令直指一切援军。', goal:1160, tags:['kill','dungeon','worldBoss'], reward:{gold:520000, honor:6800}, mapKeys:['shadow_point','shandorah'], dungeonKeys:['shadowpoint_breach','overlook_zoshul','manaforge_omega','shandorah_conclave'], worldBossKeys:['shadowpoint_vexis','shandorah_astromancer'], art:'assets/wow/art/shadow-point.png', focus:'影点 / 沙恩多拉 / 法力熔炉航线', contextBonus:{ kill:1, dungeon:110, worldBoss:260 } },
+  { key:'primeus_redaction', icon:'📚', name:'普莱姆斯删改令', color:'#67e8f9', desc:'抄录圣所把闯入者与幸存者一并标记为“待删改对象”,秘库正在主动清场。', goal:1040, tags:['kill','dungeon','rare'], reward:{gold:560000, gem:160, essence:185}, mapKeys:['primeus'], dungeonKeys:['primeus_repository'], rareMapKeys:['primeus'], art:'assets/wow/art/primeus-repository.png', focus:'秘境:普莱姆斯 / 档案秘库', contextBonus:{ kill:2, dungeon:180, rare:180 } },
+  { key:'voidrazor_breach', icon:'🪐', name:'虚刃裂幕', color:'#f472b6', desc:'虚无剃刀庇护所的边界正在崩落,每一道裂幕都在把吞界观测体送往前线。', goal:1240, tags:['dungeon','rare','worldBoss'], reward:{ honor:2800, gold:640000, essence:250}, mapKeys:['voidrazor'], dungeonKeys:['voidrazor_sanctum'], rareMapKeys:['voidrazor'], worldBossKeys:['shandorah_astromancer'], art:'assets/wow/art/voidrazor-sanctum.png', focus:'虚无剃刀庇护所 / 终域裂幕', contextBonus:{ dungeon:220, rare:200, worldBoss:320 } },
   { key:'qiraji', icon:'🪲', name:'其拉虫潮', color:'#c084fc', desc:'沉睡虫群沿旧日隧道再次涌动。', goal:600, tags:['kill','rare'], reward:{gold:155000, honor:1200, essence:44} },
 ];
 
@@ -85,9 +85,6 @@ function invasionRewardText(r) {
   if (r.gem) parts.push(`${r.gem}💎`);
   if (r.honor) parts.push(`${fmt(r.honor)}🏅`);
   if (r.essence) parts.push(`${r.essence}✨`);
-  if (r.tickets) parts.push(`${r.tickets}🎫`);
-  if (r.apexMarks) parts.push(`${r.apexMarks}✦`);
-  if (r.waystoneFragments) parts.push(`${r.waystoneFragments}🪨`);
   return parts.join(' ');
 }
 function invasionSourceText(front) {
@@ -153,15 +150,6 @@ function grantInvasionReward(r) {
   if (r.gem) state.gem += r.gem;
   if (r.honor) state.honor += r.honor;
   if (r.essence) state.essence += r.essence;
-  if (r.tickets) state.tickets = (state.tickets || 0) + r.tickets;
-  if (r.apexMarks) {
-    if (typeof ensureEventState === 'function') ensureEventState();
-    if (!state.worldBoss) state.worldBoss = { lastKill:{}, shards:0, totalKilled:0, stageClears:{}, rareKills:{}, apexMarks:0 };
-    state.worldBoss.apexMarks = (state.worldBoss.apexMarks || 0) + r.apexMarks;
-  }
-  if (r.waystoneFragments && typeof grantWaystoneFragmentsRaw === 'function') {
-    grantWaystoneFragmentsRaw(r.waystoneFragments, 'world_invasion');
-  }
 }
 function claimWorldInvasion(frontKey) {
   const wi = ensureWorldInvasions();
@@ -187,7 +175,7 @@ function renderWorldInvasionSub() {
   const active = activeInvasionFronts();
   let html = `<div class="invasion-hero" style="background-image:linear-gradient(90deg, rgba(8,12,24,.92), rgba(8,12,24,.56)), url('${INVASION_KARESH_BANNER}')">
     <div class="invasion-hero-title">🛡️ 世界入侵前线</div>
-    <div class="invasion-hero-text">世界入侵轮换: <b>${fmtCd(cd)}</b> 后换线 · 已压制 <b>${wi.totalClaims || 0}</b> 条前线 · 卡雷什前线现可额外产出 <b>界碑碎片</b> 与 <b>星痕</b>。</div>
+    <div class="invasion-hero-text">世界入侵轮换: <b>${fmtCd(cd)}</b> 后换线 · 已压制 <b>${wi.totalClaims || 0}</b> 条前线 · 卡雷什前线现可额外产出 <b>荣誉</b> 与 <b>精华</b>。</div>
   </div>
   <div class="prog-summary muted">击杀、副本、稀有精英和世界Boss会自动推进当前开放的入侵前线; 若目标正好属于卡雷什、影点、普莱姆斯或虚无剃刀战区,会获得额外进度。</div>
   <div class="invasion-grid">`;

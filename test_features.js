@@ -28,7 +28,7 @@ function boot(store, failKey) {
     },
   };
   vm.createContext(ctx);
-  for (const f of ['data.js', 'state.js']) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+  for (const f of ['data.js', 'currency.js', 'state.js']) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
   vm.runInContext('state = loadState();', ctx);
   return code => vm.runInContext(code, ctx);
 }
@@ -63,4 +63,22 @@ run('saveState()');
 assert.strictEqual(full[KEY], broken);
 
 assert.throws(() => run('parseSave(JSON.stringify({characters:[]}))'), /不兼容/);
+/* 货币: 已取消的货币折算后删除,且只折算一次 */
+const old = JSON.parse(store[KEY + '_backup']);
+const before = { gem: old.account.gem, honor: old.account.honor, essence: old.account.essence };
+Object.assign(old.account, { tickets: 4, compTickets: 3, towerCoin: 50, companionShards: { a: 2 }, compUniversalShards: { white: 3 } });
+old.account.timewalking = Object.assign({}, old.account.timewalking, { badges: 2, missions: [{ reward: { honor: 100, badges: 4 } }] });
+old.characters[0].worldBoss.shards = 5;
+old.characters[0].arena.seals = 7;
+const legacy = { [KEY]: JSON.stringify(old) };
+run = boot(legacy);
+const totals = () => ({ gem: run('state.gem'), honor: run('state.honor'), essence: run('state.essence') });
+const after = { gem: before.gem + 4 * 5 + 3 * 10, honor: before.honor + 500 + 400 + 500 + 700, essence: before.essence + 50 };
+assert.deepStrictEqual(totals(), after);
+assert.strictEqual(run('JSON.stringify(account.timewalking.missions[0].reward)'), JSON.stringify({ honor: 900, points: 4 }));
+run('saveState()');
+run = boot(legacy);
+assert.deepStrictEqual(totals(), after);
+assert.ok(!/"(tickets|compTickets|towerCoin|seals|badges|compUniversalShards)"/.test(legacy[KEY]));
+
 console.log('Feature, navigation and save checks passed.');

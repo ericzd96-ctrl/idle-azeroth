@@ -1,7 +1,7 @@
 /* =========================================================
    events.js — 世界Boss / 日常任务 / 赛季 三合一
    ----------------------------------------------------------
-   - 世界Boss: 阶段守关 + 终局巨型怪物,8h CD,掉橙装碎片+精华
+   - 世界Boss: 阶段守关 + 终局巨型怪物,8h CD,掉装备+荣誉+精华
    - 日常: 每日3条随机任务,完成给资源,7连解周宝箱
    - 赛季: 14天一赛季,从战斗中累计积分,段位结算给永久资源加成+称号
    ========================================================= */
@@ -29,71 +29,71 @@ const WORLD_BOSSES = [
   { key:'deathwing', name:'死亡之翼·灭世者', emoji:'🐲', lvl:85, minLvl:80, color:'#dc2626',
     desc:'被腐化的大地守护神，真正的终局世界Boss之一。',
     hpMul:42, atkMul:5.4, defMul:3.8, cdHours:8,
-    rewards:{ gold:90000, gem:150, honor:4200, essence:45, shards:10 } },
+    rewards:{ gold:90000, gem:150, honor:5200, essence:45 } },
   { key:'ragnaros', name:'拉格纳罗斯·火焰之王', emoji:'🔥', lvl:85, minLvl:80, color:'#f97316',
     desc:'熔火之心最深处的炎王，普攻和技能都不会再像挠痒痒。',
     hpMul:38, atkMul:5.8, defMul:3.4, cdHours:8,
-    rewards:{ gold:82000, gem:130, honor:4000, essence:50, shards:8 } },
+    rewards:{ gold:82000, gem:130, honor:4800, essence:50 } },
   { key:'cthun', name:'克苏恩·疯狂之眼', emoji:'👁️', lvl:85, minLvl:80, color:'#a855f7',
     desc:'希利苏斯旧神低语的本体，拖得越久越容易被机制碾碎。',
     hpMul:46, atkMul:5.1, defMul:4.1, cdHours:8,
-    rewards:{ gold:86000, gem:160, honor:4600, essence:40, shards:12 } },
+    rewards:{ gold:86000, gem:160, honor:5800, essence:40 } },
   { key:'yogg_saron', name:'尤格萨隆·千喉之梦', emoji:'🧠', lvl:86, minLvl:80, color:'#8b5cf6',
     desc:'奥杜尔深处的梦魇低语，会用恐惧、镜像与灵魂链接拖垮队伍。',
     hpMul:49, atkMul:5.35, defMul:4.25, cdHours:8,
-    rewards:{ gold:94000, gem:170, honor:5000, essence:48, shards:12 } },
+    rewards:{ gold:94000, gem:170, honor:6200, essence:48 } },
   { key:'alakir', name:'奥拉基尔·风暴王座', emoji:'🌪️', lvl:86, minLvl:80, color:'#06b6d4',
     desc:'元素位面的风暴君王，攻速极快，擅长打断与连锁压制。',
     hpMul:44, atkMul:5.75, defMul:3.85, cdHours:8,
-    rewards:{ gold:98000, gem:175, honor:5200, essence:50, shards:13 } },
+    rewards:{ gold:98000, gem:175, honor:6500, essence:50 } },
   { key:'lei_shen', name:'雷神·雷霆之王', emoji:'⚡', lvl:88, minLvl:80, color:'#eab308',
     desc:'魔古帝国的暴君归来，闪电、沉默与处刑会连续考验爆发窗口。',
     hpMul:52, atkMul:5.9, defMul:4.4, cdHours:8,
-    rewards:{ gold:112000, gem:195, honor:5900, essence:58, shards:15 } },
+    rewards:{ gold:112000, gem:195, honor:7400, essence:58 } },
   { key:'rukhmar', name:'鲁克玛', emoji:'🦅', lvl:89, minLvl:80, color:'#fb923c',
     desc:'阿兰卡峰林天幕下的炽阳巨鸟会用日炎羽流与俯冲重压撕碎阵线,是德拉诺时序线真正该出现的空中王者。',
     hpMul:56, atkMul:6.05, defMul:4.7, cdHours:8,
-    rewards:{ gold:128000, gem:220, honor:6400, essence:66, shards:18 } },
+    rewards:{ gold:128000, gem:220, honor:8200, essence:66 } },
   { key:'argus_unmaker', name:'阿古斯·寂灭者', emoji:'🌌', lvl:90, minLvl:80, color:'#6366f1',
     desc:'群星尽头的终极试炼，拥有极高耐久与多段压制机制。',
     hpMul:61, atkMul:6.25, defMul:4.95, cdHours:8,
-    rewards:{ gold:150000, gem:260, honor:8200, essence:82, shards:22 } },
+    rewards:{ gold:150000, gem:260, honor:10400, essence:82 } },
   { key:'queen_azshara', name:'阿兹莎拉女王', emoji:'🔱', lvl:91, minLvl:80, color:'#0ea5e9',
     desc:'纳沙塔尔最深处的女王会把潮汐、古神低语与娜迦军势一并压到世界战场,专门惩罚只会站桩输出的终局队伍。',
     hpMul:64, atkMul:6.4, defMul:5.02, cdHours:8,
-    rewards:{ gold:162000, gem:278, honor:8600, essence:88, shards:24 } },
+    rewards:{ gold:162000, gem:278, honor:11000, essence:88 } },
   { key:'raszageth_storm', name:'莱萨杰丝·风暴化身', emoji:'🌩️', lvl:92, minLvl:80, color:'#22d3ee',
     desc:'从龙岛风暴中再度醒来的原始化身，用雷霆与飓风撕开守护者的阵线。',
     hpMul:66, atkMul:6.55, defMul:5.1, cdHours:8,
-    rewards:{ gold:170000, gem:290, honor:9000, essence:92, shards:25 } },
+    rewards:{ gold:170000, gem:290, honor:11500, essence:92 } },
   { key:'sire_denathrius', name:'主宰者德纳修斯', emoji:'🩸', lvl:93, minLvl:80, color:'#be123c',
     desc:'纳斯利亚堡的主宰者会把罪碑、夜宴与石裔军势直接搬进野外,让终局角色也得认真处理每个读条窗口。',
     hpMul:71, atkMul:6.82, defMul:5.42, cdHours:8,
-    rewards:{ gold:188000, gem:318, honor:9800, essence:102, shards:28 } },
+    rewards:{ gold:188000, gem:318, honor:12600, essence:102 } },
   { key:'xal_atath', name:'虚空先驱萨拉塔斯', emoji:'🕸️', lvl:96, minLvl:80, color:'#7c3aed',
     desc:'黑血与虚空丝线背后的低语者,会把蛛魔王宫的终局压迫带到世界战场。',
     hpMul:78, atkMul:7.15, defMul:5.85, cdHours:8,
-    rewards:{ gold:230000, gem:360, honor:11200, essence:125, shards:32 } },
+    rewards:{ gold:230000, gem:360, honor:14400, essence:125 } },
   { key:'reshanor', name:'雷沙诺尔·无缚者', emoji:'🧿', lvl:100, minLvl:82, color:'#38bdf8',
     desc:'卡雷什相位风暴中的新世界Boss,不羁能量会把终局角色的续航与打断窗口一起压到极限。',
     hpMul:88, atkMul:7.85, defMul:6.25, cdHours:8,
-    rewards:{ gold:280000, gem:420, honor:12800, essence:150, shards:40 } },
+    rewards:{ gold:280000, gem:420, honor:16800, essence:150 } },
   { key:'shadowpoint_vexis', name:'影点总督维克席斯', emoji:'🌑', lvl:102, minLvl:90, color:'#8b5cf6',
     desc:'Shadow Point 的裂隙总督把轨道炮列和影卫誓约都搬上了世界战场,专门拦截试图深入卡雷什的终局队伍。',
     hpMul:95, atkMul:8.2, defMul:6.65, cdHours:8,
-    rewards:{ gold:330000, gem:480, honor:14200, essence:172, shards:46 } },
+    rewards:{ gold:330000, gem:480, honor:18800, essence:172 } },
   { key:'shandorah_astromancer', name:'群星占相者诺维萨', emoji:'🌠', lvl:104, minLvl:94, color:'#60a5fa',
     desc:'沙恩多拉最高阶的占星师能把整片裂空天幕压缩成武器,是卡雷什终局事件线新的硬门槛。',
     hpMul:104, atkMul:8.55, defMul:7.05, cdHours:8,
-    rewards:{ gold:390000, gem:560, honor:15800, essence:195, shards:54 } },
+    rewards:{ gold:390000, gem:560, honor:21200, essence:195 } },
 ];
 for (const wb of WORLD_BOSSES) {
   const profile = (typeof WORLD_BOSS_SKILLSETS === 'object' && WORLD_BOSS_SKILLSETS[wb.key]) || null;
   if (profile) Object.assign(wb, profile);
 }
 const WBOSS_CD_HOURS = 8;
-const SHARD_EXCHANGE_COST = 50; // 50 碎片 = 1 自选橙装
-const APEX_MARK_EXCHANGE_COST = 120;
+const LEGEND_EXCHANGE_HONOR = 15000;   // 合成 1 件当前等级橙装
+const APEX_CHEST_HONOR = 30000;        // 顶峰猎箱:90 级以上橙装 + 钻石精华
 const WORLD_BOSS_CONTRACTS = [
   { level:0, name:'常规猎杀', icon:'📘', desc:'标准终局世界Boss现在也会带基础噩梦戒律、三段血线和战斗压迫。', hp:1, atk:1, def:1, reward:1, marks:0 },
   { level:1, name:'裂隙猎令', icon:'📕', desc:'世界Boss生命+36%、攻击+24%、防御+14%;噩梦戒律与阶段进一步加密,奖励+28%。', hp:1.36, atk:1.24, def:1.14, reward:1.28, marks:12 },
@@ -124,12 +124,12 @@ const WORLD_BOSS_PHASE_EVENTS = [
 /* 世界Boss 累计击杀里程碑(per-char,达标一次性奖励) */
 const WBOSS_KILL_MILESTONES = [
   { n:5,   reward:{ gem:20,  essence:15 } },
-  { n:15,  reward:{ gem:50,  essence:40,  shards:5 } },
-  { n:30,  reward:{ gem:120, essence:80,  shards:10 }, title:'屠龙者' },
-  { n:60,  reward:{ gem:300, essence:150, shards:20 }, title:'世界Boss征服者' },
-  { n:100, reward:{ gem:600, essence:300, shards:30 } },
-  { n:150, reward:{ gem:900, essence:450, shards:45 }, title:'终局讨伐者' },
-  { n:250, reward:{ gem:1600, essence:800, shards:80 }, title:'群星征服者' },
+  { n:15,  reward:{ honor:500, gem:50,  essence:40 } },
+  { n:30,  reward:{ honor:1000, gem:120, essence:80 }, title:'屠龙者' },
+  { n:60,  reward:{ honor:2000, gem:300, essence:150 }, title:'世界Boss征服者' },
+  { n:100, reward:{ honor:3000, gem:600, essence:300 } },
+  { n:150, reward:{ honor:4500, gem:900, essence:450 }, title:'终局讨伐者' },
+  { n:250, reward:{ honor:8000, gem:1600, essence:800 }, title:'群星征服者' },
 ];
 function worldBossCheckKillMilestone() {
   if (!state.worldBoss.killMs) state.worldBoss.killMs = {};
@@ -140,25 +140,23 @@ function worldBossCheckKillMilestone() {
       const r = m.reward || {};
       if (r.gem) state.gem += r.gem;
       if (r.essence) state.essence += r.essence;
-      if (r.shards) state.worldBoss.shards = (state.worldBoss.shards || 0) + r.shards;
+      if (r.honor) state.honor += r.honor;
       if (m.title && typeof unlockTitle === 'function') unlockTitle(m.title);
       const parts = [];
       if (r.gem) parts.push(r.gem + '💎'); if (r.essence) parts.push(r.essence + '✨');
-      if (r.shards) parts.push(r.shards + '🧩'); if (m.title) parts.push(`称号「${m.title}」`);
+      if (r.honor) parts.push(fmt(r.honor) + '🏅'); if (m.title) parts.push(`称号「${m.title}」`);
       log(`🏆 世界Boss 累计击杀 ${m.n} 次里程碑! ${parts.join(' ')}`, 'legend');
     }
   }
 }
 
 function ensureEventState() {
-  if (!state.worldBoss) state.worldBoss = { lastKill:{}, shards:0, totalKilled:0, stageClears:{}, rareKills:{} };
+  if (!state.worldBoss) state.worldBoss = { lastKill:{}, totalKilled:0, stageClears:{}, rareKills:{} };
   if (!state.worldBoss.lastKill) state.worldBoss.lastKill = {};
   if (!state.worldBoss.stageClears) state.worldBoss.stageClears = {};
   if (!state.worldBoss.rareKills) state.worldBoss.rareKills = {};
-  if (typeof state.worldBoss.shards !== 'number') state.worldBoss.shards = 0;
   if (typeof state.worldBoss.totalKilled !== 'number') state.worldBoss.totalKilled = 0;
   if (typeof state.worldBoss.contractLevel !== 'number') state.worldBoss.contractLevel = 0;
-  if (typeof state.worldBoss.apexMarks !== 'number') state.worldBoss.apexMarks = 0;
   if (!state.worldBoss.activeEncounter) state.worldBoss.activeEncounter = null;
   if (!state.eventsCounters) state.eventsCounters = { itemsRare:0, sessionGold:0, sessionKills:0, sessionDungeons:0 };
   // 赛季已搬到 account, 用 ensureSeason()
@@ -508,8 +506,7 @@ function onWorldBossKill(mon) {
   const rewardMult = worldBossEncounterRewardMult(encounter);
   const bonusGem = encounter ? Math.max(0, Math.floor((wb.rewards?.gem || 0) * (rewardMult - 1))) : 0;
   const bonusEssence = encounter ? Math.max(0, Math.floor((wb.rewards?.essence || 0) * (rewardMult - 1))) : 0;
-  const bonusShards = encounter ? Math.max(0, Math.floor((wb.rewards?.shards || 0) * (rewardMult - 1))) : 0;
-  const bonusMarks = worldBossEncounterMarkGain(wb, encounter);
+  const bonusHonor = worldBossEncounterMarkGain(wb, encounter) * 100;   // 高猎令额外荣誉
   state.worldBoss.lastKill[key] = Date.now();
   state.worldBoss.totalKilled = (state.worldBoss.totalKilled||0) + 1;
   worldBossCheckKillMilestone();
@@ -517,7 +514,7 @@ function onWorldBossKill(mon) {
   state.gem += (wb.rewards?.gem || 0) + bonusGem;
   if (typeof ensureMats==='function') ensureMats();
   state.essence += (wb.rewards?.essence || 0) + bonusEssence;
-  if (bonusMarks) state.worldBoss.apexMarks = (state.worldBoss.apexMarks || 0) + bonusMarks;
+  state.honor += bonusHonor;
 
   if (isStageWorldBoss(wb)) {
     const firstClear = !worldBossStageCleared(wb);
@@ -542,7 +539,6 @@ function onWorldBossKill(mon) {
     seasonAddPoints(180 + wb.lvl * 3, '阶段世界Boss');
     if (typeof gainXP === 'function') gainXP(0);
   } else {
-    state.worldBoss.shards = (state.worldBoss.shards||0) + (wb.rewards?.shards || 0) + bonusShards;
     for (let i = 0; i < 2; i++) {
       const ep = rollItem('epic', wb.lvl);
       addToInventory(ep);
@@ -563,9 +559,9 @@ function onWorldBossKill(mon) {
     }
     seasonAddPoints(500, '世界Boss');
     const encounterText = encounter
-      ? ` · ${encounter.contract.icon}${encounter.contract.name} · 奖励 ×${rewardMult.toFixed(2)} · 星痕 +${bonusMarks} · 戒律触发 ${encounter.assaultHits || 0} · 阶段 ${encounter.bossPhasesTriggered || 0} · 压迫 ${encounter.maxPressure || 0}`
+      ? ` · ${encounter.contract.icon}${encounter.contract.name} · 奖励 ×${rewardMult.toFixed(2)} · 额外荣誉 +${bonusHonor} · 戒律触发 ${encounter.assaultHits || 0} · 阶段 ${encounter.bossPhasesTriggered || 0} · 压迫 ${encounter.maxPressure || 0}`
       : '';
-    log(`🏆 击败 ${wb.name}! +${(wb.rewards.shards || 0) + bonusShards}橙装碎片 +${(wb.rewards.gem || 0) + bonusGem}💎 +${(wb.rewards.essence || 0) + bonusEssence}✨${encounterText}`, 'legend');
+    log(`🏆 击败 ${wb.name}! +${(wb.rewards.gem || 0) + bonusGem}💎 +${(wb.rewards.essence || 0) + bonusEssence}✨${encounterText}`, 'legend');
   }
 
   leaveWorldBoss();
@@ -601,22 +597,22 @@ function onRareEliteKill(mon) {
   markDirty('events', 'inventory', 'hero', 'map');
 }
 
-/* 用碎片换一件橙装(随机槽位) */
+/* 用荣誉换一件橙装(随机槽位) */
 function exchangeShards() {
   ensureEventState();
-  if ((state.worldBoss.shards||0) < SHARD_EXCHANGE_COST) { log('碎片不足', 'bad'); return; }
-  state.worldBoss.shards -= SHARD_EXCHANGE_COST;
+  if ((state.honor||0) < LEGEND_EXCHANGE_HONOR) { log(`荣誉不足,需要 ${LEGEND_EXCHANGE_HONOR}`, 'bad'); return; }
+  state.honor -= LEGEND_EXCHANGE_HONOR;
   const it = rollItem('legend', state.hero.lvl);
   addToInventory(it);
   if (typeof eventsOnItemGet==='function') eventsOnItemGet(it);
   if (typeof progressionOnLegendary==='function') progressionOnLegendary();
-  log(`🎁 用碎片合成 [${it.rarityName}] ${it.name}`, 'legend');
+  log(`🎁 用荣誉合成 [${it.rarityName}] ${it.name}`, 'legend');
   markDirty('events','inventory');
 }
 function exchangeApexMarks() {
   ensureEventState();
-  if ((state.worldBoss.apexMarks || 0) < APEX_MARK_EXCHANGE_COST) { log('星痕不足', 'bad'); return; }
-  state.worldBoss.apexMarks -= APEX_MARK_EXCHANGE_COST;
+  if ((state.honor || 0) < APEX_CHEST_HONOR) { log(`荣誉不足,需要 ${APEX_CHEST_HONOR}`, 'bad'); return; }
+  state.honor -= APEX_CHEST_HONOR;
   const progLvl = (typeof playerProgressLevel === 'function') ? playerProgressLevel() : (state.hero.lvl || 1);
   const lootLvl = Math.max(90, progLvl);
   const legend = rollItem('legend', lootLvl);
@@ -625,8 +621,7 @@ function exchangeApexMarks() {
   if (typeof progressionOnLegendary === 'function') progressionOnLegendary();
   state.gem += 140;
   state.essence += 55;
-  state.worldBoss.shards = (state.worldBoss.shards || 0) + 18;
-  log(`🌌 铸造顶峰猎箱: 获得 [${legend.rarityName}] ${legend.name} · +140💎 +55✨ +18🧩`, 'legend');
+  log(`🌌 铸造顶峰猎箱: 获得 [${legend.rarityName}] ${legend.name} · +140💎 +55✨`, 'legend');
   markDirty('events', 'inventory', 'hero');
 }
 
@@ -728,33 +723,24 @@ function eventsOnSubzoneClear() {}
 /* ============ 渲染 ============ */
 let eventsSubTab = 'wb';
 
-/* 活动页:两级结构。卡雷什的四个终局玩法归到一个入口下 */
+/* 活动页 */
 const EVENT_PAGES = [
   { key:'wb',             name:'🐲 世界首领', minLvl:1,  render:() => renderWorldBossSub() },
   { key:'bounty',         name:'🎯 悬赏',     minLvl:1,  render:() => renderBountySub() },
   { key:'invasion',       name:'🛡️ 入侵',     minLvl:1,  render:() => renderWorldInvasionSub() },
   { key:'timewalking',    name:'🕰️ 时光漫游', minLvl:1,  render:() => renderTimewalkingSub() },
   { key:'dragonTreasure', name:'🧭 龙岛',     minLvl:70, render:() => renderDragonTreasureSub() },
-  { key:'karesh',         name:'🌌 卡雷什',   minLvl:80, pages:[
-    { key:'kareshExpedition', name:'终局远征', render:() => renderKareshExpeditionSub() },
-    { key:'worldsoul',        name:'世界之魂', render:() => renderWorldsoulSub() },
-    { key:'phaseDiving',      name:'相位潜航', render:() => renderPhaseDivingSub() },
-    { key:'kareshEcology',    name:'生态演替', render:() => renderKareshEcologySub() },
-  ] },
+  { key:'kareshExpedition',         name:'🌌 卡雷什',   minLvl:80, render:() => renderKareshExpeditionSub() },
 ];
-function eventPageTabs(pages, active) {
-  return `<div class="sub-tabs">${pages.map(p => `<span class="sub-tab ${p === active ? 'active' : ''}" data-sub="${(p.pages ? p.pages[0] : p).key}">${p.name}</span>`).join('')}</div>`;
-}
 function renderEvents() {
   const root = $('tab-events'); if (!root) return;
   ensureEventState();
   checkSeasonRollover();
   const open = EVENT_PAGES.filter(p => questAccountLevel() >= p.minLvl);
-  const page = open.find(p => p.key === eventsSubTab || p.pages?.some(x => x.key === eventsSubTab)) || open[0];
-  const leaf = page.pages ? (page.pages.find(x => x.key === eventsSubTab) || page.pages[0]) : page;
-  eventsSubTab = leaf.key;
-  root.innerHTML = eventPageTabs(open, page) + (page.pages ? eventPageTabs(page.pages, leaf) : '') + leaf.render();
-  if (leaf.key === 'wb' && typeof bindWorldBossTooltips === 'function') bindWorldBossTooltips(root);
+  const page = open.find(p => p.key === eventsSubTab) || open[0];
+  eventsSubTab = page.key;
+  root.innerHTML = `<div class="sub-tabs">${open.map(p => `<span class="sub-tab ${p === page ? 'active' : ''}" data-sub="${p.key}">${p.name}</span>`).join('')}</div>` + page.render();
+  if (page.key === 'wb' && typeof bindWorldBossTooltips === 'function') bindWorldBossTooltips(root);
 }
 
 function renderWorldBossSub() {
@@ -769,10 +755,9 @@ function renderWorldBossSub() {
     <button data-action="setwbosscontract" data-level="${c.level}" data-contract-level="${c.level}" class="wb-contract-tip ${contract.level === c.level ? 'active' : ''}" title="${c.desc}">
       ${c.icon} ${c.name}
     </button>`).join('');
-  let html = `<div class="prog-summary muted">${gateHtml}橙装碎片: <b style="color:var(--legend)">${state.worldBoss.shards||0}</b> / ${SHARD_EXCHANGE_COST} · 累计击败 ${_wbTotal} 次
-    ${(state.worldBoss.shards||0)>=SHARD_EXCHANGE_COST ? '<button class="gold" data-action="exchangeshards" style="margin-left:8px">合成橙装</button>' : ''}
-    · 星痕 <b style="color:#67e8f9">${state.worldBoss.apexMarks||0}</b> / ${APEX_MARK_EXCHANGE_COST}
-    ${(state.worldBoss.apexMarks||0)>=APEX_MARK_EXCHANGE_COST ? '<button class="gold" data-action="exchangeapexmarks" style="margin-left:8px">铸造猎箱</button>' : ''}
+  let html = `<div class="prog-summary muted">${gateHtml}荣誉 <b style="color:var(--legend)">${fmt(state.honor||0)}</b>🏅 · 累计击败 ${_wbTotal} 次
+    <button class="${(state.honor||0)>=LEGEND_EXCHANGE_HONOR?'gold':''}" data-action="exchangeshards" ${(state.honor||0)>=LEGEND_EXCHANGE_HONOR?'':'disabled'} style="margin-left:8px">合成橙装 ${fmt(LEGEND_EXCHANGE_HONOR)}🏅</button>
+    <button class="${(state.honor||0)>=APEX_CHEST_HONOR?'gold':''}" data-action="exchangeapexmarks" ${(state.honor||0)>=APEX_CHEST_HONOR?'':'disabled'} title="90级以上橙装 +140钻石 +55精华">顶峰猎箱 ${fmt(APEX_CHEST_HONOR)}🏅</button>
     <div style="font-size:10px;margin-top:3px">🏆 击杀里程碑: ${WBOSS_KILL_MILESTONES.map(m=>`<span style="opacity:${_wbTotal>=m.n?1:0.5}">${_wbTotal>=m.n?'✅':'🔒'}${m.n}${m.title?'👑':''}</span>`).join(' · ')}${_wbNext?` · 下一档还需 ${_wbNext.n-_wbTotal} 次`:' · 全部达成'}</div>
   </div>`;
   html += `<div class="worldboss-contract-panel">
@@ -784,7 +769,7 @@ function renderWorldBossSub() {
       <div class="worldboss-contract-hero-main">
         <div style="font-weight:700;font-size:14px">${contract.icon} 当前猎令: ${contract.name}</div>
         <div class="muted">怪物生命 ×${contract.hp.toFixed(2)} · 攻击 ×${contract.atk.toFixed(2)} · 防御 ×${contract.def.toFixed(2)} · 基础奖励 ×${contract.reward.toFixed(2)}</div>
-        <div class="muted" style="margin-top:4px">顶峰世界Boss会在高猎令下获得更多天幕戒律、阶段变化与战斗压迫;额外奖励会折算成星痕与猎箱。</div>
+        <div class="muted" style="margin-top:4px">顶峰世界Boss会在高猎令下获得更多天幕戒律、阶段变化与战斗压迫;并额外获得荣誉。</div>
       </div>
     </div>
     <div class="worldboss-contract-buttons">${contractButtons}</div>
@@ -796,7 +781,6 @@ function renderWorldBossSub() {
     if (wb.rewards?.gem) parts.push(`${wb.rewards.gem}💎`);
     if (wb.rewards?.honor) parts.push(`${wb.rewards.honor}🏅`);
     if (wb.rewards?.essence) parts.push(`${wb.rewards.essence}✨`);
-    if (wb.rewards?.shards) parts.push(`${wb.rewards.shards}🧩碎片`);
     const bossDrops = (typeof globalThis !== 'undefined' && globalThis.WORLD_BOSS_MOUNT_DROPS) || (typeof WORLD_BOSS_MOUNT_DROPS !== 'undefined' ? WORLD_BOSS_MOUNT_DROPS : null);
     const mounts = (typeof globalThis !== 'undefined' && globalThis.MOUNTS) || (typeof MOUNTS !== 'undefined' ? MOUNTS : null);
     if (bossDrops && mounts) {

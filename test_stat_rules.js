@@ -20,15 +20,13 @@ check('成就', run('ACHIEVEMENTS.map(a=>a.reward.stat||null)'));
 check('编年史', run('CHRONICLE_CHAPTERS.map(c=>c.reward&&c.reward.stat||null)'));
 check('职业委托', run('CLASS_ORDER_MISSION_TEMPLATES.map(m=>m.reward.stat||null)'));
 check('坐骑', run('MOUNTS.map(m=>m.mod).concat(MOUNT_MILESTONES.map(m=>m.mod))'));
-check('竞技场', run('ARENA_TIERS.map(t=>t.mod).concat(ARENA_VENDOR.concat(ARENA_ARSENAL).map(i=>({[i.stat]:1})))'));
+check('竞技场', run('ARENA_TIERS.map(t=>t.mod).concat(ARENA_VENDOR.map(i=>({[i.stat]:1})))'));
 check('公会', run('GUILD_TECHS.concat(GUILD_MEMBERS).map(t=>t.mod)'));
 check('营地', run('STRONGHOLD_BUILDINGS.map(b=>b.mod)'));
 check('觉醒', run('ASCEND_MILESTONES.map(m=>m.mod)'));
 check('专业', run('LIFE_RECIPES.map(r=>r.buffMod||null)'));
 check('赛季', run('SEASON_TIERS.map(t=>t.stat)'));
 check('时光漫游', run('TIMEWALKING_RESEARCH.map(t=>t.gain)'));
-check('生态', run('ECO_SPECIES.map(t=>t.bonus)'));
-check('相位', run('[phaseWrapBonus()]'));
 assert.deepStrictEqual(run('POWER_SOURCES.map(s=>s.name)'), ['神器', '巅峰', '被动', '随从']);
 
 /* 药剂与盛宴: 说明文字里的数字必须与实际加成一致 */
@@ -49,4 +47,12 @@ assert.strictEqual(run('collectStrongholdMod().goldMult'), 40);
 assert.strictEqual(run('expeditionMultiplier()'), 3);
 assert.strictEqual(run("campBonus('gatherPct')"), 20);
 assert.strictEqual(run('strongholdTotalUpgrades()'), 12);
+/* 货币: 所有奖励只能使用四种货币 */
+const CUR = ['gold', 'gem', 'honor', 'essence', 'points', 'rep', 'stat', 'title', 'xp', 'mount', 'gemBonusChance'];
+const rewards = {
+  成就: 'ACHIEVEMENTS.map(a=>a.reward)', 编年史: 'CHRONICLE_CHAPTERS.map(c=>c.reward)', 入侵: 'WORLD_INVASION_FRONTS.map(f=>f.reward)',
+  任务: 'QUEST_DAILY_POOL.concat(QUEST_WEEKLY_POOL).map(q=>q.reward)', 竞技场: 'ARENA_TIERS.concat(ARENA_DAILY_REWARDS).map(t=>t.reward)',
+  世界首领: 'WORLD_BOSSES.map(b=>b.rewards)', 龙岛: 'DRAGON_TREASURES.map(t=>t.reward)', 委托: 'CLASS_ORDER_MISSION_TEMPLATES.map(m=>m.reward)',
+};
+for (const [name, code] of Object.entries(rewards)) for (const r of run(code)) for (const k of Object.keys(r || {})) assert.ok(CUR.includes(k), `${name} 奖励使用了未知货币 ${k}`);
 console.log('Stat source checks passed.');

@@ -25,12 +25,6 @@ function averageEquippedItemLevel() {
   return total / items.length;
 }
 
-function waystoneProgressLevelBonus() {
-  return (typeof globalThis.waystoneProgressBonus === 'function')
-    ? Math.max(0, globalThis.waystoneProgressBonus())
-    : 0;
-}
-
 function playerProgressLevel() {
   const heroLvl = Math.max(1, state?.hero?.lvl || 1);
   if (heroLvl < MAX_LEVEL) return heroLvl;
@@ -38,7 +32,7 @@ function playerProgressLevel() {
   const ascend = Math.max(0, account?.ascendLvl || state?.ascendLvl || 0);
   const avgIlvl = averageEquippedItemLevel();
   const ilvlBonus = Math.max(0, Math.min(8, Math.floor((avgIlvl - 220) / 35)));
-  const extra = Math.min(22, Math.floor(paragon / 6) + Math.floor(ascend / 2) + ilvlBonus + waystoneProgressLevelBonus());
+  const extra = Math.min(22, Math.floor(paragon / 6) + Math.floor(ascend / 2) + ilvlBonus);
   return heroLvl + extra;
 }
 
@@ -350,8 +344,8 @@ function challengeBoss(mapKey) {
     }
   }
   const onCd = cdEnd > Date.now();
-  if (onCd && state.tickets < 1) { log('首领挑战冷却中，通用券不足无法跳过', 'bad'); return; }
-  if (onCd) { state.tickets -= 1; log(`⚔️ 挑战 ${map.boss.emoji}${map.boss.name}! (消耗1通用券跳过冷却)`, 'epic'); }
+  if (onCd && state.gem < CD_SKIP_GEM) { log(`首领挑战冷却中，跳过需要 ${CD_SKIP_GEM}💎`, 'bad'); return; }
+  if (onCd) { state.gem -= CD_SKIP_GEM; log(`⚔️ 挑战 ${map.boss.emoji}${map.boss.name}! (消耗${CD_SKIP_GEM}💎跳过冷却)`, 'epic'); }
   else { log(`⚔️ 挑战 ${map.boss.emoji}${map.boss.name}! (免费)`, 'epic'); }
   state.bossCd[mapKey] = Date.now() + bossCdSec(map) * 1000;   // 挑战即进入CD(无论胜负)
   state.currentMap = mapKey;
@@ -375,10 +369,10 @@ function enterDungeon(key) {
   if (state.mode === 'dungeon') { log('已在副本中', 'bad'); return; }
   const cdEnd = state.dungeonCd[key] || 0;
   const onCd = cdEnd > Date.now();
-  if (onCd && state.tickets < 1) { log('通用券不足,去商店购买', 'bad'); return; }
+  if (onCd && state.gem < CD_SKIP_GEM) { log(`副本冷却中，跳过需要 ${CD_SKIP_GEM}💎`, 'bad'); return; }
   if (onCd) {
-    state.tickets -= 1;
-    log(`🚪 进入 [${dg.name}] (消耗1通用券跳过冷却)`, 'epic');
+    state.gem -= CD_SKIP_GEM;
+    log(`🚪 进入 [${dg.name}] (消耗${CD_SKIP_GEM}💎跳过冷却)`, 'epic');
   } else {
     log(`🚪 进入 [${dg.name}] (免费)`, 'epic');
   }
@@ -1664,11 +1658,11 @@ function enterMythic() {
   if (state.hero.lvl < 80) { log('需要达到80级才能进入大秘境', 'bad'); return; }
   if (state.mode === 'travel') { log('正在旅行中', 'bad'); return; }
   if (state.mode !== 'world') { log('请先结束当前战斗', 'bad'); return; }
-  if (state.tickets < 1) { log('通用券不足', 'bad'); return; }
+  if (state.gem < CD_SKIP_GEM) { log(`钻石不足,进入大秘境需要 ${CD_SKIP_GEM}💎`, 'bad'); return; }
   // 只抽当前进度够得着的副本
   const pool = getLv80Dungeons().filter(d => contentReqMet(d.reqLvl));
   if (pool.length === 0) { log('没有80级副本', 'bad'); return; }
-  state.tickets -= 1;
+  state.gem -= CD_SKIP_GEM;
   const dg = pool[rng(0, pool.length - 1)];
   const selLvl = state.mythicSelectLevel || 1;
   const scale = Math.pow(1.2, selLvl);

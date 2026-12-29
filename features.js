@@ -13,6 +13,9 @@ const FEATURES = {
   roguelike: false,    // 幻象挑战(与无尽塔定位重复)
 };
 
+/* 已从 index.html 移除脚本、整体下线的模块(文件仍保留):
+   worldsoul.js 世界之魂 / phase_diving.js 相位潜航 / karesh_ecology.js 生态演替 / waystones.js 界碑 */
+
 const NAV_GROUPS = [
   { key:'adventure', name:'冒险', icon:'map',         tabs:['map','quests','events'] },
   { key:'hero',      name:'角色', icon:'hero',        tabs:['hero','inv','skill','talent','shop','progression'] },

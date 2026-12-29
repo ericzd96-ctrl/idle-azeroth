@@ -531,11 +531,10 @@ function lifeCanFulfillOrder(order) {
 
 function lifeRewardParts(reward) {
   const labels = {
-    gold:'🪙金币',
+    gold:'💰金币',
     essence:'✨精华',
     honor:'⚔️荣誉',
     gem:'💎宝石',
-    tickets:'🎫通用券',
   };
   return Object.entries(reward || {}).map(([key, value]) => `${labels[key] || key}+${fmt(value)}`);
 }
@@ -672,8 +671,8 @@ function lifeRequestHtml(cost) {
 }
 
 function lifeRewardHtml(reward) {
-  const icons = { gold:'🪙', essence:'✨', honor:'⚔️', gem:'💎', tickets:'🎫' };
-  const labels = { gold:'金币', essence:'精华', honor:'荣誉', gem:'宝石', tickets:'券' };
+  const icons = { gold:'💰', essence:'✨', honor:'⚔️', gem:'💎' };
+  const labels = { gold:'金币', essence:'精华', honor:'荣誉', gem:'宝石' };
   return Object.entries(reward || {}).map(([key, value]) => `<span class="life-token reward">${icons[key] || '🎁'}${labels[key] || key}+${fmt(value)}</span>`).join('');
 }
 

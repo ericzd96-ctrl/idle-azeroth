@@ -1,5 +1,4 @@
 /* delves.js - daily Delves and Bountiful Coffers */
-const DELVE_KEY_SHARDS_PER_KEY = 100;
 const DELVE_DAILY_BOUNTIFUL_COUNT = 4;
 const DELVE_BOUNTIFUL_AFFIX = {
   key: 'bountifulDelve',
@@ -10,11 +9,9 @@ const DELVE_BOUNTIFUL_AFFIX = {
 };
 
 function ensureDelveState() {
-  if (typeof account === 'undefined' || !account) return { keys: 0, shards: 0, claimed: {}, bestTier: {} };
+  if (typeof account === 'undefined' || !account) return { claimed: {}, bestTier: {} };
   if (!account.delves) account.delves = {};
   const d = account.delves;
-  if (typeof d.keys !== 'number') d.keys = 0;
-  if (typeof d.shards !== 'number') d.shards = 0;
   if (!d.claimed || typeof d.claimed !== 'object') d.claimed = {};
   if (!d.bestTier || typeof d.bestTier !== 'object') d.bestTier = {};
   return d;
@@ -102,25 +99,12 @@ function delveBountifulAffixFor(dg) {
   return { ...DELVE_BOUNTIFUL_AFFIX };
 }
 
-function grantDelveShards(amount) {
-  const d = ensureDelveState();
-  d.shards += Math.max(0, Math.floor(amount || 0));
-  let made = 0;
-  while (d.shards >= DELVE_KEY_SHARDS_PER_KEY) {
-    d.shards -= DELVE_KEY_SHARDS_PER_KEY;
-    d.keys += 1;
-    made += 1;
-  }
-  if (made && typeof log === 'function') log(`🗝️ 钥匙碎片合成为修复钥匙 +${made}`, 'legend');
-  return made;
-}
-
-function grantDelveRewardItem(dg, tier, consumedKey) {
+function grantDelveRewardItem(dg, tier, coffer) {
   if (typeof rollItem !== 'function' && typeof rollItemOfRarity !== 'function') return null;
   const lastBoss = (dg.bosses || [])[Math.max(0, (dg.bosses || []).length - 1)];
-  const rarity = consumedKey && tier >= 10 && Math.random() < 0.22 ? 'legend' : 'epic';
+  const rarity = coffer && tier >= 10 && Math.random() < 0.22 ? 'legend' : 'epic';
   const item = typeof rollItem === 'function'
-    ? rollItem(rarity, (dg.reqLvl || 80) + tier, delveBaseKey(dg.key), lastBoss ? lastBoss.name : null, { minRarity: consumedKey ? 'epic' : 'rare' })
+    ? rollItem(rarity, (dg.reqLvl || 80) + tier, delveBaseKey(dg.key), lastBoss ? lastBoss.name : null, { minRarity: coffer ? 'epic' : 'rare' })
     : rollItemOfRarity(rarity, (dg.reqLvl || 80) + tier);
   if (!item) return null;
   if (typeof addToInventory === 'function') addToInventory(item);
@@ -136,10 +120,7 @@ function grantDelveClearReward(dg, ds) {
   const d = ensureDelveState();
   const tier = Math.max(info.tier || 1, delveRunTier(dg));
   d.bestTier[info.baseKey] = Math.max(d.bestTier[info.baseKey] || 0, tier);
-  const baseShards = 18 + tier * 4;
-  const bonusShards = info.active && !info.claimed ? 35 + tier * 3 : 0;
-  const madeKeys = grantDelveShards(baseShards + bonusShards);
-  let consumedKey = false;
+  let coffer = false;
   let cofferState = '';
   let item = null;
   let gold = Math.floor((dg.reqLvl || 80) * (info.active ? 44 : 22) * (1 + tier * 0.04));
@@ -148,16 +129,9 @@ function grantDelveClearReward(dg, ds) {
 
   if (info.active && !info.claimed) {
     d.claimed[info.claimId] = true;
-    if (d.keys > 0) {
-      d.keys -= 1;
-      consumedKey = true;
-      cofferState = '丰裕宝匣已开启';
-      item = grantDelveRewardItem(dg, tier, true);
-      if (typeof worldsoulOnBountifulCoffer === 'function') worldsoulOnBountifulCoffer(dg, tier);
-    } else {
-      cofferState = '丰裕宝匣已发现,但缺少修复钥匙';
-      gold = Math.floor(gold * 0.55);
-    }
+    coffer = true;
+    cofferState = '丰裕宝匣已开启';
+    item = grantDelveRewardItem(dg, tier, true);
   } else if (info.claimed) {
     cofferState = '今日丰裕宝匣已领取';
   } else {
@@ -170,16 +144,14 @@ function grantDelveClearReward(dg, ds) {
   state.essence = (state.essence || 0) + essence;
 
   if (typeof log === 'function') {
-    log(`🗝️ 地下堡结算: 碎片+${baseShards + bonusShards} 金币+${gold} 钻石+${gem} 精华+${essence}`, consumedKey ? 'legend' : 'good');
+    log(`🗝️ 地下堡结算: 金币+${gold} 钻石+${gem} 精华+${essence}`, coffer ? 'legend' : 'good');
   }
   if (typeof markDirty === 'function') markDirty('hero', 'inventory', 'dungeon');
   const itemHtml = item ? `<div>🎁 宝匣装备 <span class="${item.cls}">${item.name}${typeof itemEpicRaidBadge === 'function' ? itemEpicRaidBadge(item, true) : ''}</span></div>` : '';
-  const keyHtml = madeKeys ? `<div>🗝️ 新合成修复钥匙 +${madeKeys}</div>` : '';
   return `
     <div class="delve-clear">
-      <div style="font-weight:700">${consumedKey ? '🗝️' : '📦'} ${cofferState} · 第 ${tier} 层</div>
-      <div>钥匙碎片 +${baseShards + bonusShards} · 💰 金币 +${gold} · 💎 钻石 +${gem} · ✨ 精华 +${essence}</div>
-      ${keyHtml}
+      <div style="font-weight:700">${coffer ? '🗝️' : '📦'} ${cofferState} · 第 ${tier} 层</div>
+      <div>💰 金币 +${gold} · 💎 钻石 +${gem} · ✨ 精华 +${essence}</div>
       ${itemHtml}
     </div>`;
 }
@@ -203,10 +175,10 @@ function renderDelvePanel() {
     const icon = typeof dungeonIcon === 'function' ? dungeonIcon(key, dg?.name, 16, dg?.icon || '🗝️') : (dg?.icon || '🗝️');
     return `<div class="delve-mini ${done ? 'done' : ''}">
       <div><b>${icon} ${dg?.name || key}</b> <span class="muted">第 ${tier} 层</span>${done ? ' <span class="pos">已开箱</span>' : ''}</div>
-      <div class="muted">丰裕宝匣 · 需修复钥匙 · 敌人获得丰裕守卫强化</div>
+      <div class="muted">丰裕宝匣 · 每日首通必开 · 敌人获得丰裕守卫强化</div>
     </div>`;
   }).join('');
-  const keyIcon = typeof symbolIconHtml === 'function' ? symbolIconHtml('🗝️', 15, '修复钥匙', 'inv_10_blacksmithing_consumable_key_color1') : '🗝️';
+  const keyIcon = typeof symbolIconHtml === 'function' ? symbolIconHtml('🗝️', 15, '丰裕宝匣', 'inv_10_blacksmithing_consumable_key_color1') : '🗝️';
   el.innerHTML = `
     <div class="delve-panel">
       <div class="delve-title">
@@ -214,8 +186,6 @@ function renderDelvePanel() {
         <span class="muted">刷新 ${fmtCd(Math.ceil(leftMs / 1000))}</span>
       </div>
       <div class="delve-wallet">
-        <span>修复钥匙 <b>${d.keys}</b></span>
-        <span>钥匙碎片 <b>${d.shards}/${DELVE_KEY_SHARDS_PER_KEY}</b></span>
         <span>今日目标 <b>${keys.length}</b></span>
       </div>
       <div class="delve-grid">${rows}</div>
@@ -227,7 +197,7 @@ function renderDelveCardLine(dg) {
   if (!info) return '';
   const active = info.active && !info.claimed;
   if (!active && !info.claimed) return '';
-  const label = info.claimed ? '今日丰裕已完成' : `今日丰裕 · 第 ${info.tier} 层 · 宝匣需修复钥匙`;
+  const label = info.claimed ? '今日丰裕已完成' : `今日丰裕 · 第 ${info.tier} 层 · 首通必得宝匣`;
   return `<div class="delve-card-line ${info.claimed ? 'done' : ''}">🗝️ ${label}</div>`;
 }
 

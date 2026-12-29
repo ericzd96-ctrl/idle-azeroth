@@ -598,7 +598,7 @@
 })();
 
 /* ====== 白色随从自动解锁(2026-07-17)======
-   5 个白色(普通)随从开局即自动解锁为 1 星,新手无需随从券也有随从可上阵。
+   5 个白色(普通)随从开局即自动解锁为 1 星,新手无需抽取也有随从可上阵。
    角色创建后 / 进入游戏时各调用一次(见 main.js,与 mountAutoGrantStarter 同挂点)。 */
 function companionAutoGrantStarters() {
   if (typeof COMPANIONS === 'undefined' || !state || !Array.isArray(state.companions)) return;

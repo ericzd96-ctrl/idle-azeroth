@@ -5,9 +5,9 @@
    - 单角色挑战,从指定层开始,每杀完一只怪进入下一层
    - 每 5 层精英、每 10 层 BOSS、每 25 层为里程碑(一次性奖励)
    - 怪物按 1.10^(floor-1) 缩放,等级 = max(英雄等级, floor)
-   - 失败/撤离:保留装备和已得塔币,下次从 highest+1 或选择层重开
-   - 塔币 🪙:塔商店货币,用于换宝石、精华、券、AP、坐骑
-   - 每周一 0 点 weeklyHighest 重置,根据本周最高额外发塔币
+   - 失败/撤离:保留装备和已得荣誉,下次从 highest+1 或选择层重开
+   - 荣誉 🏅:塔商店货币,用于换宝石、精华、券、AP、坐骑
+   - 每周一 0 点 weeklyHighest 重置,根据本周最高额外发荣誉
    ========================================================= */
 
 /* ---------- 配置 ---------- */
@@ -16,41 +16,39 @@ const TOWER_BOSS_EVERY = 10;             // 每 10 层 BOSS
 const TOWER_ELITE_EVERY = 5;             // 每 5 层精英
 
 const TOWER_MILESTONES = {
-  10:  { name:'初窥门径',  coin:30,   gold:500,   gem:5,   item:null,   title:null },
-  25:  { name:'稳步攀登',  coin:80,   gold:2000,  gem:15,  item:'rare', title:null },
-  50:  { name:'凌云之志',  coin:250,  gold:8000,  gem:40,  item:'epic', title:null },
-  100: { name:'登峰造极',  coin:800,  gold:30000, gem:100, item:'legend',title:'登塔者' },
-  150: { name:'破界而立',  coin:2000, gold:80000, gem:200, item:'legend',title:'破界者' },
-  200: { name:'无尽攀登',  coin:5000, gold:200000,gem:500, item:'legend',title:'无尽攀登者' },
+  10:  { name:'初窥门径',  coin:300,   gold:500,   gem:5,   item:null,   title:null },
+  25:  { name:'稳步攀登',  coin:800,   gold:2000,  gem:15,  item:'rare', title:null },
+  50:  { name:'凌云之志',  coin:2500,  gold:8000,  gem:40,  item:'epic', title:null },
+  100: { name:'登峰造极',  coin:8000,  gold:30000, gem:100, item:'legend',title:'登塔者' },
+  150: { name:'破界而立',  coin:20000, gold:80000, gem:200, item:'legend',title:'破界者' },
+  200: { name:'无尽攀登',  coin:50000, gold:200000,gem:500, item:'legend',title:'无尽攀登者' },
 };
 
 const TOWER_SHOP = [
-  { key:'gempack',   name:'5颗随机宝石',   icon:'💎', cost:30,  desc:'随机色 T1 宝石 ×5' },
-  { key:'essence',   name:'魔法精华 ×20',  icon:'✨', cost:25,  desc:'附魔/重铸材料' },
-  { key:'ticket',    name:'通用券 ×1',     icon:'🎫', cost:50,  desc:'用于大秘境/BOSS' },
-  { key:'compticket',name:'随从券 ×1',     icon:'🐾', cost:40,  desc:'用于随从抽卡' },
-  { key:'gold',      name:'金币包',        icon:'💰', cost:30,  desc:'+ 等级*200 金币' },
-  { key:'gemt2',     name:'T2 宝石 ×1',    icon:'💠', cost:120, desc:'随机色 T2 宝石' },
-  { key:'gemt3',     name:'T3 宝石 ×1',    icon:'🔷', cost:400, desc:'随机色 T3 宝石(顶级)' },
-  { key:'epicItem',  name:'史诗装备 ×1',   icon:'🟣', cost:300, desc:'按当前等级生成' },
-  { key:'legendBox', name:'传说装备宝箱',  icon:'🟧', cost:1500,desc:'按当前等级生成 1 件传说' },
+  { key:'gempack',   name:'5颗随机宝石',   icon:'💎', cost:300,  desc:'随机色 T1 宝石 ×5' },
+  { key:'essence',   name:'魔法精华 ×20',  icon:'✨', cost:600,  desc:'附魔/重铸材料' },
+  { key:'gold',      name:'金币包',        icon:'💰', cost:300,  desc:'+ 等级*200 金币' },
+  { key:'gemt2',     name:'T2 宝石 ×1',    icon:'💠', cost:1200, desc:'随机色 T2 宝石' },
+  { key:'gemt3',     name:'T3 宝石 ×1',    icon:'🔷', cost:4000, desc:'随机色 T3 宝石(顶级)' },
+  { key:'mount',     name:'坐骑:机械鸵鸟', icon:'🤖', cost:5000, desc:'收藏坐骑,限购一次' },
+  { key:'epicItem',  name:'史诗装备 ×1',   icon:'🟣', cost:3000, desc:'按当前等级生成' },
+  { key:'legendBox', name:'传说装备宝箱',  icon:'🟧', cost:15000,desc:'按当前等级生成 1 件传说' },
 ];
 
 /* 周排行奖励(基于本周最高层) */
 const TOWER_WEEKLY_TIERS = [
   { min:1,   name:'石阶',  coin:0   },
-  { min:10,  name:'青铜',  coin:50  },
-  { min:25,  name:'白银',  coin:150 },
-  { min:50,  name:'黄金',  coin:400 },
-  { min:80,  name:'铂金',  coin:1000},
-  { min:120, name:'钻石',  coin:2500},
-  { min:180, name:'王者',  coin:6000},
+  { min:10,  name:'青铜',  coin:500  },
+  { min:25,  name:'白银',  coin:1500 },
+  { min:50,  name:'黄金',  coin:4000 },
+  { min:80,  name:'铂金',  coin:10000},
+  { min:120, name:'钻石',  coin:25000},
+  { min:180, name:'王者',  coin:60000},
 ];
 
 /* ---------- 工具 ---------- */
 function ensureTowerState() {
   if (!state.tower) state.tower = { highest:0, weeklyHighest:0, weeklyResetAt:0, milestonesClaimed:{}, totalRuns:0 };
-  if (typeof state.towerCoin !== 'number') state.towerCoin = 0;
   if (typeof state.towerStartFloor !== 'number') state.towerStartFloor = 1;
   if (!state.tower.milestonesClaimed) state.tower.milestonesClaimed = {};
 }
@@ -78,8 +76,8 @@ function checkTowerWeeklyRollover() {
   if (wh > 0) {
     const tier = [...TOWER_WEEKLY_TIERS].reverse().find(t => wh >= t.min);
     if (tier && tier.coin > 0) {
-      state.towerCoin += tier.coin;
-      log(`🏆 上周无尽塔结算: ${tier.name}段 (最高 ${wh} 层) +${tier.coin}🪙`, 'legend');
+      state.honor += tier.coin;
+      log(`🏆 上周无尽塔结算: ${tier.name}段 (最高 ${wh} 层) +${tier.coin}🏅`, 'legend');
     }
   }
   state.tower.weeklyHighest = 0;
@@ -158,7 +156,7 @@ function leaveTower() {
   const ts = state.towerState;
   if (ts) {
     const ranTo = ts.floor;
-    log(`⛰️ 离开无尽塔(到达第 ${ranTo} 层,本次 +${ts.coinThisRun||0}🪙)`, 'info');
+    log(`⛰️ 离开无尽塔(到达第 ${ranTo} 层,本次 +${ts.coinThisRun||0}🏅)`, 'info');
   }
   state.mode = 'world';
   state.towerState = null;
@@ -172,11 +170,11 @@ function onTowerMonsterKill(mon) {
   const floor = ts.floor;
   const type = towerMonsterType(floor);
 
-  // 塔币奖励
-  const baseCoin = type === 'boss' ? (5 + Math.floor(floor/10)) :
-                   type === 'elite' ? (2 + Math.floor(floor/20)) :
-                   (1 + Math.floor(floor/15));
-  state.towerCoin += baseCoin;
+  // 荣誉奖励
+  const baseCoin = type === 'boss' ? (50 + floor) :
+                   type === 'elite' ? (20 + Math.floor(floor/2)) :
+                   (10 + Math.floor(floor/1.5));
+  state.honor += baseCoin;
   ts.coinThisRun = (ts.coinThisRun||0) + baseCoin;
 
   // 突破最高纪录
@@ -194,10 +192,10 @@ function onTowerMonsterKill(mon) {
   const ms = TOWER_MILESTONES[floor];
   if (ms && !state.tower.milestonesClaimed[floor]) {
     state.tower.milestonesClaimed[floor] = true;
-    state.towerCoin += ms.coin;
+    state.honor += ms.coin;
     state.gold += ms.gold;
     state.gem += ms.gem;
-    let extra = `🏆 第 ${floor} 层里程碑【${ms.name}】+${ms.coin}🪙 +${fmt(ms.gold)}💰 +${ms.gem}💎`;
+    let extra = `🏆 第 ${floor} 层里程碑【${ms.name}】+${ms.coin}🏅 +${fmt(ms.gold)}💰 +${ms.gem}💎`;
     if (ms.item) {
       const it = rollItem(ms.item, Math.max(state.hero.lvl, floor), null);
       if (it) { addToInventory(it); extra += ` 🎁[${it.rarityName}]${it.name}`; }
@@ -222,7 +220,7 @@ function onTowerFail() {
   const ts = state.towerState;
   if (!ts) return;
   const reached = ts.floor;
-  log(`💀 倒在无尽塔第 ${reached} 层(本次 +${ts.coinThisRun||0}🪙)`, 'bad');
+  log(`💀 倒在无尽塔第 ${reached} 层(本次 +${ts.coinThisRun||0}🏅)`, 'bad');
   state.mode = 'world';
   state.towerState = null;
   markDirty('dungeon');
@@ -233,8 +231,9 @@ function towerBuy(key) {
   ensureTowerState();
   const item = TOWER_SHOP.find(s => s.key === key);
   if (!item) return;
-  if (state.towerCoin < item.cost) { log('🪙 塔币不足', 'bad'); return; }
+  if (state.honor < item.cost) { log('荣誉不足', 'bad'); return; }
   // 应用效果
+  if (key === 'mount' && !mountGrant('mechastrider')) { log('已拥有该坐骑', 'info'); return; }
   if (key === 'gempack') {
     if (typeof SOCKET_COLORS === 'undefined') { log('宝石数据未加载', 'bad'); return; }
     for (let i = 0; i < 5; i++) {
@@ -245,12 +244,6 @@ function towerBuy(key) {
   } else if (key === 'essence') {
     state.essence = (state.essence||0) + 20;
     log('✨ +20 精华', 'good');
-  } else if (key === 'ticket') {
-    state.tickets = (state.tickets||0) + 1;
-    log('🎫 +1 通用券', 'good');
-  } else if (key === 'compticket') {
-    state.compTickets = (state.compTickets||0) + 1;
-    log('🐾 +1 随从券', 'good');
   } else if (key === 'gold') {
     const g = Math.max(200, state.hero.lvl * 200);
     state.gold += g;
@@ -268,7 +261,7 @@ function towerBuy(key) {
     const it = rollItem('legend', state.hero.lvl, null);
     if (it) { addToInventory(it); log(`🎁 [${it.rarityName}] ${it.name}`, 'legend'); }
   }
-  state.towerCoin -= item.cost;
+  state.honor -= item.cost;
   markDirty('dungeon');
 }
 
@@ -299,7 +292,7 @@ function renderTowerPanel() {
   let html = `<div class="ascend-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
-        <div style="font-size:14px;font-weight:bold">⛰️ 最高 ${t.highest||0} 层 · 🪙 <b>${state.towerCoin||0}</b></div>
+        <div style="font-size:14px;font-weight:bold">⛰️ 最高 ${t.highest||0} 层 · 🏅 <b>${state.honor||0}</b></div>
         <div class="muted" style="font-size:10px;margin-top:2px">本周最高 ${t.weeklyHighest||0} 层 · 段位 ${weeklyTier.name}${nextTier?` (下一档: ${nextTier.min}层)`:''}</div>
       </div>
       <div class="muted" style="font-size:10px;text-align:right">
@@ -323,7 +316,7 @@ function renderTowerPanel() {
       const scale = Math.pow(TOWER_FLOOR_SCALE, ts.floor-1);
       html += `<div class="ascend-box" style="border:1px solid var(--legend)">
         <div style="color:var(--legend);font-weight:bold">⛰️ 挑战中 · 第 ${ts.floor} 层 ${typeLabel}</div>
-        <div class="muted" style="font-size:11px;margin:4px 0">起始: 第${ts.startFloor}层 · 怪物强度 ×${scale.toFixed(2)} · 本次塔币 +${ts.coinThisRun||0}🪙</div>
+        <div class="muted" style="font-size:11px;margin:4px 0">起始: 第${ts.startFloor}层 · 怪物强度 ×${scale.toFixed(2)} · 本次荣誉 +${ts.coinThisRun||0}🏅</div>
         <button class="danger" data-action="leaveTower" style="width:100%;padding:8px">🚪 撤离无尽塔</button>
       </div>`;
     } else {
@@ -341,16 +334,17 @@ function renderTowerPanel() {
         <div class="muted" style="font-size:10px;margin-top:6px;line-height:1.5">
           • 每层 1 只怪,强度按 1.1× 累积<br>
           • 每 5 层精英,每 10 层 BOSS<br>
-          • 死亡或撤离,塔币和最高层保留<br>
-          • 通关奖励包含塔币、金币、装备
+          • 死亡或撤离,荣誉和最高层保留<br>
+          • 通关奖励包含荣誉、金币、装备
         </div>
       </div>`;
     }
   } else if (towerSubTab === 'shop') {
     html += `<div class="ascend-box">
-      <div class="detail-label">塔商店 · 当前 🪙 ${state.towerCoin||0}</div>`;
+      <div class="detail-label">塔商店 · 当前 🏅 ${state.honor||0}</div>`;
     for (const item of TOWER_SHOP) {
-      const can = (state.towerCoin||0) >= item.cost;
+      if (item.key === 'mount' && mountOwn('mechastrider')) continue;
+      const can = (state.honor||0) >= item.cost;
       const towerItemIconHtml = (typeof symbolIcon === 'function') ? symbolIcon(item.icon, 16, item.name, 'spell_holy_powerinfusion') : item.icon;
       html += `<div class="ascend-milestone ${can?'reached':''}" style="padding:6px">
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -359,7 +353,7 @@ function renderTowerPanel() {
             <div class="muted" style="font-size:10px">${item.desc}</div>
           </div>
           <button class="${can?'gold':''}" data-action="towerBuy" data-key="${item.key}" ${can?'':'disabled'} style="padding:4px 10px">
-            🪙 ${item.cost}
+            🏅 ${item.cost}
           </button>
         </div>
       </div>`;
@@ -375,7 +369,7 @@ function renderTowerPanel() {
       const itemLabel = r.item ? ({rare:'🔵精良',epic:'🟣史诗',legend:'🟧传说'}[r.item]||'装备') : '';
       html += `<div class="ascend-milestone ${claimed?'reached':''}">
         <div><b>第 ${f} 层 · ${r.name}</b> ${claimed?'<span class="r-legend">✓</span>':reached?'<span class="r-epic">已到达</span>':'<span class="muted">🔒</span>'}</div>
-        <div class="muted" style="font-size:10px">🪙+${r.coin} · 💰+${fmt(r.gold)} · 💎+${r.gem}${itemLabel?' · '+itemLabel+'×1':''}${r.title?' · 称号「'+r.title+'」':''}</div>
+        <div class="muted" style="font-size:10px">🏅+${r.coin} · 💰+${fmt(r.gold)} · 💎+${r.gem}${itemLabel?' · '+itemLabel+'×1':''}${r.title?' · 称号「'+r.title+'」':''}</div>
       </div>`;
     }
     html += '</div>';
@@ -387,7 +381,7 @@ function renderTowerPanel() {
       const cur = (state.tower.weeklyHighest||0) >= tier.min;
       html += `<div class="ascend-milestone ${cur?'reached':''}">
         <div><b>${tier.name}</b> ${cur?'<span class="r-legend">达成</span>':'<span class="muted">🔒</span>'} <span class="muted" style="float:right">≥${tier.min}层</span></div>
-        <div class="muted" style="font-size:10px">结算 +${tier.coin}🪙</div>
+        <div class="muted" style="font-size:10px">结算 +${tier.coin}🏅</div>
       </div>`;
     }
     html += '</div>';

@@ -2131,7 +2131,7 @@ function bindWorldBossTooltips(root) {
       const phases = (wb && typeof getWorldBossPhaseEvents === 'function') ? getWorldBossPhaseEvents(wb, level) : [];
       return {
         head:`<b>${contract.icon || '📘'} ${tipAttrText(contract.name || '顶峰猎令')}</b><div class="muted" style="margin-top:4px;line-height:1.5">${tipAttrText(contract.desc || '世界Boss契约')}</div>`,
-        body:`<div style="font-size:11px;line-height:1.55"><div>生命 ×${Number(contract.hp || 1).toFixed(2)} · 攻击 ×${Number(contract.atk || 1).toFixed(2)} · 防御 ×${Number(contract.def || 1).toFixed(2)} · 奖励 ×${Number(contract.reward || 1).toFixed(2)}</div><div style="margin-top:4px">天幕戒律 ${assaults.length} 条 · 阶段变化 ${phases.length} 条</div><div style="margin-top:6px" class="muted">猎令会直接提高终局世界Boss的压迫节奏,因此星痕、猎箱和坐骑成长不会把战斗难度甩开。</div></div>`
+        body:`<div style="font-size:11px;line-height:1.55"><div>生命 ×${Number(contract.hp || 1).toFixed(2)} · 攻击 ×${Number(contract.atk || 1).toFixed(2)} · 防御 ×${Number(contract.def || 1).toFixed(2)} · 奖励 ×${Number(contract.reward || 1).toFixed(2)}</div><div style="margin-top:4px">天幕戒律 ${assaults.length} 条 · 阶段变化 ${phases.length} 条</div><div style="margin-top:6px" class="muted">猎令会直接提高终局世界Boss的压迫节奏,因此荣誉和坐骑成长不会把战斗难度甩开。</div></div>`
       };
     });
   });
@@ -2756,10 +2756,7 @@ function updateBattleVisuals() {
   $('h-name').title = '点击切换角色';
   setHeaderResourceText('h-gold', 'gold', state.gold);
   setHeaderResourceText('h-gem', 'gem', state.gem);
-  setHeaderResourceText('h-tickets', 'tickets', state.tickets || 0);
-  setHeaderResourceText('h-comp-tickets', 'compTickets', state.compTickets || 0);
   setHeaderResourceText('h-honor', 'honor', state.honor);
-  setHeaderResourceText('h-towercoin', 'towerCoin', state.towerCoin || 0);
   setHeaderResourceText('h-essence', 'essence', state.essence || 0);
   document.querySelectorAll('.advanced-resource').forEach(el => { el.hidden = state.hero.lvl < Number(el.dataset.minLevel || 1); });
   if ($('btn-speed')) {
@@ -2928,7 +2925,7 @@ function updateBattleVisuals() {
       const towerIconHtml = symbolIconHtml('⛰️', 16, '无尽塔', 'achievement_dungeon_naxxramas');
       $('h-zone').innerHTML = `${towerIconHtml} 无尽塔 · 第${ts.floor}层`;
       $('zone-name').innerHTML = `${towerIconHtml} 无尽塔 · 第${ts.floor}层${typeTag}`;
-      $('progress-text').innerHTML = `本次 +${ts.coinThisRun||0}🪙 · 最高 ${state.tower?.highest||0} 层`;
+      $('progress-text').innerHTML = `本次 +${ts.coinThisRun||0}🏅 · 最高 ${state.tower?.highest||0} 层`;
     }
     }
   }
@@ -3144,7 +3141,7 @@ function updateBattleVisuals() {
       mythic: ['离开大秘境', '离开当前大秘境: 进度丢失,已获得装备保留。'],
       boss: ['撤离首领', '撤离地图首领战: 返回野外,下次需要重新开始挑战。'],
       worldboss: ['撤离世界Boss', '撤离世界Boss战: CD不重置,之后可以重新挑战。'],
-      tower: ['撤离无尽塔', '撤离无尽塔: 本次进度结束,塔币和最高层保留。'],
+      tower: ['撤离无尽塔', '撤离无尽塔: 本次进度结束,已得荣誉和最高层保留。'],
       roguelike: ['放弃幻象', '放弃幻象挑战: 已获得幻象币保留,返回世界。'],
     }[state.mode] || ['离开战斗', '离开当前特殊战斗并返回世界。'];
     const leaveBtn = $('btn-leave');
@@ -3532,34 +3529,16 @@ function renderShop() {
   const c = getCls();
   const primary = c ? c.attackAttr : 'str';
   const primaryName = fmtStatName(primary);
-  /* 券价按进度分级: 原固定 50000/100000 与前期产出差4个数量级, 新手永远买不起 */
+  // 金币兑换钻石:价格随进度提高,让新手也买得起
   const _prog = (typeof playerProgressLevel === 'function') ? playerProgressLevel() : (state?.hero?.lvl || 1);
-  const _tier = Math.max(1, Math.ceil(_prog / 10));
-  const ticketPrice = 4000 * _tier;
-  const compTicketPrice = 6000 * _tier;
-  const bulkPrice = Math.round(ticketPrice * 10 * 0.85);
-  const compBulkPrice = Math.round(compTicketPrice * 10 * 0.85);
+  const gemPrice = 4000 * Math.max(1, Math.ceil(_prog / 10));
+  const gemOffers = [1, 10].map(n => ({ gem:GEM_EXCHANGE_AMOUNT * n, price:n === 1 ? gemPrice : Math.round(gemPrice * n * 0.85) }));
   $('shop-list').innerHTML = `
     <div style="margin-bottom:12px;padding:10px;background:var(--panel-2);border-radius:8px;border:1px solid var(--gold)">
-      <div style="font-weight:bold;margin-bottom:4px">🎫 通用券商店</div>
-      <div class="muted" style="margin-bottom:4px">地图首领和副本首次免费，冷却中可用通用券立即再战</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-        <button class="gold" data-action="buyticket" data-type="normal" data-amount="1" data-price="${ticketPrice}" ${state.gold < ticketPrice ? 'disabled' : ''}>
-          🎫×1 — ${ticketPrice}💰
-        </button>
-        <button class="gold" data-action="buyticket" data-type="normal" data-amount="10" data-price="${bulkPrice}" ${state.gold < bulkPrice ? 'disabled' : ''}>
-          🎫×10 — ${bulkPrice}💰 (85折)
-        </button>
-      </div>
-      <div style="font-weight:bold;margin-bottom:4px">🐾 随从券商店</div>
-      <div class="muted" style="margin-bottom:4px">抽取随从需要消耗随从券</div>
+      <div style="font-weight:bold;margin-bottom:4px">💎 金币兑换钻石</div>
+      <div class="muted" style="margin-bottom:6px">抽随从 ${COMPANION_DRAW_GEM}💎 · 冷却中立即再战 ${CD_SKIP_GEM}💎 · 进入大秘境 ${CD_SKIP_GEM}💎</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="gold" data-action="buyticket" data-type="comp" data-amount="1" data-price="${compTicketPrice}" ${state.gold < compTicketPrice ? 'disabled' : ''}>
-          🐾×1 — ${compTicketPrice}💰
-        </button>
-        <button class="gold" data-action="buyticket" data-type="comp" data-amount="10" data-price="${compBulkPrice}" ${state.gold < compBulkPrice ? 'disabled' : ''}>
-          🐾×10 — ${compBulkPrice}💰 (85折)
-        </button>
+        ${gemOffers.map(o => `<button class="gold" data-action="buygem" data-amount="${o.gem}" data-price="${o.price}" ${state.gold < o.price ? 'disabled' : ''}>${o.gem}💎 — ${fmt(o.price)}💰</button>`).join('')}
       </div>
     </div>
     <div class="muted" style="margin-bottom:8px">📊 升级时全属性自动+1 · 装备和天赋为主要成长途径</div>
@@ -4743,11 +4722,11 @@ function renderMap() {
     const bReq = Math.max(1, (m.boss.lvl || 1) - 5);
     const bLvlOk = typeof contentReqMet === 'function' ? contentReqMet(bReq) : state.hero.lvl >= bReq;
     const bCanFree = bLvlOk && !bOnCd && state.mode === 'world';
-    const bCanTicket = bLvlOk && bOnCd && state.tickets >= 1 && state.mode === 'world';
+    const bCanTicket = bLvlOk && bOnCd && state.gem >= CD_SKIP_GEM && state.mode === 'world';
     const canBoss = bCanFree || bCanTicket;
     const bossText = !bLvlOk ? '进度不足'
       : (!bOnCd ? '挑战(免费)'
-      : (bCanTicket ? `🎫挑战 (冷却 ${fmtCd(bCdLeft)})` : `冷却 ${fmtCd(bCdLeft)}`));
+      : (bCanTicket ? `${CD_SKIP_GEM}💎挑战 (冷却 ${fmtCd(bCdLeft)})` : `冷却 ${fmtCd(bCdLeft)}`));
     html += `
       <div class="boss-row">
         <div class="boss-info">
@@ -4819,7 +4798,7 @@ function renderMap() {
             ? {name:'🎉 15% 额外掉落 橙装 ×1',rarity:'legend',stats:{}}
             : {name:'🎉 15% 额外掉落 紫装 ×1',rarity:'epic',stats:{}},
           {name:'💎 钻石 ×3~8',rarity:'rare',stats:{}},
-          {name:'📊 首次免费 · 冷却最高1小时 · 冷却中🎫跳过',rarity:'legend',stats:{}},
+          {name:'📊 首次免费 · 冷却最高1小时 · 冷却中可用钻石跳过',rarity:'legend',stats:{}},
         ];
         showLootTip(e, bossDrops, `${bossPanelIcon} ${m.boss.name} 掉落`);
       };
@@ -5073,7 +5052,7 @@ let companionDetailKey = '';
 let companionSheetTab = 'roster';
 const COMPANION_SHEET_TABS = [
   { key:'roster', label:'名册', icon:'🐾' },
-  { key:'draw', label:'抽取', icon:'🎟️' },
+  { key:'draw', label:'抽取', icon:'🎲' },
   { key:'combat', label:'作战', icon:'⚔️' },
   { key:'bond', label:'羁绊', icon:'⚜️' },
   { key:'mission', label:'派遣', icon:'🗺️' },
@@ -5190,7 +5169,7 @@ function companionQualityTipHtml(q){
   const skillText = q.skills ? `${q.skills} 个基础主动技能` : '随从技能数量随模板决定';
   const req = (typeof companionQualityUnlockLevel === 'function') ? companionQualityUnlockLevel(q.key) : 1;
   const unlockText = req > 1 ? `${req}级后可出战/支援` : '1级即可出战/支援';
-  return `<b>品质：${tipAttrText(q.name)}</b><br>决定随从基础倍率、抽取权重和同品质通用碎片池。<br><span class="muted">${tipAttrText(skillText)} · 抽取权重 ${q.weight ?? '-'} · ${tipAttrText(unlockText)}</span>`;
+  return `<b>品质：${tipAttrText(q.name)}</b><br>决定随从基础倍率、抽取权重和升星消耗。<br><span class="muted">${tipAttrText(skillText)} · 抽取权重 ${q.weight ?? '-'} · ${tipAttrText(unlockText)}</span>`;
 }
 function companionUseGateInfo(tpl){
   return (typeof companionUseGate === 'function') ? companionUseGate(tpl) : { allowed:true, reqLevel:1, qName:compQuality(tpl).name, text:'' };
@@ -5512,20 +5491,17 @@ function companionWishlistPlan(entry, entries){
   const q = compQuality(tpl);
   const bondText = companionWishlistBondText(tpl, entries);
   if (!entry.isOwned) {
-    const shards = (state.companionShards && state.companionShards[tpl.key]) || 0;
-    const note = shards ? `未获得 · 已有同名碎片 ${shards}，继续抽取${q.name}池` : `未获得 · 继续抽取${q.name}池`;
-    return { tone:'missing', pct:shards ? 18 : 8, status:'未获得', note, bondText };
+    return { tone:'missing', pct:8, status:'未获得', note:`未获得 · 继续抽取${q.name}池`, bondText };
   }
   const cost = getUpgradeCost(entry.owned);
   if (cost.maxed) return { tone:'done', pct:100, status:`${entry.owned.stars || 5}星满星`, note:'培养完成，可保留为出战或派遣核心', bondText };
   const pct = Math.max(8, Math.min(100, Math.round((cost.have / Math.max(1, cost.need)) * 100)));
-  if (cost.have >= cost.need) return { tone:'ready', pct, status:`${entry.owned.stars || 1}星可升`, note:`可升星 · ${cost.have}/${cost.need} 碎片已备齐`, bondText };
-  return { tone:'owned', pct, status:`${entry.owned.stars || 1}星培养中`, note:`还差 ${cost.need - cost.have} 碎片 · 当前 ${cost.have}/${cost.need}`, bondText };
+  if (cost.have >= cost.need) return { tone:'ready', pct, status:`${entry.owned.stars || 1}星可升`, note:`可升星 · ${cost.have}/${cost.need} 精华已备齐`, bondText };
+  return { tone:'owned', pct, status:`${entry.owned.stars || 1}星培养中`, note:`还差 ${cost.need - cost.have} 精华 · 当前 ${cost.have}/${cost.need}`, bondText };
 }
 function companionDrawGuideHtml(entries) {
   if (typeof COMPANION_QUALITY === 'undefined') return '';
   const ownedMap = new Map((state.companions || []).map(comp => [comp.key, comp]));
-  const dupShard = { white:1, green:2, blue:3, purple:5, orange:8 };
   const qRows = COMPANION_QUALITY.map(q => {
     const ofQ = (COMPANIONS || []).filter(tpl => compQuality(tpl).key === q.key);
     const owned = ofQ.filter(tpl => ownedMap.has(tpl.key)).length;
@@ -5533,25 +5509,24 @@ function companionDrawGuideHtml(entries) {
       const comp = ownedMap.get(tpl.key);
       return comp && (comp.stars || 1) >= 5;
     });
-    const univ = state.compUniversalShards?.[q.key] || 0;
     return `<div class="comp-draw-q ${full ? 'closed' : ''}">
       <span class="${q.cls}">${q.name}</span>
       <b>${owned}/${ofQ.length}</b>
       <em>${full ? '已跳过' : `权重${q.weight}`}</em>
-      <small>重复+${dupShard[q.key] || 1} · 通用${univ}</small>
+      <small>重复+${companionDuplicateEssence(q)}精华</small>
     </div>`;
   }).join('');
-  const nextCosts = (state.companions || []).filter(comp => (comp.stars || 1) < 5).map(comp => (comp.stars || 1) * 8);
+  const nextCosts = (state.companions || []).filter(comp => (comp.stars || 1) < 5).map(comp => getUpgradeCost(comp).need);
   const minCost = nextCosts.length ? Math.min(...nextCosts) : 0;
   return `<div class="comp-draw-guide">
     <div class="comp-draw-guide-head">
-      <div><b>🎲 抽取与碎片规则</b><div class="muted" style="font-size:10px">每次消耗1张随从券；重复随从会转为同品质通用碎片。</div></div>
-      <span>${state.compTickets || 0} 张券</span>
+      <div><b>🎲 抽取与升星规则</b><div class="muted" style="font-size:10px">每次消耗 ${COMPANION_DRAW_GEM} 钻石；重复随从会转为精华。</div></div>
+      <span>${fmt(state.gem || 0)}💎</span>
     </div>
     <div class="comp-draw-qgrid">${qRows}</div>
     <div class="comp-draw-rules">
-      <span>升星先消耗专属碎片,不足再消耗同品质通用碎片。</span>
-      <span>${minCost ? `当前最低升星门槛: ${minCost}碎片` : '已拥有随从均满星'}</span>
+      <span>升星消耗精华,品质越高、星级越高,需要越多。</span>
+      <span>${minCost ? `当前最低升星门槛: ${minCost}精华` : '已拥有随从均满星'}</span>
       <span>某品质全员5星后,该品质会自动移出抽取奖池。</span>
     </div>
   </div>`;
@@ -5697,7 +5672,7 @@ function companionUpgradePreviewHtml(tpl, comp, options) {
   }).join(' · ');
   const traits = companionTraitFlags(tpl);
   const capstone = stars === 4
-    ? (traits.summon ? '5星:召唤技能槽+1' : '5星:派遣碎片更容易+1')
+    ? (traits.summon ? '5星:召唤技能槽+1' : '5星:派遣收益+32%')
     : '';
   const note = cost.maxed
     ? '已满星:出战与派遣均按最高星级计算'
@@ -5709,7 +5684,7 @@ function companionUpgradePreviewHtml(tpl, comp, options) {
     </div>
     <div class="comp-upgrade-bar"><i style="width:${pct}%"></i></div>
     <div class="comp-upgrade-note">${tipAttrText(note)}</div>
-    ${cfg.compact ? '' : `<div class="comp-upgrade-meta"><span class="${q.cls}">${q.name}</span> · ${roleTag(tpl.role)} · ${canUp ? '可以升星' : '继续收集碎片'}</div>`}
+    ${cfg.compact ? '' : `<div class="comp-upgrade-meta"><span class="${q.cls}">${q.name}</span> · ${roleTag(tpl.role)} · ${canUp ? '可以升星' : '继续积累精华'}</div>`}
   </div>`;
 }
 function companionAwakenPreviewHtml(tpl, comp, options) {
@@ -5719,18 +5694,18 @@ function companionAwakenPreviewHtml(tpl, comp, options) {
   if (!cost) return '';
   const active = cost.awakened;
   if (cfg.compact && cost.locked && !active) return '';
-  const pct = active ? 100 : cost.locked ? 0 : Math.max(5, Math.min(100, Math.round((cost.haveShards / Math.max(1, cost.needShards)) * 100)));
+  const pct = active ? 100 : cost.locked ? 0 : Math.max(5, Math.min(100, Math.round(((state.essence || 0) / Math.max(1, cost.essence)) * 100)));
   const skill = (typeof companionAwakenSkillDef === 'function') ? companionAwakenSkillDef(tpl) : null;
   const costText = (typeof companionAwakenCostText === 'function') ? companionAwakenCostText(cost) : '';
   const note = active
     ? `已解锁${skill?.name ? `「${skill.name}」` : '觉醒专属技'} · 随从属性+${Math.round(cost.statPct * 100)}% · 熟悉度${comp.familiarity || 100}`
     : cost.locked
-      ? '5星后可觉醒:消耗同品质通用碎片和大量资源,解锁觉醒专属技。'
+      ? '5星后可觉醒:消耗大量金币、精华和荣誉,解锁觉醒专属技。'
       : `觉醒消耗: ${costText} · 解锁${skill?.name ? `「${skill.name}」` : '觉醒专属技'}`;
   return `<div class="comp-awaken-preview ${active ? 'active' : cost.ready ? 'ready' : cost.locked ? 'locked' : ''}">
     <div class="comp-awaken-head">
       <b>${active ? '🌟 已觉醒' : cost.locked ? '🌟 觉醒未开放' : '🌟 觉醒'}</b>
-      <span>${active ? '已觉醒' : cost.locked ? `${comp.stars || 1}/5星` : `${cost.haveShards}/${cost.needShards}`}</span>
+      <span>${active ? '已觉醒' : cost.locked ? `${comp.stars || 1}/5星` : `${Math.min(state.essence || 0, cost.essence)}/${cost.essence}精华`}</span>
     </div>
     <div class="comp-awaken-bar"><i style="width:${pct}%"></i></div>
     <div class="comp-awaken-note">${tipAttrText(note)}</div>
@@ -5802,7 +5777,7 @@ function companionAwakenSkillHtml(tpl, comp, compact) {
   return `<div class="comp-awaken-skill-note comp-tip ${active ? 'active' : 'locked'}" data-tip="${tip}">
     <b>${active ? '觉醒专属技已解锁' : '觉醒专属技预览'}</b><span>${icon} ${tipAttrText(sk.name)}</span>
     <div>${tipAttrText(sk.desc || '')}</div>
-    ${active ? `<small>熟悉度 ${comp.familiarity || 100} · ❤️好感 Lv.${(typeof companionAffinityLevel==='function')?companionAffinityLevel(comp):1}${(typeof companionAffinityPoints==='function')?`(${companionAffinityPoints(comp)}/${companionAffinityNextAt((typeof companionAffinityLevel==='function')?companionAffinityLevel(comp):1)})`:''} · 觉醒属性 +${Math.round((cost?.statPct || 0.1) * 100)}%</small>` : `<small>${(comp.stars || 1) >= 5 ? tipAttrText(costText) : '升到5星后可消耗同品质通用碎片和资源觉醒。'}</small>`}
+    ${active ? `<small>熟悉度 ${comp.familiarity || 100} · ❤️好感 Lv.${(typeof companionAffinityLevel==='function')?companionAffinityLevel(comp):1}${(typeof companionAffinityPoints==='function')?`(${companionAffinityPoints(comp)}/${companionAffinityNextAt((typeof companionAffinityLevel==='function')?companionAffinityLevel(comp):1)})`:''} · 觉醒属性 +${Math.round((cost?.statPct || 0.1) * 100)}%</small>` : `<small>${(comp.stars || 1) >= 5 ? tipAttrText(costText) : '升到5星后可消耗金币、精华和荣誉觉醒。'}</small>`}
   </div>`;
 }
 function companionDetailBondsHtml(tpl, entries) {
@@ -5892,7 +5867,7 @@ function companionDetailPanelHtml(entries) {
         <div class="comp-detail-block-title">参战加成</div>
         <div class="muted">专属: ${tipAttrText(ownBonus || '无')}</div>
         <div class="muted">定位: ${tipAttrText(roleBonus || '无')}</div>
-        ${entry.isOwned ? companionUpgradePreviewHtml(tpl, owned) : `<div class="comp-upgrade-preview"><div class="comp-upgrade-head"><b>⭐ 培养预览</b><span>${q.name}</span></div><div class="comp-upgrade-note">获得后可用同名碎片与${q.name}通用碎片升星。</div></div>`}
+        ${entry.isOwned ? companionUpgradePreviewHtml(tpl, owned) : `<div class="comp-upgrade-preview"><div class="comp-upgrade-head"><b>⭐ 培养预览</b><span>${q.name}</span></div><div class="comp-upgrade-note">获得后可用精华升星。</div></div>`}
         ${entry.isOwned ? companionAwakenPreviewHtml(tpl, owned, { compact:true }) : ''}
         ${actionHtml}
       </div>
@@ -6058,7 +6033,7 @@ function companionAdvisorPanelHtml(entries) {
     return `<div class="comp-advisor-upgrade">
       <div>${compIconHtml} <b>${tipAttrText(x.entry.tpl.name)}</b> <span class="${x.q.cls}">${x.q.name}</span></div>
       <div class="comp-advisor-progress"><i style="width:${pct}%"></i></div>
-      <div class="muted">${x.cost.have}/${x.cost.need} 碎片 · ${x.entry.owned.stars || 1}→${(x.entry.owned.stars || 1) + 1}星 · ${companionAdvisorReason(x.entry, x.entry.tpl.role)}</div>
+      <div class="muted">${x.cost.have}/${x.cost.need} 精华 · ${x.entry.owned.stars || 1}→${(x.entry.owned.stars || 1) + 1}星 · ${companionAdvisorReason(x.entry, x.entry.tpl.role)}</div>
     </div>`;
   }).join('');
   const ownedMap = new Map(owned.map(e => [e.tpl.key, e]));
@@ -6116,13 +6091,12 @@ function companionMissionScoreTipHtml(tpl, comp, mission, score, rewardText) {
 function companionMissionRewardPreviewHtml(mission) {
   const r = mission?.reward || {};
   const bits = [];
-  if (r.gold) bits.push({ icon:'🪙', text:`金币 ${r.gold}+等级`, tone:'gold' });
+  if (r.gold) bits.push({ icon:'💰', text:`金币 ${r.gold}+等级`, tone:'gold' });
   if (r.essence) bits.push({ icon:'✨', text:`精华 ${r.essence}+等级`, tone:'essence' });
   if (r.honor) bits.push({ icon:'⚔️', text:`荣誉 ${r.honor}+等级`, tone:'honor' });
-  if (r.shards) bits.push({ icon:'🧩', text:`通用碎片×${r.shards}+`, tone:'shard' });
-  if (r.ticketChance) bits.push({ icon:'🎟️', text:`随从券 ${Math.round(r.ticketChance * 100)}%+`, tone:'ticket' });
+  if (r.gemBonusChance) bits.push({ icon:'💎', text:`钻石 ${Math.round(r.gemBonusChance * 100)}%+`, tone:'ticket' });
   if (!bits.length) return '';
-  const tip = `<b>${tipAttrText(mission.name)}奖励</b><br>${bits.map(b => tipAttrText(`${b.icon} ${b.text}`)).join('<br>')}<br>${tipAttrText('品质、完成度和星级会放大奖励；大成功与5星随从会提高碎片收益。')}`.replace(/"/g, '&quot;');
+  const tip = `<b>${tipAttrText(mission.name)}奖励</b><br>${bits.map(b => tipAttrText(`${b.icon} ${b.text}`)).join('<br>')}<br>${tipAttrText('品质、完成度和星级会放大奖励；大成功会额外提高收益。')}`.replace(/"/g, '&quot;');
   return `<div class="comp-mission-reward-preview" data-tip="${tip}">
     ${bits.map(b => `<span class="is-${b.tone}">${b.icon} ${tipAttrText(b.text)}</span>`).join('')}
   </div>`;
@@ -6337,7 +6311,7 @@ function companionSheetTabsHtml(entries){
     : 0;
   const badge = {
     roster: `${owned}/${COMPANIONS.length}`,
-    draw: state.compTickets || 0,
+    draw: (state.gem || 0) >= COMPANION_DRAW_GEM ? Math.floor(state.gem / COMPANION_DRAW_GEM) : '',
     combat: support ? `${support}/2` : '',
     bond: bondCount || '',
     mission: missionReady || '',
@@ -6351,9 +6325,7 @@ function companionSheetTabsHtml(entries){
 }
 function companionPanelRenderSig(){
   const compList = (state.companions || []).map(c => `${c.key}:${c.stars||1}:${c.awakened?1:0}:${c.awakenRank||0}:${c.familiarity||0}`).sort().join('|');
-  const shards = state.compUniversalShards
-    ? Object.entries(state.compUniversalShards).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`${k}:${v||0}`).join('|')
-    : '';
+  const shards = state.essence || 0;
   const active = `${state.activeCompanion}|${getActiveCompanion()?.key || ''}`;
   const support = Array.isArray(state.companionSupport) ? state.companionSupport.join('|') : '';
   const bonds = (typeof activeCompanionBonds==='function' ? activeCompanionBonds() : []).map(b=>b.name).join('|');
@@ -6365,10 +6337,10 @@ function companionPanelRenderSig(){
   const missions = state.companionMissions?.active
     ? state.companionMissions.active.map(m => `${m.id}:${m.endAt}:${m.compKey}`).join('|') + `#${state.companionMissions.totalCompleted || 0}#${Math.floor(Date.now()/30000)}`
     : '';
-  return [state.cls||'', state.hero?.lvl||0, state.compTickets||0, active, support, compList, shards, bonds, filters, wishlist, skillSig, missions, companionSheetTab].join('||');
+  return [state.cls||'', state.hero?.lvl||0, state.gem||0, active, support, compList, shards, bonds, filters, wishlist, skillSig, missions, companionSheetTab].join('||');
 }
 function renderCompanion() {
-  $('gem-cost').textContent = '(消耗1🐾随从券 · 技能含定位招牌技+专属技，品质/星级决定强度)';
+  $('gem-cost').textContent = `(消耗${COMPANION_DRAW_GEM}💎 · 技能含定位招牌技+专属技，品质/星级决定强度)`;
   const cl = $('companion-list');
   if (!cl) return;
   if (typeof ensureCompanionUseEligibility === 'function') ensureCompanionUseEligibility();
@@ -6381,15 +6353,11 @@ function renderCompanion() {
   let html = '';
 
   // ---- 收藏 / 羁绊概览 ----
-  if(!state.compUniversalShards) state.compUniversalShards = {white:0,green:0,blue:0,purple:0,orange:0};
-  const univ = state.compUniversalShards;
   const qLabel = {white:'白',green:'绿',blue:'蓝',purple:'紫',orange:'橙'};
-  const uniStr = ['white','green','blue','purple','orange'].map(k => univ[k] ? `${qLabel[k]}通用×${univ[k]}` : '').filter(Boolean).join(' ');
   html += `<div class="ascend-box">
     <div style="font-weight:bold">🐾 随从收藏 <span class="muted" style="font-size:11px">${owned}/${COMPANIONS.length}</span></div>
     <div class="muted" style="font-size:10px;margin-top:2px">收藏被动: 每随从 +0.05%攻击 / +0.08%生命 (当前 +${Math.min(owned*0.05,1.2).toFixed(2)}% / +${Math.min(owned*0.08,1.8).toFixed(2)}%)</div>
-    <div class="muted" style="font-size:10px;margin-top:2px;color:#fde68a">🔒 战斗使用: ${tipAttrText(typeof companionUseRuleText === 'function' ? companionUseRuleText() : '高品质随从随等级解锁。')}</div>
-    ${uniStr ? `<div class="muted" style="font-size:10px;margin-top:2px;color:#fbbf24">🔧 通用碎片: ${uniStr}</div>` : ''}`;
+    <div class="muted" style="font-size:10px;margin-top:2px;color:#fde68a">🔒 战斗使用: ${tipAttrText(typeof companionUseRuleText === 'function' ? companionUseRuleText() : '高品质随从随等级解锁。')}</div>`;
   // 已满星品质提示
   const ownedM = {}; for(const c of state.companions) ownedM[c.key] = c;
   const fullQ = ['white','green','blue','purple','orange'].filter(qk => {
@@ -6509,7 +6477,7 @@ function renderCompanion() {
       ${companionUseLockNoteHtml(tpl)}
       <div class="comp-skills">${compSkillChips(tpl, c)}</div>
       <div class="row">
-        <span class="muted" style="font-size:10px">可用碎片 ${cost.have}${cost.maxed?'':' / 升星需'+cost.need}${(state.compUniversalShards[q.key]||0)>0?' (含通用×'+state.compUniversalShards[q.key]+')':''}</span>
+        <span class="muted" style="font-size:10px">${cost.maxed ? '已满星' : `升星需 ${cost.need}精华 (现有 ${fmt(cost.have)})`}</span>
         <div style="display:flex;flex-wrap:wrap;gap:3px">
           <button data-action="compdetail" data-key="${tpl.key}">详情</button>
           <button data-action="compwish" data-key="${tpl.key}">${entry.isWished ? '取消目标' : '加入目标'}</button>
@@ -6599,14 +6567,14 @@ const DUNGEON_SHEET_TABS = [
   { key:'list', label:'列表', icon:'🏰' },
   { key:'bounty', label:'悬赏', icon:'🎯' },
   { key:'contract', label:'契约', icon:'📜' },
-  { key:'waystone', label:'界碑', icon:'🧭' },
+  { key:'delve', label:'地下堡', icon:'🗝️' },
   { key:'mastery', label:'精通', icon:'🏅' },
 ];
 function dungeonSheetTabsHtml(){
   const bounty = (typeof ensureDungeonBounties === 'function') ? ensureDungeonBounties(false) : null;
   const bountyReady = bounty?.targets?.filter(t => bounty.claimed?.[t.id]).length || '';
   const contract = (typeof dungeonContractLevel === 'function' && dungeonContractLevel() > 0) ? dungeonContractLevel() : '';
-  const badge = { bounty:bountyReady, contract, list:'', waystone:'', mastery:'' };
+  const badge = { bounty:bountyReady, contract, list:'', delve:'', mastery:'' };
   return `<div class="dungeon-sheet-tabs">${DUNGEON_SHEET_TABS.map(tab => `<button class="dungeon-sheet-tab ${dungeonSheetTab === tab.key ? 'active' : ''}" data-action="dungeonsheet" data-value="${tab.key}">${tab.icon} ${tab.label}${badge[tab.key] !== '' ? `<span>${badge[tab.key]}</span>` : ''}</button>`).join('')}</div>`;
 }
 function dungeonSetSheetTab(key){
@@ -7778,7 +7746,6 @@ function renderDungeon() {
   renderDungeonSheetTabs();
   renderDungeonBountyPanel();
   renderDungeonContractPanel();
-  if (typeof renderWaystonePanel === 'function') renderWaystonePanel();
   if (typeof renderDelvePanel === 'function') renderDelvePanel();
   if (typeof renderDungeonMasteryPanel === 'function') renderDungeonMasteryPanel();
   // 更新按钮状态
@@ -7815,7 +7782,7 @@ function renderDungeon() {
     const access = (typeof dungeonAccessInfo === 'function') ? dungeonAccessInfo(dg) : { ok:(state.hero.lvl >= dg.reqLvl), short:'进度不足' };
     const lvlOk = access.ok;
     const canFree = lvlOk && !onCd && state.mode === 'world';
-    const canTicket = lvlOk && onCd && state.tickets >= 1 && state.mode === 'world';
+    const canTicket = lvlOk && onCd && state.gem >= CD_SKIP_GEM && state.mode === 'world';
     const canEnter = canFree || canTicket;
     const isEpicRaid = !!dg.epicRaid;
     const setTierInfo = (!isEpicRaid && typeof setBandForDungeon === 'function' && typeof setLabelForClass === 'function' && typeof setTierIndex === 'function')
@@ -7829,9 +7796,9 @@ function renderDungeon() {
         })()
       : null;
     const statusText = !lvlOk ? (access.short || '进度不足')
-      : onCd ? `<span style="color:#fb923c">⏳冷却 ${fmtCd(cdLeft)}</span>${canTicket ? ' · 🎫跳过' : ''}`
+      : onCd ? `<span style="color:#fb923c">⏳冷却 ${fmtCd(cdLeft)}</span>${canTicket ? ` · ${CD_SKIP_GEM}💎跳过` : ''}`
       : '<span style="color:#6ee7b7">✅可挑战(免费)</span>';
-    const btnText = canFree ? '免费进入' : (canTicket ? '🎫进入' : '进入');
+    const btnText = canFree ? '免费进入' : (canTicket ? `${CD_SKIP_GEM}💎进入` : '进入');
     const bountyTarget = (typeof dungeonBountyTargetFor === 'function') ? dungeonBountyTargetFor(dg.key) : null;
     const bountyActive = bountyTarget && !bountyTarget.claimed;
     const bountyBadge = bountyActive ? `<span class="pill dungeon-bounty-pill">${bountyTarget.icon || '🎯'}悬赏</span>` : '';
@@ -7932,11 +7899,11 @@ function updateCdDisplays() {
     const bReq = Math.max(1, (m.boss.lvl || 1) - 5);
     const bLvlOk = typeof contentReqMet === 'function' ? contentReqMet(bReq) : state.hero.lvl >= bReq;
     const bCanFree = bLvlOk && !bOnCd && state.mode === 'world';
-    const bCanTicket = bLvlOk && bOnCd && state.tickets >= 1 && state.mode === 'world';
+    const bCanTicket = bLvlOk && bOnCd && state.gem >= CD_SKIP_GEM && state.mode === 'world';
     const canBoss = bCanFree || bCanTicket;
     const newText = !bLvlOk ? '进度不足'
       : (!bOnCd ? '挑战(免费)'
-      : (bCanTicket ? `🎫挑战 (冷却 ${fmtCd(bCdLeft)})` : `冷却 ${fmtCd(bCdLeft)}`));
+      : (bCanTicket ? `${CD_SKIP_GEM}💎挑战 (冷却 ${fmtCd(bCdLeft)})` : `冷却 ${fmtCd(bCdLeft)}`));
     if (btn.textContent !== newText) btn.textContent = newText;
     btn.disabled = !canBoss;
     btn.classList.toggle('epic', canBoss);
@@ -7953,12 +7920,12 @@ function updateCdDisplays() {
     const access = (typeof dungeonAccessInfo === 'function') ? dungeonAccessInfo(dg) : { ok:(state.hero.lvl >= dg.reqLvl), short:'进度不足' };
     const lvlOk = access.ok;
     const canFree = lvlOk && !onCd && state.mode === 'world';
-    const canTicket = lvlOk && onCd && state.tickets >= 1 && state.mode === 'world';
+    const canTicket = lvlOk && onCd && state.gem >= CD_SKIP_GEM && state.mode === 'world';
     const canEnter = canFree || canTicket;
     const statusText = !lvlOk ? (access.short || '进度不足')
-      : onCd ? `<span style="color:#fb923c">⏳冷却 ${fmtCd(cdLeft)}</span>${canTicket ? ' · 🎫跳过' : ''}`
+      : onCd ? `<span style="color:#fb923c">⏳冷却 ${fmtCd(cdLeft)}</span>${canTicket ? ` · ${CD_SKIP_GEM}💎跳过` : ''}`
       : '<span style="color:#6ee7b7">✅可挑战(免费)</span>';
-    const btnText = canFree ? '免费进入' : (canTicket ? '🎫进入' : '进入');
+    const btnText = canFree ? '免费进入' : (canTicket ? `${CD_SKIP_GEM}💎进入` : '进入');
     if (cdSpan && cdSpan.innerHTML !== statusText) cdSpan.innerHTML = statusText;
     if (btn.textContent !== btnText) btn.textContent = btnText;
     btn.disabled = !canEnter;

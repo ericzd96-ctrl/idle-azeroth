@@ -47,8 +47,6 @@ const defaultState = () => ({
   companionWishlist: [],   // 账号共享:随从收藏目标 key[]
   activeCompanion: -1,     // 当前出战随从索引, -1=无
   companionSupport: [],     // 当前角色:支援随从 key[],不直接普攻,但会低频触发支援专属
-  companionShards: {},     // {key: count} 碎片
-  compUniversalShards: {white:0,green:0,blue:0,purple:0,orange:0}, // 品质通用碎片
   companionMissions: { active:[], totalCompleted:0, history:[] }, // 随从派遣任务
   mode: 'world',
   battleSpeed: 1,          // 战斗倍速(1x / 2x)
@@ -81,14 +79,12 @@ const defaultState = () => ({
   permanentStats: {},   // 成就/赛季给的永久属性
   title: '',
   // ---- 世界Boss/日常/赛季 ----
-  worldBoss: { lastKill:{}, shards:0, totalKilled:0, stageClears:{}, rareKills:{} },
+  worldBoss: { lastKill:{}, totalKilled:0, stageClears:{}, rareKills:{} },
   season: { startAt:0, endAt:0, points:0, history:[], id:1 },
   // ---- 觉醒 ----
   ascendLvl: 0,
   ascendCount: 0,
   ascendMilestones: {},
-  tickets: 10,
-  compTickets: 5,
   mythicLevel: 1,
   mythicSelectLevel: 1,
   mythicState: null,
@@ -99,7 +95,6 @@ const defaultState = () => ({
   tower: { highest:0, weeklyHighest:0, weeklyResetAt:0, milestonesClaimed:{}, totalRuns:0 },
   towerState: null,         // 进行中: { floor, startFloor, loot:[], coinThisRun:0 }
   towerStartFloor: 1,       // 玩家选择从哪一层开始(下次进入)
-  towerCoin: 0,             // 🪙 塔币
   // ---- 幻象挑战(Roguelike) ----
   roguelikeState: null,     // 进行中: { floor, abilityChoices:[], chosenAbilities:[], coinThisRun:0 }
   roguelike: { highest:0, totalRuns:0, milestonesClaimed:{}, weeklyHighest:0, weeklyResetAt:0 },
@@ -116,7 +111,7 @@ const defaultState = () => ({
   // ---- 坐骑 ----
   activeMount: null,
   // ---- 竞技场(PvP)----
-  arena: { rating:0, best:0, wins:0, losses:0, streak:0, dailyMatches:0, dailyWins:0, dailyResetAt:0, vendor:{}, arsenal:{}, seals:0, tierRewards:{}, dailyRewards:{}, opp:null, tactic:'balanced', crowd:0, lastReport:null },
+  arena: { rating:0, best:0, wins:0, losses:0, streak:0, dailyMatches:0, dailyWins:0, dailyResetAt:0, vendor:{}, tierRewards:{}, dailyRewards:{}, opp:null, tactic:'balanced', crowd:0, lastReport:null },
 });
 
 let state;
@@ -128,20 +123,18 @@ let account;  // 所有角色共享的账号级数据(成就/图鉴/声望/光�
 /* 账号共享的"公共资源"字段(2026-06-15):货币/材料/票券/随从图鉴。
    这些字段在每个角色 state 上是转发到 account 的访问器(installSharedAccessors),
    所有现有 state.gold / state.companions 等读写都透明命中共享池。activeCompanion 仍按角色。 */
-const SHARED_FIELDS = ['gold','gem','honor','essence','tickets','compTickets','towerCoin','roguelikeCoin','gems','companions','companionWishlist','companionShards','compUniversalShards','companionMissions','life'];
+const SHARED_FIELDS = ['gold','gem','honor','essence','roguelikeCoin','gems','companions','companionWishlist','companionMissions','life'];
 
 function defaultAccount() {
   return {
     combatFx: 'standard',   // 战斗特效偏好: minimal / standard / cinematic
     sound: 'on',            // 游戏音效: on / off
     // ---- 公共资源(账号共享) ----
-    gold: 0, gem: 5, honor: 0, essence: 0,
-    tickets: 10, compTickets: 5, towerCoin: 0, roguelikeCoin: 0,
+    gold: 0, gem: 60, honor: 0, essence: 0,
+    roguelikeCoin: 0,
     gems: {},                 // 宝石库存 {gemKey:count}
     companions: [],           // 随从图鉴 [{key,stars}]
     companionWishlist: [],    // 随从收藏目标 key[]
-    companionShards: {},      // 随从碎片 {key:count}
-    compUniversalShards: {white:0,green:0,blue:0,purple:0,orange:0}, // 品质通用碎片
     companionMissions: { active:[], totalCompleted:0, history:[] }, // 账号共享随从派遣
     life: { mining:{lvl:0,xp:0}, fishing:{lvl:0,xp:0}, herb:{lvl:0,xp:0}, mats:{}, tools:{ mining:0, fishing:0, herb:0 }, orders:{ nextRefreshAt:0, slots:[] } },  // 采集/生活技能(账号共享,老存档不迁移=清零)
     _sharedMigrated: false,   // 公共资源是否已从老角色聚合(防重复)
@@ -178,8 +171,8 @@ function defaultAccount() {
     chronicles: { claimed:{} }, // 艾泽拉斯编年史 {claimed:{chapterKey:timestamp}}
     campaign: { version:1, claimedActs:{}, claimedAt:{} }, // 五幕主线战役(账号共享,旧战绩可补认)
     worldInvasions: { progress:{}, claimed:{}, totalClaims:0 }, // 世界入侵轮换
-    kareshExpedition: { weekId:0, missions:[], claimed:{}, seals:0, totalClaims:0, totalSeals:0, cacheClaims:0, metaClaimed:false, history:[] }, // 卡雷什终局远征周常
-    timewalking: { weekId:0, eraKey:'classic', missions:[], claimed:{}, badges:0, totalBadges:0, totalClaims:0, cacheClaims:0, metaClaimed:false, metaClaims:0, history:[], research:{}, bought:{}, erasMastered:{}, maxThreat:0, distortions:[], selected:{}, distortionClears:0 }, // 时光漫游周轮换
+    kareshExpedition: { weekId:0, missions:[], claimed:{}, totalClaims:0, cacheClaims:0, metaClaimed:false, history:[] }, // 卡雷什终局远征周常
+    timewalking: { weekId:0, eraKey:'classic', missions:[], claimed:{}, totalBadges:0, totalClaims:0, cacheClaims:0, metaClaimed:false, metaClaims:0, history:[], research:{}, bought:{}, erasMastered:{}, maxThreat:0, distortions:[], selected:{}, distortionClears:0 }, // 时光漫游周轮换
     stronghold: { buildings:{}, totalUpgrades:0 }, // 营地建设(账号共享):建筑等级与长期经营目标
     astrology: { stardust:0, unlocked:{}, lastObserve:0, totalObserved:0 }, // 占星命盘:星尘与点亮节点
     // 光辉值(账号共享)
@@ -295,8 +288,6 @@ function mergeAccount(saved) {
     gems: saved.gems || {},
     companions: saved.companions || [],
     companionWishlist: Array.isArray(saved.companionWishlist) ? saved.companionWishlist : [],
-    companionShards: saved.companionShards || {},
-    compUniversalShards: Object.assign({}, d.compUniversalShards, saved.compUniversalShards || {}),
     companionMissions: saved.companionMissions ? Object.assign({}, d.companionMissions, saved.companionMissions, {
       active: Array.isArray(saved.companionMissions.active) ? saved.companionMissions.active : [],
       history: Array.isArray(saved.companionMissions.history) ? saved.companionMissions.history : [],
@@ -313,14 +304,6 @@ function mergeAccount(saved) {
    老存档里这些字段是按角色存的,这里:数值相加、库存/碎片按 key 相加、随从取并集(星级取大)。 */
 function ensureSharedFields(acc, chars) {
   if (acc && !acc._companionSharedMigrated) {
-    const base = Object.assign({}, defaultAccount().compUniversalShards, acc.compUniversalShards || {});
-    if (chars && chars.length) {
-      for (const c of chars) {
-        const m = c.compUniversalShards || {};
-        for (const kk in m) base[kk] = (base[kk] || 0) + m[kk];
-      }
-    }
-    acc.compUniversalShards = base;
     acc.companionMissions = acc.companionMissions && typeof acc.companionMissions === 'object'
       ? Object.assign({ active:[], totalCompleted:0, history:[] }, acc.companionMissions, {
           active: Array.isArray(acc.companionMissions.active) ? acc.companionMissions.active : [],
@@ -338,10 +321,10 @@ function ensureSharedFields(acc, chars) {
   if (chars && chars.length) {
     const sum = k => chars.reduce((s, c) => s + (typeof c[k] === 'number' ? c[k] : 0), 0);
     acc.gold = sum('gold'); acc.gem = sum('gem'); acc.honor = sum('honor');
-    acc.essence = sum('essence'); acc.tickets = sum('tickets');
-    acc.compTickets = sum('compTickets'); acc.towerCoin = sum('towerCoin'); acc.roguelikeCoin = sum('roguelikeCoin');
+    acc.essence = sum('essence');
+    acc.roguelikeCoin = sum('roguelikeCoin');
     const sumObj = k => { const o = {}; for (const c of chars) { const m = c[k] || {}; for (const kk in m) o[kk] = (o[kk] || 0) + m[kk]; } return o; };
-    acc.gems = sumObj('gems'); acc.companionShards = sumObj('companionShards'); acc.compUniversalShards = Object.assign({}, defaultAccount().compUniversalShards, sumObj('compUniversalShards'));
+    acc.gems = sumObj('gems');
     const cm = {}; for (const c of chars) for (const comp of (c.companions || [])) { const e = cm[comp.key]; if (!e || (comp.stars || 1) > (e.stars || 1)) cm[comp.key] = { key: comp.key, stars: comp.stars || 1 }; }
     acc.companions = Object.values(cm);
   }
@@ -502,7 +485,6 @@ function mergeState(saved) {
     permanentStats: saved.permanentStats || {},
     // 世界Boss/日常/赛季:对每个嵌套字段做浅合并,确保新版本加字段时不丢
     worldBoss: mo(d.worldBoss, saved.worldBoss),
-    daily:     mo(d.daily,     saved.daily),
     season:    mo(d.season,    saved.season),
     // 觉醒
     ascendMilestones: saved.ascendMilestones || {},
@@ -513,7 +495,6 @@ function mergeState(saved) {
     // 无尽塔
     tower: mo(d.tower, saved.tower),
     towerState: null,
-    towerCoin: typeof saved.towerCoin === 'number' ? saved.towerCoin : 0,
     towerStartFloor: typeof saved.towerStartFloor === 'number' ? saved.towerStartFloor : 1,
     // 幻象挑战
     roguelikeState: null,
@@ -560,6 +541,7 @@ function restoreSave(raw) {
   activeCharIndex = data.activeIndex || 0;
   account = data.account ? mergeAccount(data.account) : migrateAccountFromCharacters(characters);
   ensureSharedFields(account, characters);   // 公共资源首次聚合(幂等)
+  migrateLegacyCurrencies(account, characters);
   characters.forEach(installSharedAccessors);
   if (characters.length === 0) {
     activeCharIndex = 0;
@@ -805,7 +787,7 @@ function inHeavyCombatMode() {
 }
 
 function isImportantLog(text) {
-  return /击败|掉落|通关|失败|升级|升到|新系统解锁|世界BOSS|世界Boss|史诗团本|获得随从|通用券|进入 \[|挑战 |探索完成|重新投入战斗|倒下|已完成|周宝箱|专属传说|学会了|新手保护|新兵报到|新坐骑|踏上了|重返艾泽拉斯/.test(text || '');
+  return /击败|掉落|通关|失败|升级|升到|新系统解锁|世界BOSS|世界Boss|史诗团本|获得随从|进入 \[|挑战 |探索完成|重新投入战斗|倒下|已完成|周宝箱|专属传说|学会了|新手保护|新兵报到|新坐骑|踏上了|重返艾泽拉斯/.test(text || '');
 }
 
 function syncLogDetailButton() {

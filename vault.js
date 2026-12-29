@@ -81,7 +81,7 @@ function rollVaultReward(tier) {
     if (r < 0.40) return { kind:'gear', rarity:'legend' };
     if (r < 0.70) return { kind:'relic', rarity:'legend' };
     if (r < 0.85) return { kind:'res', res:'gem', amount:60 };
-    return { kind:'res', res:'compTickets', amount:3 };
+    return { kind:'res', res:'gem', amount:80 };
   } else if (tier === 2) {
     if (r < 0.40) return { kind:'gear', rarity:'legend' };
     if (r < 0.65) return { kind:'relic', rarity:'epic' };
@@ -94,7 +94,7 @@ function rollVaultReward(tier) {
   return { kind:'res', res:'essence', amount:35 };
 }
 
-const VAULT_RES_ICON = { gem:'💎', essence:'🔮', compTickets:'🎟️', gold:'💰', honor:'🎖️' };
+const VAULT_RES_ICON = { gem:'💎', essence:'🔮', gold:'💰', honor:'🎖️' };
 function vaultSlotText(slot) {
   if (!slot) return '';
   if (slot.kind === 'gear') return `${slot.rarity === 'legend' ? '传说' : '史诗'}装备(当前等级)`;

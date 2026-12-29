@@ -408,7 +408,7 @@ const ACHIEVEMENTS = [
     cond:()=>({cur:accountAstrologyNodeCount(),goal:48}), reward:{gold:3200000,gem:1800,honor:32000,title:'天命观测者',stat:{atkPct:10,hpPct:10,defPct:6,mastery:28,xpMult:16,goldMult:16,dropMult:16}} },
 
   // 时光漫游
-  { key:'timewalking_badges40', name:'时光商栈常客', cat:'时光漫游', icon:'🪙',
+  { key:'timewalking_badges40', name:'时光商栈常客', cat:'时光漫游', icon:'🏅',
     cond:()=>({cur:accountTimewalkingBadgeTotal(),goal:40}), reward:{gold:420000,gem:220,honor:4200,stat:{goldMult:4,dropMult:4}} },
   { key:'timewalking_research8', name:'青铜学派抄写员', cat:'时光漫游', icon:'🧪',
     cond:()=>({cur:accountTimewalkingResearchTotal(),goal:8}), reward:{gold:760000,gem:360,honor:7600,stat:{atkPct:3,hpPct:3,mastery:8}} },

@@ -9,29 +9,26 @@
 
 const ARENA_TIERS = [
   { key:'unranked', name:'未定级', icon:'🎗️', min:0,    mod:{}, reward:{} },
-  { key:'bronze',   name:'青铜',   icon:'🥉', min:100,  mod:{goldMult:1}, reward:{ honor:300, seals:2, essence:2 } },
-  { key:'silver',   name:'白银',   icon:'🥈', min:300,  mod:{goldMult:2}, reward:{ honor:600, seals:3, essence:3 } },
-  { key:'gold',     name:'黄金',   icon:'🥇', min:600,  mod:{goldMult:3, dropMult:1}, reward:{ honor:1000, seals:5, gem:5 } },
-  { key:'plat',     name:'铂金',   icon:'💠', min:1000, mod:{goldMult:4, dropMult:2}, reward:{ honor:1600, seals:7, gem:8, essence:5 } },
-  { key:'diamond',  name:'钻石',   icon:'💎', min:1500, mod:{goldMult:6, dropMult:3}, reward:{ honor:2400, seals:10, gem:12, essence:8 } },
-  { key:'master',   name:'大师',   icon:'🏆', min:2100, mod:{goldMult:8, dropMult:4}, reward:{ honor:3600, seals:14, gem:18, essence:12 } },
-  { key:'glad',     name:'角斗士', icon:'⚔️', min:2700, mod:{goldMult:10, dropMult:6}, reward:{ honor:5200, seals:20, gem:30, essence:18, tickets:1 } },
+  { key:'bronze',   name:'青铜',   icon:'🥉', min:100,  mod:{goldMult:1}, reward:{ honor:500, essence:2 } },
+  { key:'silver',   name:'白银',   icon:'🥈', min:300,  mod:{goldMult:2}, reward:{ honor:900, essence:3 } },
+  { key:'gold',     name:'黄金',   icon:'🥇', min:600,  mod:{goldMult:3, dropMult:1}, reward:{ honor:1500, gem:5 } },
+  { key:'plat',     name:'铂金',   icon:'💠', min:1000, mod:{goldMult:4, dropMult:2}, reward:{ honor:2300, gem:8, essence:5 } },
+  { key:'diamond',  name:'钻石',   icon:'💎', min:1500, mod:{goldMult:6, dropMult:3}, reward:{ honor:3400, gem:12, essence:8 } },
+  { key:'master',   name:'大师',   icon:'🏆', min:2100, mod:{goldMult:8, dropMult:4}, reward:{ honor:5000, gem:18, essence:12 } },
+  { key:'glad',     name:'角斗士', icon:'⚔️', min:2700, mod:{goldMult:10, dropMult:6}, reward:{ honor:7200, gem:35, essence:18 } },
 ];
 
 const ARENA_VENDOR = [
+  { key:'trophy', name:'角斗战利', icon:'🎁', desc:'+1% 掉率 / 级', stat:'dropMult', per:1, max:10, baseCost:3000 },
   { key:'spoils', name:'角斗赏金', icon:'💰', desc:'+1% 金币 / 级', stat:'goldMult', per:1, max:10, baseCost:3000 },
   { key:'lore',   name:'角斗见闻', icon:'📖', desc:'+1% 经验 / 级', stat:'xpMult',   per:1, max:10, baseCost:3000 },
 ];
 
-const ARENA_ARSENAL = [
-  { key:'trophy', name:'征服战利', icon:'🎁', desc:'+1% 掉率 / 级', stat:'dropMult', per:1, max:10, baseCost:5 },
-  { key:'tribute', name:'征服贡金', icon:'🪙', desc:'+1% 金币 / 级', stat:'goldMult', per:1, max:10, baseCost:5 },
-];
 
 const ARENA_DAILY_REWARDS = [
-  { wins:1, reward:{ honor:120, seals:3, essence:2 } },
-  { wins:3, reward:{ honor:240, seals:5, gem:5, essence:4 } },
-  { wins:5, reward:{ honor:400, seals:8, gem:10, essence:6, tickets:1 } },
+  { wins:1, reward:{ honor:420, essence:2 } },
+  { wins:3, reward:{ honor:740, gem:5, essence:4 } },
+  { wins:5, reward:{ honor:1200, gem:15, essence:6 } },
 ];
 
 const ARENA_DAILY_MATCHES = 15;
@@ -181,7 +178,7 @@ const ARENA_TACTICS = [
     icon:'⚖️',
     desc:'先摸清对手,再稳定推进。逆风更稳,顺风略保守。',
     rewardMult:0,
-    sealsBonus:0,
+    honorBonus:0,
     lossGuard:0.18,
     crowdOnWin:2,
     crowdOnLose:1,
@@ -193,7 +190,7 @@ const ARENA_TACTICS = [
     icon:'🔥',
     desc:'抢开局、压前段。赢了奖励更高,但被硬接会很亏。',
     rewardMult:0.18,
-    sealsBonus:0,
+    honorBonus:0,
     lossGuard:-0.08,
     crowdOnWin:4,
     crowdOnLose:0,
@@ -203,9 +200,9 @@ const ARENA_TACTICS = [
     key:'counter',
     name:'反制截击',
     icon:'🛡️',
-    desc:'留后手抓破绽,专打莽和贪。掉分更少,印记更高。',
+    desc:'留后手抓破绽,专打莽和贪。掉分更少,荣誉更高。',
     rewardMult:0.08,
-    sealsBonus:1,
+    honorBonus:60,
     lossGuard:0.12,
     crowdOnWin:3,
     crowdOnLose:1,
@@ -217,7 +214,7 @@ const ARENA_TACTICS = [
     icon:'💚',
     desc:'稳血线、拖中后段。最不怕连败,但爆发收益较低。',
     rewardMult:-0.04,
-    sealsBonus:0,
+    honorBonus:0,
     lossGuard:0.24,
     crowdOnWin:2,
     crowdOnLose:2,
@@ -229,7 +226,7 @@ const ARENA_TACTICS = [
     icon:'🕸️',
     desc:'封走位、拆铺场,很克花活和召唤流。赢了热度涨更快。',
     rewardMult:0.12,
-    sealsBonus:1,
+    honorBonus:60,
     lossGuard:0.04,
     crowdOnWin:5,
     crowdOnLose:0,
@@ -276,7 +273,7 @@ function ensureArenaState() {
     state.arena = {
       rating:0, best:0, wins:0, losses:0, streak:0,
       dailyMatches:0, dailyWins:0, dailyResetAt:0,
-      vendor:{}, arsenal:{}, seals:0, tierRewards:{}, dailyRewards:{}, opp:null,
+      vendor:{}, tierRewards:{}, dailyRewards:{}, opp:null,
       tactic:'balanced', crowd:0, lastReport:null,
     };
   }
@@ -290,8 +287,6 @@ function ensureArenaState() {
   if (typeof a.dailyWins !== 'number') a.dailyWins = 0;
   if (typeof a.dailyResetAt !== 'number') a.dailyResetAt = 0;
   if (!a.vendor) a.vendor = {};
-  if (!a.arsenal) a.arsenal = {};
-  if (typeof a.seals !== 'number') a.seals = 0;
   if (!a.tierRewards) a.tierRewards = {};
   if (!a.dailyRewards) a.dailyRewards = {};
   if (!a.tactic || !ARENA_TACTICS.some(x => x.key === a.tactic)) a.tactic = 'balanced';
@@ -380,20 +375,16 @@ function arenaRewardText(reward) {
   if (!reward) return '—';
   const parts = [];
   if (reward.honor) parts.push(`${reward.honor}🏅`);
-  if (reward.seals) parts.push(`${reward.seals}🪙`);
   if (reward.essence) parts.push(`${reward.essence}✨`);
   if (reward.gem) parts.push(`${reward.gem}💎`);
-  if (reward.tickets) parts.push(`${reward.tickets}🎫`);
   return parts.join(' ');
 }
 
 function arenaGrantReward(reward) {
   if (!reward) return;
   if (reward.honor) state.honor += reward.honor;
-  if (reward.seals) state.arena.seals += reward.seals;
   if (reward.essence) state.essence += reward.essence;
   if (reward.gem) state.gem += reward.gem;
-  if (reward.tickets) state.tickets += reward.tickets;
 }
 
 function arenaCheckDailyRewards() {
@@ -565,7 +556,6 @@ function arenaFight(ranked) {
 
   let ratingDelta = 0;
   let honorGained = 0;
-  let sealsGained = 0;
   let tierUpTxt = '';
   let bonusTxt = '';
 
@@ -582,18 +572,15 @@ function arenaFight(ranked) {
       a.dailyWins += 1;
       if (a.rating > a.best) a.best = a.rating;
 
-      const honor = Math.max(20, Math.round((50 + Math.floor(a.rating / 5) + (a.streak >= 3 ? 30 : 0)) * (1 + plan.tactic.rewardMult + (a.crowd || 0) * 0.003)));
-      const seals = Math.max(1, 1 + Math.floor(a.rating / 450) + (a.streak >= 3 ? 1 : 0) + (plan.tactic.sealsBonus || 0));
+      const honor = Math.max(20, Math.round((50 + Math.floor(a.rating / 5) + (a.streak >= 3 ? 30 : 0)) * (1 + plan.tactic.rewardMult + (a.crowd || 0) * 0.003))) + 60 + Math.floor(a.rating / 8) + (plan.tactic.honorBonus || 0);
       state.honor += honor;
-      a.seals += seals;
       a.crowd = Math.min(60, a.crowd + 6 + (plan.tactic.crowdOnWin || 0));
       ratingDelta = delta;
       honorGained = honor;
-      sealsGained = seals;
       if (typeof questAdvance === 'function') questAdvance('arena', 1);
       if (typeof vaultAdvance === 'function') vaultAdvance('arena', 1);   // 每周宝库·征服
 
-      log(`🏟️ 排位胜利! ${plan.tactic.icon}${plan.tactic.name} 成功压过 ${opp.icon}${opp.name} · 评分+${delta}→${a.rating} · +${honor}🏅 · +${seals}🪙`, 'good');
+      log(`🏟️ 排位胜利! ${plan.tactic.icon}${plan.tactic.name} 成功压过 ${opp.icon}${opp.name} · 评分+${delta}→${a.rating} · +${honor}🏅`, 'good');
       const after = arenaTierFor(a.rating);
       if (after.key !== before.key && after.min > before.min) {
         tierUpTxt = `🎖️ 晋级【${after.icon}${after.name}】段位!`;
@@ -614,13 +601,11 @@ function arenaFight(ranked) {
       a.losses += 1;
       a.streak = Math.min(0, a.streak - 1);
       state.honor += 10;
-      a.seals += 1;
       a.crowd = Math.max(0, a.crowd - Math.max(3, 7 - (plan.tactic.crowdOnLose || 0)));
       ratingDelta = -guarded;
       honorGained = 10;
-      sealsGained = 1;
 
-      log(`🏟️ 排位失利… ${opp.icon}${opp.name} 顶住了你的 ${plan.tactic.name} · 评分-${guarded}→${a.rating} · +10🏅 · +1🪙`, 'bad');
+      log(`🏟️ 排位失利… ${opp.icon}${opp.name} 顶住了你的 ${plan.tactic.name} · 评分-${guarded}→${a.rating} · +10🏅`, 'bad');
       const after = arenaTierFor(a.rating);
       const before = arenaTierFor(a.rating + guarded);
       if (after.key !== before.key) recomputeStats();
@@ -628,9 +613,9 @@ function arenaFight(ranked) {
   } else {
     if (win) {
       a.wins += 1;
-      state.honor += 5 + Math.max(0, plan.tactic.sealsBonus || 0);
+      state.honor += 5;
       a.crowd = Math.min(60, a.crowd + 2 + (plan.tactic.crowdOnWin || 0));
-      honorGained = 5 + Math.max(0, plan.tactic.sealsBonus || 0);
+      honorGained = 5;
       log(`🤺 切磋胜: ${plan.tactic.icon}${plan.tactic.name} 压住了 ${opp.icon}${opp.name} · +${honorGained}🏅`, 'good');
     } else {
       a.losses += 1;
@@ -656,7 +641,6 @@ function arenaFight(ranked) {
     ratingDelta,
     ratingAfter: a.rating,
     honorGained,
-    sealsGained,
     tierUpTxt,
     bonusTxt,
     plan,
@@ -696,7 +680,6 @@ function arenaShowResult(r) {
     html += `<div style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:8px">
       <div>评分 <b style="color:${r.ratingDelta >= 0 ? '#1eff00' : '#ef4444'}">${sign}${r.ratingDelta}</b> → <b>${r.ratingAfter}</b></div>
       <div>荣誉 +${r.honorGained}🏅</div>
-      <div>征服印记 +${r.sealsGained || 0}🪙</div>
       <div>热度 ${r.crowdAfter}</div>
     </div>`;
     if (r.tierUpTxt) html += `<div style="color:var(--legend)">${r.tierUpTxt}</div>`;
@@ -760,10 +743,6 @@ function arenaVendorCost(item, curLvl) {
   return item.baseCost * (curLvl + 1);
 }
 
-function arenaArsenalCost(item, curLvl) {
-  return item.baseCost * (curLvl + 1);
-}
-
 function arenaBuy(key) {
   ensureArenaState();
   const item = ARENA_VENDOR.find(x => x.key === key); if (!item) return;
@@ -779,21 +758,6 @@ function arenaBuy(key) {
   markDirty('arena', 'hero');
 }
 
-function arenaBuyArsenal(key) {
-  ensureArenaState();
-  const item = ARENA_ARSENAL.find(x => x.key === key); if (!item) return;
-  const a = state.arena;
-  const cur = a.arsenal[key] || 0;
-  if (cur >= item.max) { log('竞技军械已达上限', 'bad'); return; }
-  const cost = arenaArsenalCost(item, cur);
-  if (a.seals < cost) { log(`征服印记不足(需 ${cost}🪙)`, 'bad'); return; }
-  a.seals -= cost;
-  a.arsenal[key] = cur + 1;
-  log(`⚒️ 强化【${item.name}】等级${cur + 1} · -${cost}🪙`, 'good');
-  recomputeStats();
-  markDirty('arena', 'hero');
-}
-
 function collectArenaMod() {
   const out = { xpMult:0, goldMult:0, dropMult:0 };
   if (!state || !state.arena) return out;
@@ -801,10 +765,6 @@ function collectArenaMod() {
   for (const [k, v] of Object.entries(tier.mod || {})) out[k] = (out[k] || 0) + v;
   for (const item of ARENA_VENDOR) {
     const lv = state.arena.vendor[item.key] || 0;
-    if (lv > 0) out[item.stat] = (out[item.stat] || 0) + lv * item.per;
-  }
-  for (const item of ARENA_ARSENAL) {
-    const lv = state.arena.arsenal[item.key] || 0;
     if (lv > 0) out[item.stat] = (out[item.stat] || 0) + lv * item.per;
   }
   return out;
@@ -837,7 +797,7 @@ function renderArena() {
     </div>
     <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0;flex-wrap:wrap">
       <span style="font-size:20px;font-weight:bold;color:var(--accent)">${tier.name}</span>
-      <span class="muted" style="word-break:break-word">评分 <b style="color:var(--text)">${a.rating}</b> · 最高 ${a.best} · 印记 <b style="color:#fbbf24">${fmt(a.seals)}🪙</b></span>
+      <span class="muted" style="word-break:break-word">评分 <b style="color:var(--text)">${a.rating}</b> · 最高 ${a.best}</span>
     </div>`;
   if (nextTier) {
     const span = nextTier.min - tier.min;
@@ -911,7 +871,7 @@ function renderArena() {
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:10px">
         <span style="padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.06)">奖励 ${t.rewardMult >= 0 ? '+' : ''}${Math.round(t.rewardMult * 100)}%</span>
         <span style="padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.06)">掉分保护 ${Math.round((t.lossGuard || 0) * 100)}%</span>
-        ${(t.sealsBonus || 0) > 0 ? `<span style="padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.06)">额外印记 +${t.sealsBonus}</span>` : ''}
+        ${(t.honorBonus || 0) > 0 ? `<span style="padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.06)">额外荣誉 +${t.honorBonus}</span>` : ''}
       </div>
       ${positive ? `<div style="font-size:10px;color:#86efac;margin-top:6px;line-height:1.45">有利: ${positive.label} ${arenaPct(positive.delta)}</div>` : ''}
       ${negative ? `<div style="font-size:10px;color:#fca5a5;margin-top:3px;line-height:1.45">风险: ${negative.label} ${arenaPct(negative.delta)}</div>` : ''}
@@ -968,30 +928,6 @@ function renderArena() {
     </div>`;
   }
   html += `</div>`;
-
-  html += `<div class="ascend-box">
-    <div class="detail-label">⚒️ 征服军械库 <span class="muted" style="font-size:10px">(当前 ${fmt(a.seals)}🪙)</span></div>`;
-  for (const item of ARENA_ARSENAL) {
-    const lv = a.arsenal[item.key] || 0;
-    const maxed = lv >= item.max;
-    const cost = arenaArsenalCost(item, lv);
-    const afford = a.seals >= cost;
-    html += `<div class="ascend-milestone ${lv > 0 ? 'reached' : ''}" style="padding:6px;margin-top:4px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:180px">
-          <div style="font-size:20px">${arenaIconHtml(item.icon, 20, item.name, 'achievement_arena_3v3_9')}</div>
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:bold;word-break:break-word">${item.name} <span class="muted" style="font-size:10px">等级${lv}/${item.max}</span></div>
-            <div class="muted" style="font-size:10px;word-break:break-word">${item.desc}</div>
-          </div>
-        </div>
-        <button class="${afford && !maxed ? 'gold' : ''}" data-action="arenaBuyArsenal" data-key="${item.key}" ${maxed || !afford ? 'disabled' : ''} style="padding:4px 8px;font-size:11px">
-          ${maxed ? '已满' : `${fmt(cost)}🪙`}
-        </button>
-      </div>
-    </div>`;
-  }
-  html += `<div class="muted" style="font-size:10px;margin-top:4px;word-break:break-word">征服印记仅来自排位赛、每日竞技赏与段位首达奖励。</div></div>`;
 
   html += `<div class="ascend-box"><div class="detail-label">🏅 段位与被动一览</div>`;
   for (const t of ARENA_TIERS) {

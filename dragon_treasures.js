@@ -32,11 +32,11 @@ const DRAGON_TREASURE_STEPS = [
   { icon:'📯', name:'稀有猎名牌 III', type:'rare', goal:15, reward:{gold:118000, gem:32, honor:820} },
   { icon:'⭐', name:'稀有猎名册残页', type:'rare', goal:20, reward:{gold:136000, gem:36, essence:18} },
   { icon:'🏆', name:'稀有猎名册终页', type:'rare', goal:25, reward:{gold:160000, gem:42, honor:1100, essence:22} },
-  { icon:'🏰', name:'群岛副本物资 I', type:'dungeon', goal:5, reward:{gold:120000, gem:34, tickets:1} },
+  { icon:'🏰', name:'群岛副本物资 I', type:'dungeon', goal:5, reward:{gold:120000, gem:39} },
   { icon:'🌀', name:'群岛副本物资 II', type:'dungeon', goal:10, reward:{gold:145000, gem:40, essence:24} },
   { icon:'💠', name:'群岛副本物资 III', type:'dungeon', goal:15, reward:{gold:170000, gem:48, honor:1300} },
-  { icon:'🌩️', name:'风暴讨伐储物箱', type:'worldBoss', goal:8, reward:{gold:220000, gem:60, essence:35, shards:2} },
-  { icon:'💥', name:'化身秘藏', type:'raszageth', goal:1, reward:{gold:320000, gem:90, honor:2200, essence:55, shards:4} },
+  { icon:'🌩️', name:'风暴讨伐储物箱', type:'worldBoss', goal:8, reward:{ honor:200, gold:220000, gem:60, essence:35} },
+  { icon:'💥', name:'化身秘藏', type:'raszageth', goal:1, reward:{gold:320000, gem:90, honor:2600, essence:55} },
 ];
 
 const DRAGON_TREASURES = DRAGON_TREASURE_MAPS.flatMap(map => DRAGON_TREASURE_STEPS.map((step, idx) => ({
@@ -110,8 +110,6 @@ function dragonTreasureRewardText(r) {
   if (r.honor) parts.push(`${fmt(r.honor)}🏅`);
   if (r.essence) parts.push(`${r.essence}✨`);
   if (r.rep) parts.push(`${r.rep}🐲声望`);
-  if (r.tickets) parts.push(`${r.tickets}🎟️`);
-  if (r.shards) parts.push(`${r.shards}🧩`);
   return parts.join(' ');
 }
 
@@ -135,11 +133,6 @@ function grantDragonTreasureReward(r) {
   if (r.gem) state.gem += r.gem;
   if (r.honor) state.honor += r.honor;
   if (r.essence) state.essence += r.essence;
-  if (r.tickets) state.tickets = (state.tickets || 0) + r.tickets;
-  if (r.shards) {
-    if (!state.worldBoss) state.worldBoss = { lastKill:{}, shards:0, totalKilled:0, stageClears:{}, rareKills:{} };
-    state.worldBoss.shards = (state.worldBoss.shards || 0) + r.shards;
-  }
   if (r.rep) {
     const acc = typeof accEns === 'function' ? accEns() : account;
     acc.reputation = acc.reputation || {};

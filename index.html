@@ -15,12 +15,9 @@
       <span id="h-name" style="cursor:pointer" title="切换角色"><span data-ui-icon="hero" data-ui-size="sm" data-ui-label="角色"></span> <b>-</b></span>
       <span><span data-ui-icon="location" data-ui-size="sm" data-ui-label="位置"></span> <b id="h-zone">-</b></span>
       <span title="金币 — 主货币。用途:装备强化/重铸、背包扩容、觉醒。来源:击杀怪物、副本、远征军团。"><span data-ui-icon="gold" data-ui-size="sm" data-ui-label="金币"></span> <b id="h-gold">0</b></span>
-      <span title="钻石 — 稀有货币(账号共享)。用途:抽随从、扩容、加速。来源:成就、首领、每日/每周任务、远征。"><span data-ui-icon="gem" data-ui-size="sm" data-ui-label="宝石"></span> <b id="h-gem">0</b></span>
-      <span class="advanced-resource" data-min-level="5" title="通用券 — 用途:冷却中跳过副本/地图首领直接再战。来源:段位/任务奖励。"><span data-ui-icon="ticket" data-ui-size="sm" data-ui-label="通用券"></span> <b id="h-tickets">0</b></span>
-      <span class="advanced-resource" data-min-level="3" title="随从券 — 用途:在随从页抽取随从。来源:每日/每周任务。"><span data-ui-icon="companion" data-ui-size="sm" data-ui-label="随从券"></span> <b id="h-comp-tickets">0</b></span>
-      <span class="advanced-resource" data-min-level="15" title="荣誉 — 竞技场货币(账号共享)。用途:荣誉商店竞技场强化、换对手。来源:竞技场排位/切磋、任务。"><span data-ui-icon="honor" data-ui-size="sm" data-ui-label="荣誉"></span> <b id="h-honor">0</b></span>
-      <span class="advanced-resource" data-min-level="20" title="塔币 — 无尽塔货币。用途:无尽塔商店。来源:攀爬无尽塔。"><span data-ui-icon="towercoin" data-ui-size="sm" data-ui-label="塔币"></span> <b id="h-towercoin">0</b></span>
-      <span class="advanced-resource" data-min-level="10" title="魔法精华 — 用途:附魔、装备重铸、词缀升阶/转换。来源:副本、任务、远征。"><span data-ui-icon="essence" data-ui-size="sm" data-ui-label="精华"></span> <b id="h-essence">0</b></span>
+      <span title="钻石 — 用途:抽随从、跳过冷却、进入大秘境、扩容。来源:任务、成就、首领、远征,也可用金币兑换。"><span data-ui-icon="gem" data-ui-size="sm" data-ui-label="宝石"></span> <b id="h-gem">0</b></span>
+      <span class="advanced-resource" data-min-level="15" title="荣誉 — 挑战代币。用途:竞技场商店、无尽塔商店、合成橙装、时光漫游、营地。来源:首领、竞技场、无尽塔、副本、任务。"><span data-ui-icon="honor" data-ui-size="sm" data-ui-label="荣誉"></span> <b id="h-honor">0</b></span>
+      <span class="advanced-resource" data-min-level="10" title="精华 — 用途:附魔、重铸、随从升星与觉醒、营地。来源:副本、任务、远征、重复随从。"><span data-ui-icon="essence" data-ui-size="sm" data-ui-label="精华"></span> <b id="h-essence">0</b></span>
       <span class="pill"><span data-ui-icon="clock" data-ui-size="xs" data-ui-label="时钟"></span><b id="h-clock">00:00</b></span>
     </div>
   </header>
@@ -312,7 +309,7 @@
         </div>
         <div id="dungeon-sheet-bounty" style="display:none"><div id="dungeon-bounty-panel"></div></div>
         <div id="dungeon-sheet-contract" style="display:none"><div id="dungeon-contract-panel"></div></div>
-        <div id="dungeon-sheet-waystone" style="display:none"><div id="waystone-panel"></div><div id="delve-panel"></div></div>
+        <div id="dungeon-sheet-delve" style="display:none"><div id="delve-panel"></div></div>
         <div id="dungeon-sheet-mastery" style="display:none"><div id="dungeon-mastery-panel"></div></div>
       </div>
       <div id="dungeon-sub-tower" style="display:none">
@@ -526,7 +523,7 @@
 </div>
 
 <script src="data.js?v=20261229slim1"></script>
-<script src="features.js?v=20261229slim3"></script>
+<script src="features.js?v=20261229slim4"></script>
 <script src="icons.js"></script>
 <script src="ui_icons.js?v=20260908ux1"></script>
 <script src="talents_ext.js?v=20260714o"></script>
@@ -537,59 +534,56 @@
 <script src="companion_ext.js?v=20260714g"></script>
 <script src="sfx.js?v=20260913sfx1"></script>
 <script src="story.js?v=20260914story2"></script>
-<script src="state.js?v=20261229slim1"></script>
+<script src="currency.js?v=20261229slim4"></script>
+<script src="state.js?v=20261229slim4"></script>
 <script src="enhance.js?v=20260713b"></script>
-<script src="progression.js?v=20261229slim3"></script>
-<script src="class_orders.js?v=20261229slim2"></script>
-<script src="chronicles.js?v=20261229slim2"></script>
+<script src="progression.js?v=20261229slim4"></script>
+<script src="class_orders.js?v=20261229slim4"></script>
+<script src="chronicles.js?v=20261229slim4"></script>
 <script src="astrology.js"></script>
-<script src="events.js?v=20261229slim3"></script>
-<script src="ascend.js?v=20261229slim2"></script>
+<script src="events.js?v=20261229slim4"></script>
+<script src="ascend.js?v=20261229slim4"></script>
 <script src="balance_rules.js?v=20261229slim2"></script>
-<script src="combat.js?v=20261229slim2"></script>
+<script src="combat.js?v=20261229slim4"></script>
 <script src="companion_ext2.js?v=20260913pack1"></script>
 <script src="companion_ext3.js?v=20260913pack3"></script>
 <script src="companion_ext4.js?v=20260913pack4"></script>
 <script src="companion_ext5.js?v=20260913legend2"></script>
 <script src="companion_gameplay.js?v=20260913gp1"></script>
 <script src="companion_combo.js?v=20260913combo1"></script>
-<script src="world.js?v=20261229slim3"></script>
-<script src="delves.js"></script>
-<script src="tower.js"></script>
-<script src="life.js?v=20261229slim3"></script>
+<script src="world.js?v=20261229slim4"></script>
+<script src="delves.js?v=20261229slim4"></script>
+<script src="tower.js?v=20261229slim4"></script>
+<script src="life.js?v=20261229slim4"></script>
 <script src="artifact.js?v=20260714o"></script>
 <script src="relic.js"></script>
 <script src="mount.js?v=20261229slim2"></script>
 <script src="roguelike.js"></script>
-<script src="midgame_ext.js?v=20261229slim3"></script>
+<script src="midgame_ext.js?v=20261229slim4"></script>
 <script src="companion_ext6.js?v=20260913skill1"></script>
 <script src="companion_ext7.js?v=20260913mech1"></script>
-<script src="dragon_treasures.js"></script>
-<script src="world_invasions.js?v=20260713b"></script>
-<script src="worldsoul.js?v=20261229slim3"></script>
-<script src="phase_diving.js?v=20261229slim2"></script>
-<script src="karesh_ecology.js?v=20261229slim2"></script>
-<script src="waystones.js?v=20260713b"></script>
-<script src="karesh_expedition.js"></script>
-<script src="timewalking.js?v=20261229slim2"></script>
-<script src="arena.js?v=20261229slim2"></script>
+<script src="dragon_treasures.js?v=20261229slim4"></script>
+<script src="world_invasions.js?v=20261229slim4"></script>
+<script src="karesh_expedition.js?v=20261229slim4"></script>
+<script src="timewalking.js?v=20261229slim4"></script>
+<script src="arena.js?v=20261229slim4"></script>
 <script src="expedition.js?v=20261229slim3"></script>
 <script src="guild.js?v=20261229slim2"></script>
 <script src="stronghold.js?v=20261229slim3"></script>
 <script src="loadout.js?v=20260713a"></script>
 <script src="market.js"></script>
-<script src="quests.js?v=20261229slim3"></script>
-<script src="vault.js?v=20261229slim3"></script>
+<script src="quests.js?v=20261229slim4"></script>
+<script src="vault.js?v=20261229slim4"></script>
 <script src="paragon.js"></script>
 <script src="leaderboard.js"></script>
-<script src="zone_bounty.js?v=20261229slim3"></script>
+<script src="zone_bounty.js?v=20261229slim4"></script>
 <script src="campaign.js?v=20261229slim3"></script>
 <script src="nextgoal.js?v=20261229slim3"></script>
 <script src="dailyhub.js?v=20261229slim3"></script>
 <script src="passives.js"></script>
 <script src="spd_tuning.js"></script>
 <script src="stat_rules.js?v=20261229slim3"></script>
-<script src="render.js?v=20261229slim3"></script>
-<script src="main.js?v=20261229slim3"></script>
+<script src="render.js?v=20261229slim4"></script>
+<script src="main.js?v=20261229slim4"></script>
 </body>
 </html>

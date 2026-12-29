@@ -8,29 +8,29 @@ const TIMEWALKING_DRAENOR_BANNER = 'assets/wow/art/timewalking-draenor-banner.jp
 const TIMEWALKING_BFA_BANNER = 'assets/wow/art/timewalking-bfa-banner.jpg';
 const TIMEWALKING_SHADOWLANDS_BANNER = 'assets/wow/art/timewalking-shadowlands-banner.png';
 const TIMEWALKING_WARWITHIN_BANNER = 'assets/wow/art/warwithin-dungeon-banner.png';
-const TIMEWALKING_CACHE_COST = 18;
+const TIMEWALKING_CACHE_COST = 9000;   // 荣誉
 const TIMEWALKING_MISSION_COUNT = 5;
 const TIMEWALKING_DISTORTION_OFFER_COUNT = 4;
 const TIMEWALKING_DISTORTION_ACTIVE_LIMIT = 3;
 const TIMEWALKING_RESEARCH = [
-  { key:'bronze_attunement', icon:'⏳', name:'青铜调谐', baseCost:8, max:5, gain:{ xpMult:2 }, desc:'稳定旧时代的训练节奏,每级永久提高经验获取。' },
-  { key:'paradox_weave', icon:'🧵', name:'悖论织线', baseCost:10, max:5, gain:{ goldMult:2 }, desc:'修补破碎时间线的纤维,每级永久提高金币获取。' },
-  { key:'chronicle_gilding', icon:'📚', name:'编年史镀金', baseCost:12, max:4, gain:{ goldMult:2, dropMult:2 }, desc:'把旧时代战利品重新登记入册,每级永久提高金币与掉率。' },
+  { key:'bronze_attunement', icon:'⏳', name:'青铜调谐', baseCost:4000, max:5, gain:{ xpMult:2 }, desc:'稳定旧时代的训练节奏,每级永久提高经验获取。' },
+  { key:'paradox_weave', icon:'🧵', name:'悖论织线', baseCost:5000, max:5, gain:{ goldMult:2 }, desc:'修补破碎时间线的纤维,每级永久提高金币获取。' },
+  { key:'chronicle_gilding', icon:'📚', name:'编年史镀金', baseCost:6000, max:4, gain:{ goldMult:2, dropMult:2 }, desc:'把旧时代战利品重新登记入册,每级永久提高金币与掉率。' },
 ];
 const TIMEWALKING_COLLECTIONS = [
-  { key:'bronze_time_drake', type:'mount', cost:20, icon:'🐉', name:'青铜时序幼龙', rewardKey:'bronze_time_drake', desc:'诺兹多姆麾下用于接送时光行者的青铜飞龙。' },
-  { key:'raven_lord_redux', type:'mount', cost:34, icon:'🦅', name:'时序乌鸦之王', rewardKey:'raven_lord_redux', desc:'从不同时间线拼接回来的奥金顿黑翼坐骑。' },
-  { key:'infinite_timereaver', type:'mount', cost:48, icon:'🕰️', name:'无尽时空掠夺者', rewardKey:'infinite_timereaver', desc:'永恒龙军团丢失在裂隙中的时空坐骑。' },
-  { key:'timewalker_title', type:'title', cost:18, icon:'📜', name:'称号: 时序旅者', rewardKey:'时序旅者', desc:'证明你能在多个时代之间来回作战。' },
-  { key:'chronicle_keeper_title', type:'title', cost:36, icon:'👑', name:'称号: 时光修补师', rewardKey:'时光修补师', desc:'只有真正修补过旧年代裂口的旅者才配拥有。' },
+  { key:'bronze_time_drake', type:'mount', cost:10000, icon:'🐉', name:'青铜时序幼龙', rewardKey:'bronze_time_drake', desc:'诺兹多姆麾下用于接送时光行者的青铜飞龙。' },
+  { key:'raven_lord_redux', type:'mount', cost:17000, icon:'🦅', name:'时序乌鸦之王', rewardKey:'raven_lord_redux', desc:'从不同时间线拼接回来的奥金顿黑翼坐骑。' },
+  { key:'infinite_timereaver', type:'mount', cost:24000, icon:'🕰️', name:'无尽时空掠夺者', rewardKey:'infinite_timereaver', desc:'永恒龙军团丢失在裂隙中的时空坐骑。' },
+  { key:'timewalker_title', type:'title', cost:9000, icon:'📜', name:'称号: 时序旅者', rewardKey:'时序旅者', desc:'证明你能在多个时代之间来回作战。' },
+  { key:'chronicle_keeper_title', type:'title', cost:18000, icon:'👑', name:'称号: 时光修补师', rewardKey:'时光修补师', desc:'只有真正修补过旧年代裂口的旅者才配拥有。' },
 ];
 const TIMEWALKING_DISTORTIONS = [
-  { key:'volcanic', icon:'🌋', name:'熔火断层', desc:'脚下会喷发火山裂隙,旧时代战场被重新撕开。', mod:{ volcanic:true, trashHp:0.08, bossHp:0.10, bossDmg:0.05, worldBossHp:0.10, worldBossAtk:0.05 }, reward:{ goldPct:0.08, essencePct:0.08, badgesFlat:1 } },
+  { key:'volcanic', icon:'🌋', name:'熔火断层', desc:'脚下会喷发火山裂隙,旧时代战场被重新撕开。', mod:{ volcanic:true, trashHp:0.08, bossHp:0.10, bossDmg:0.05, worldBossHp:0.10, worldBossAtk:0.05 }, reward:{ goldPct:0.08, essencePct:0.08, honorFlat:200 } },
   { key:'arcane', icon:'🔮', name:'奥能回旋', desc:'首领会周期性获得奥术护盾,远古法阵反复重启。', mod:{ arcane:true, bossHp:0.08, bossDef:0.12, worldBossHp:0.06, worldBossDef:0.10, worldBossDr:0.02 }, reward:{ honorPct:0.10, gemPct:0.08, lootPower:1 } },
-  { key:'afflicted', icon:'😈', name:'苦楚回响', desc:'时序苦痛会持续侵蚀冒险者,拖长旧本作战节奏。', mod:{ afflicted:true, trashDmg:0.10, bossDmg:0.06, worldBossAtk:0.08 }, reward:{ essencePct:0.10, badgesFlat:1 } },
+  { key:'afflicted', icon:'😈', name:'苦楚回响', desc:'时序苦痛会持续侵蚀冒险者,拖长旧本作战节奏。', mod:{ afflicted:true, trashDmg:0.10, bossDmg:0.06, worldBossAtk:0.08 }, reward:{ essencePct:0.10, honorFlat:200 } },
   { key:'sanguine', icon:'🩸', name:'鲜血洪流', desc:'倒下的敌人会将周围同伴重新浸入鲜血回响。', mod:{ sanguine:true, trashHp:0.10, trashDef:0.10, bossHp:0.05, worldBossHp:0.06, worldBossDef:0.06 }, reward:{ goldPct:0.10, dropPct:0.08 } },
-  { key:'tyranny', icon:'👑', name:'永恒暴君', desc:'旧时代首领会在鏖战后狂暴,强迫你用更高节奏处理战斗。', mod:{ bossEnrage:true, bossHp:0.16, bossDmg:0.10, bossDef:0.08, worldBossHp:0.14, worldBossAtk:0.08, worldBossDr:0.03 }, reward:{ badgesFlat:1, lootPower:1, legendaryChance:0.03 } },
-  { key:'raging', icon:'💢', name:'暴怒纪元', desc:'残血敌人进入暴怒,让小怪与精英波次更危险。', mod:{ raging:true, trashHp:0.08, trashDmg:0.14, worldBossAtk:0.06 }, reward:{ honorPct:0.08, dropPct:0.06, badgesFlat:1 } },
+  { key:'tyranny', icon:'👑', name:'永恒暴君', desc:'旧时代首领会在鏖战后狂暴,强迫你用更高节奏处理战斗。', mod:{ bossEnrage:true, bossHp:0.16, bossDmg:0.10, bossDef:0.08, worldBossHp:0.14, worldBossAtk:0.08, worldBossDr:0.03 }, reward:{ honorFlat:200, lootPower:1, legendaryChance:0.03 } },
+  { key:'raging', icon:'💢', name:'暴怒纪元', desc:'残血敌人进入暴怒,让小怪与精英波次更危险。', mod:{ raging:true, trashHp:0.08, trashDmg:0.14, worldBossAtk:0.06 }, reward:{ honorPct:0.08, dropPct:0.06, honorFlat:200 } },
 ];
 
 const TIMEWALKING_ERAS = [
@@ -254,7 +254,7 @@ function createTimewalkingMissions(weekId) {
         desc:`完成 ${era.short} 地下城 4 次,把旧时代的补给路线重新踩通。`,
         goal:4,
         keys:era.dungeons.slice(),
-        reward:{ gold:180000, gem:24, honor:1200, essence:24, badges:4 },
+        reward:{ gold:180000, gem:24, honor:2000, essence:24, points:4 },
       },
       {
         id:'route_featured',
@@ -264,7 +264,7 @@ function createTimewalkingMissions(weekId) {
         desc:`集中清理 ${timewalkingDungeonName(featuredDungeon)} 两次。`,
         goal:2,
         key:featuredDungeon,
-        reward:{ gold:220000, gem:30, honor:1500, essence:30, badges:5 },
+        reward:{ gold:220000, gem:30, honor:2500, essence:30, points:5 },
       },
       {
         id:'route_challenge',
@@ -274,7 +274,7 @@ function createTimewalkingMissions(weekId) {
         desc:'完成 3 次高难度旧时代挑战: 英雄/史诗5人本、团本与大秘境都计入。',
         goal:3,
         keys:era.dungeons.concat(era.raids),
-        reward:{ gold:260000, gem:36, honor:1800, essence:36, badges:6 },
+        reward:{ gold:260000, gem:36, honor:3000, essence:36, points:6 },
       },
       {
         id:'route_raid',
@@ -284,7 +284,7 @@ function createTimewalkingMissions(weekId) {
         desc:`打穿 ${timewalkingDungeonName(featuredRaid)},把旧时代的团本压迫重新扛住。`,
         goal:1,
         key:featuredRaid,
-        reward:{ gold:340000, gem:48, honor:2400, essence:50, badges:7 },
+        reward:{ gold:340000, gem:48, honor:3800, essence:50, points:7 },
       },
       {
         id:'route_worldboss',
@@ -294,7 +294,7 @@ function createTimewalkingMissions(weekId) {
         desc:`击败 ${timewalkingWorldBossName(era.worldBoss)},终结本周最危险的时序回响。`,
         goal:1,
         key:era.worldBoss,
-        reward:{ gold:300000, gem:42, honor:2200, essence:42, badges:6 },
+        reward:{ gold:300000, gem:42, honor:3400, essence:42, points:6 },
       },
     ],
   };
@@ -317,7 +317,7 @@ function ensureTimewalkingState() {
   if (typeof account === 'undefined' || !account) {
     const week = timewalkingWeekId();
     const setup = createTimewalkingMissions(week);
-    return { weekId:week, eraKey:setup.eraKey, missions:setup.missions, claimed:{}, badges:0, totalBadges:0, totalClaims:0, cacheClaims:0, metaClaimed:false, metaClaims:0, history:[], research:{}, bought:{}, erasMastered:{}, maxThreat:0, distortions:createTimewalkingDistortions(week), selected:{}, distortionClears:0 };
+    return { weekId:week, eraKey:setup.eraKey, missions:setup.missions, claimed:{}, totalBadges:0, totalClaims:0, cacheClaims:0, metaClaimed:false, metaClaims:0, history:[], research:{}, bought:{}, erasMastered:{}, maxThreat:0, distortions:createTimewalkingDistortions(week), selected:{}, distortionClears:0 };
   }
   if (!account.timewalking) account.timewalking = {};
   const tw = account.timewalking;
@@ -325,7 +325,6 @@ function ensureTimewalkingState() {
   if (typeof tw.eraKey !== 'string') tw.eraKey = activeTimewalkingEra(tw.weekId).key;
   if (!Array.isArray(tw.missions)) tw.missions = [];
   if (!tw.claimed || typeof tw.claimed !== 'object') tw.claimed = {};
-  if (typeof tw.badges !== 'number') tw.badges = 0;
   if (typeof tw.totalBadges !== 'number') tw.totalBadges = 0;
   if (typeof tw.totalClaims !== 'number') tw.totalClaims = 0;
   if (typeof tw.cacheClaims !== 'number') tw.cacheClaims = 0;
@@ -345,7 +344,6 @@ function ensureTimewalkingState() {
       weekId:tw.weekId,
       eraKey:tw.eraKey,
       completed:Object.keys(tw.claimed || {}).length,
-      badges:tw.badges || 0,
       caches:tw.cacheClaims || 0,
       mastered:!!tw.metaClaimed,
     });
@@ -402,7 +400,6 @@ function timewalkingRewardText(r) {
   if (r.gem) parts.push(`${r.gem}💎`);
   if (r.honor) parts.push(`${fmt(r.honor)}🏅`);
   if (r.essence) parts.push(`${r.essence}✨`);
-  if (r.badges) parts.push(`${r.badges}🪙`);
   if (r.title) parts.push(`称号「${r.title}」`);
   return parts.join(' ');
 }
@@ -464,7 +461,7 @@ function timewalkingResearchTipData(def) {
   const gainText = Object.entries(def.gain || {}).map(([stat, val]) => typeof fmtMod === 'function' ? fmtMod(stat, val) : `${stat}+${val}`).join(' · ');
   const nextCost = maxed ? 0 : timewalkingResearchCost(def, cur);
   const head = `<b>${def.icon || '🧪'} ${timewalkingAttrText(def.name)}</b><div class="muted" style="margin-top:4px;line-height:1.5">${timewalkingAttrText(def.desc || '')}</div>`;
-  const body = `<div style="font-size:11px;line-height:1.55"><div>当前等级: <b>${cur}/${def.max}</b>${maxed ? ' · 已满级' : ''}</div><div style="margin-top:4px">每级收益: ${timewalkingAttrText(gainText || '无')}</div><div style="margin-top:4px">下一级花费: <span style="color:var(--legend)">${maxed ? '无需继续研究' : `${nextCost}🪙 时光徽记`}</span></div><div style="margin-top:6px" class="muted">研究属于永久成长,会直接写入账号向永久属性池,因此你给玩家加上的这部分强度会被时序压力和扭曲同步追上。</div></div>`;
+  const body = `<div style="font-size:11px;line-height:1.55"><div>当前等级: <b>${cur}/${def.max}</b>${maxed ? ' · 已满级' : ''}</div><div style="margin-top:4px">每级收益: ${timewalkingAttrText(gainText || '无')}</div><div style="margin-top:4px">下一级花费: <span style="color:var(--legend)">${maxed ? '无需继续研究' : `${fmt(nextCost)}🏅`}</span></div><div style="margin-top:6px" class="muted">研究属于永久成长,会直接写入账号向永久属性池,因此你给玩家加上的这部分强度会被时序压力和扭曲同步追上。</div></div>`;
   return { head, body };
 }
 
@@ -473,7 +470,7 @@ function timewalkingCollectionTipData(def) {
   const owned = timewalkingCollectionOwned(def.key);
   const typeName = def.type === 'mount' ? '坐骑收藏' : (def.type === 'title' ? '称号收藏' : '时光收藏');
   const head = `<b>${def.icon || '🛒'} ${timewalkingAttrText(def.name)}</b><div class="muted" style="margin-top:4px;line-height:1.5">${timewalkingAttrText(def.desc || '')}</div>`;
-  const body = `<div style="font-size:11px;line-height:1.55"><div>收藏类型: <b>${timewalkingAttrText(typeName)}</b></div><div style="margin-top:4px">兑换价格: <span style="color:var(--legend)">${def.cost}🪙 时光徽记</span></div><div style="margin-top:4px">当前状态: <b>${owned ? '已收集' : '未收集'}</b></div><div style="margin-top:6px" class="muted">时光收藏会一起抬高时序压力,意味着越想把旧时代外观和坐骑拿满,越要面对更完整的旧本强度回归。</div></div>`;
+  const body = `<div style="font-size:11px;line-height:1.55"><div>收藏类型: <b>${timewalkingAttrText(typeName)}</b></div><div style="margin-top:4px">兑换价格: <span style="color:var(--legend)">${fmt(def.cost)}🏅</span></div><div style="margin-top:4px">当前状态: <b>${owned ? '已收集' : '未收集'}</b></div><div style="margin-top:6px" class="muted">时光收藏会一起抬高时序压力,意味着越想把旧时代外观和坐骑拿满,越要面对更完整的旧本强度回归。</div></div>`;
   return { head, body };
 }
 
@@ -558,7 +555,7 @@ function timewalkingActiveDistortionCount() {
 }
 
 function timewalkingDistortionRewardProfile() {
-  const out = { goldPct:0, gemPct:0, honorPct:0, essencePct:0, badgesFlat:0, lootPower:0, legendaryChance:0, dropPct:0 };
+  const out = { goldPct:0, gemPct:0, honorPct:0, essencePct:0, honorFlat:0, lootPower:0, legendaryChance:0, dropPct:0 };
   for (const def of timewalkingActiveDistortions()) {
     const reward = def.reward || {};
     for (const key of Object.keys(out)) out[key] += reward[key] || 0;
@@ -568,7 +565,7 @@ function timewalkingDistortionRewardProfile() {
 
 function timewalkingDistortionRewardText(reward) {
   const parts = [];
-  if (reward.badgesFlat) parts.push(`+${reward.badgesFlat}🪙`);
+  if (reward.honorFlat) parts.push(`+${reward.honorFlat}🏅`);
   if (reward.goldPct) parts.push(`金币+${Math.round(reward.goldPct * 100)}%`);
   if (reward.gemPct) parts.push(`宝石+${Math.round(reward.gemPct * 100)}%`);
   if (reward.honorPct) parts.push(`荣誉+${Math.round(reward.honorPct * 100)}%`);
@@ -653,8 +650,8 @@ function timewalkingBuyResearch(key) {
   const cur = timewalkingResearchLevel(key);
   if (cur >= def.max) { log('该时序研究已满级', 'info'); return false; }
   const cost = timewalkingResearchCost(def, cur);
-  if ((tw.badges || 0) < cost) { log(`时光徽记不足,需要 ${cost}`, 'bad'); return false; }
-  tw.badges -= cost;
+  if ((state.honor || 0) < cost) { log(`荣誉不足,需要 ${cost}`, 'bad'); return false; }
+  state.honor -= cost;
   tw.research[key] = cur + 1;
   const acc = (typeof accEns === 'function') ? accEns() : account;
   acc.permanentStats = acc.permanentStats || {};
@@ -663,7 +660,7 @@ function timewalkingBuyResearch(key) {
   timewalkingRecordThreat();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
   if (typeof markDirty === 'function') markDirty('events', 'hero', 'progression');
-  log(`🧪 完成时序研究「${def.name}」Lv.${cur + 1} · -${cost}时光徽记`, 'legend');
+  log(`🧪 完成时序研究「${def.name}」Lv.${cur + 1} · -${cost}🏅`, 'legend');
   return true;
 }
 
@@ -676,15 +673,15 @@ function timewalkingBuyCollection(key) {
   const def = TIMEWALKING_COLLECTIONS.find(x => x.key === key);
   if (!def) return false;
   if (timewalkingCollectionOwned(key)) { log('该时光收藏已获得', 'info'); return false; }
-  if ((tw.badges || 0) < def.cost) { log(`时光徽记不足,需要 ${def.cost}`, 'bad'); return false; }
-  tw.badges -= def.cost;
+  if ((state.honor || 0) < def.cost) { log(`荣誉不足,需要 ${def.cost}`, 'bad'); return false; }
+  state.honor -= def.cost;
   tw.bought[key] = Date.now();
   if (def.type === 'mount' && typeof mountGrant === 'function') mountGrant(def.rewardKey);
   if (def.type === 'title' && typeof unlockTitle === 'function') unlockTitle(def.rewardKey, false);
   timewalkingRecordThreat();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
   if (typeof markDirty === 'function') markDirty('events', 'hero', 'progression', 'mount');
-  log(`🛒 购入时光收藏「${def.name}」 · -${def.cost}时光徽记`, 'legend');
+  log(`🛒 购入时光收藏「${def.name}」 · -${def.cost}🏅`, 'legend');
   return true;
 }
 
@@ -731,15 +728,11 @@ function grantTimewalkingReward(r, targetKey, bossName, options) {
   const tw = ensureTimewalkingState();
   const broker = timewalkingBrokerActive();
   const distortion = timewalkingDistortionRewardProfile();
-  const badgeGain = Math.max(0, Math.floor(((r.badges || 0) + (distortion.badgesFlat || 0)) * (broker ? 1.2 : 1)));
   if (r.gold) state.gold += Math.floor((broker ? 1.1 : 1) * r.gold * (1 + (distortion.goldPct || 0)));
   if (r.gem) state.gem += Math.ceil((broker ? 1.1 : 1) * r.gem * (1 + (distortion.gemPct || 0)));
-  if (r.honor) state.honor += Math.floor((broker ? 1.08 : 1) * r.honor * (1 + (distortion.honorPct || 0)));
+  if (r.honor) state.honor += Math.floor((broker ? 1.08 : 1) * r.honor * (1 + (distortion.honorPct || 0))) + (r.points ? (distortion.honorFlat || 0) : 0);
   if (r.essence) state.essence = (state.essence || 0) + Math.floor((broker ? 1.1 : 1) * r.essence * (1 + (distortion.essencePct || 0)));
-  if (badgeGain) {
-    tw.badges += badgeGain;
-    tw.totalBadges += badgeGain;
-  }
+  if (r.points) tw.totalBadges += r.points;   // 漫游功绩:只用于成就进度,不可消费
   if (r.title && typeof unlockTitle === 'function') unlockTitle(r.title);
   let item = null;
   if (!options?.noItem && typeof rollItem === 'function') {
@@ -838,7 +831,7 @@ function claimTimewalkingMeta() {
   tw.metaClaims = (tw.metaClaims || 0) + 1;
   tw.erasMastered[era.key] = (tw.erasMastered[era.key] || 0) + 1;
   const raidMission = tw.missions.find(m => m.type === 'raidKey');
-  const reward = { gold:520000, gem:90, honor:4200, essence:88, badges:10, title:'时序战团老兵' };
+  const reward = { gold:520000, gem:90, honor:6200, essence:88, points:10, title:'时序战团老兵' };
   const item = grantTimewalkingReward(reward, raidMission?.key || era.lootFallback, timewalkingDungeonFinalBoss(raidMission?.key || era.lootFallback), { legendary:true });
   timewalkingRecordThreat();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
@@ -849,15 +842,15 @@ function claimTimewalkingMeta() {
 
 function exchangeTimewalkingCache() {
   const tw = ensureTimewalkingState();
-  if ((tw.badges || 0) < TIMEWALKING_CACHE_COST) {
-    log(`时光徽记不足,需要 ${TIMEWALKING_CACHE_COST}`, 'bad');
+  if ((state.honor || 0) < TIMEWALKING_CACHE_COST) {
+    log(`荣誉不足,需要 ${TIMEWALKING_CACHE_COST}`, 'bad');
     return false;
   }
-  tw.badges -= TIMEWALKING_CACHE_COST;
+  state.honor -= TIMEWALKING_CACHE_COST;
   tw.cacheClaims = (tw.cacheClaims || 0) + 1;
   const era = timewalkingEra();
   const targetKey = tw.missions.find(m => m.type === 'raidKey')?.key || era.lootFallback;
-  const reward = { gold:240000, gem:36, honor:1800, essence:46, badges:0 };
+  const reward = { gold:240000, gem:36, honor:1800, essence:46 };
   const item = grantTimewalkingReward(reward, targetKey, timewalkingDungeonFinalBoss(targetKey), { legendary:Math.random() < (timewalkingBrokerActive() ? 0.28 : 0.16) });
   timewalkingRecordThreat();
   if (typeof progressionCheckAch === 'function') progressionCheckAch();
@@ -888,7 +881,7 @@ function renderTimewalkingSub() {
     const cur = timewalkingResearchLevel(def.key);
     const maxed = cur >= def.max;
     const cost = timewalkingResearchCost(def, cur);
-    const can = !maxed && (tw.badges || 0) >= cost;
+    const can = !maxed && (state.honor || 0) >= cost;
     const gainText = Object.entries(def.gain || {}).map(([stat, val]) => typeof fmtMod === 'function' ? fmtMod(stat, val) : `${stat}+${val}`).join(' · ');
     return `<div class="timewalking-store-card ${maxed ? 'claimed' : (can ? 'ready' : '')}" data-tw-tip="research" data-research-key="${def.key}">
       <div class="timewalking-head">
@@ -897,21 +890,21 @@ function renderTimewalkingSub() {
       </div>
       <div class="muted" style="font-size:10px;margin-top:6px">当前 ${cur}/${def.max} · 每级 ${gainText}</div>
       <div class="timewalking-foot">
-        <span class="muted" style="font-size:10px">${maxed ? '已满级' : `${cost}🪙`}</span>
+        <span class="muted" style="font-size:10px">${maxed ? '已满级' : `${fmt(cost)}🏅`}</span>
         <button class="${can ? 'gold' : ''}" data-action="buytimewalkingresearch" data-key="${def.key}" ${can ? '' : 'disabled'}>${maxed ? '已满' : '研究'}</button>
       </div>
     </div>`;
   }).join('');
   const collectionCards = TIMEWALKING_COLLECTIONS.map(def => {
     const owned = timewalkingCollectionOwned(def.key);
-    const can = !owned && (tw.badges || 0) >= def.cost;
+    const can = !owned && (state.honor || 0) >= def.cost;
     return `<div class="timewalking-store-card ${owned ? 'claimed' : (can ? 'ready' : '')}" data-tw-tip="collection" data-collection-key="${def.key}">
       <div class="timewalking-head">
         <span class="timewalking-icon">${def.icon}</span>
         <div><b>${def.name}</b><div class="muted" style="font-size:10px">${def.desc}</div></div>
       </div>
       <div class="timewalking-foot">
-        <span class="muted" style="font-size:10px">${owned ? '已收集' : `${def.cost}🪙`}</span>
+        <span class="muted" style="font-size:10px">${owned ? '已收集' : `${fmt(def.cost)}🏅`}</span>
         <button class="${can ? 'gold' : ''}" data-action="buytimewalkingcollection" data-key="${def.key}" ${can ? '' : 'disabled'}>${owned ? '已获得' : '兑换'}</button>
       </div>
     </div>`;
@@ -970,16 +963,16 @@ function renderTimewalkingSub() {
       <div class="timewalking-foot">${btn}</div>
     </div>`;
   }).join('');
-  const hist = (tw.history || []).slice(0, 3).map(h => `<div class="muted">周 ${h.weekId}: ${h.eraKey || 'unknown'} · 完成 ${h.completed || 0} 条 · 徽记 ${h.badges || 0}</div>`).join('');
+  const hist = (tw.history || []).slice(0, 3).map(h => `<div class="muted">周 ${h.weekId}: ${h.eraKey || 'unknown'} · 完成 ${h.completed || 0} 条</div>`).join('');
   return `<div class="timewalking-panel">
     <div class="timewalking-hero" style="background-image:linear-gradient(90deg, rgba(8,12,24,.92), rgba(8,12,24,.56)), url('${heroBanner}')">
       <div class="timewalking-title">${era.icon} ${era.name}</div>
       <div class="timewalking-text">周重置 ${fmtCd(left)} · 已领取 <b>${claimed}/${TIMEWALKING_MISSION_COUNT}</b> 条路线 · 可领取 <b style="color:var(--legend)">${ready}</b> 条 · 时序压力 <b>${threat}</b>${broker ? ' · 掮客加成已启用' : ''}</div>
     </div>
     <div class="timewalking-wallet">
-      <span>时光徽记 <b>${tw.badges || 0}</b></span>
+      <span>荣誉 <b>${fmt(state.honor || 0)}</b></span>
       <span>累计路线 <b>${tw.totalClaims || 0}</b></span>
-      <span>累计徽记 <b>${tw.totalBadges || 0}</b></span>
+      <span>漫游功绩 <b>${tw.totalBadges || 0}</b></span>
       <span>宝箱 <b>${tw.cacheClaims || 0}</b></span>
       <span>周终总奖励 <b>${metaTotal}</b></span>
       <span>精通时代 <b>${eraMastered}</b></span>
@@ -989,7 +982,7 @@ function renderTimewalkingSub() {
     <div class="timewalking-grid">${cards}</div>
     <div class="timewalking-actions">
       <button class="${allDone && !tw.metaClaimed ? 'gold' : ''}" data-action="claimtimewalkingmeta" ${allDone && !tw.metaClaimed ? '' : 'disabled'}>${tw.metaClaimed ? '总奖励已领' : '领取周终总奖励'}</button>
-      <button class="${(tw.badges || 0) >= TIMEWALKING_CACHE_COST ? 'gold' : ''}" data-action="exchangetimewalking" ${(tw.badges || 0) >= TIMEWALKING_CACHE_COST ? '' : 'disabled'}>时光宝箱 ${TIMEWALKING_CACHE_COST} 徽记</button>
+      <button class="${(state.honor || 0) >= TIMEWALKING_CACHE_COST ? 'gold' : ''}" data-action="exchangetimewalking" ${(state.honor || 0) >= TIMEWALKING_CACHE_COST ? '' : 'disabled'}>时光宝箱 ${fmt(TIMEWALKING_CACHE_COST)}🏅</button>
     </div>
     <div class="timewalking-store-title">⛓️ 时序扭曲</div>
     <div class="timewalking-note">每周提供 ${TIMEWALKING_DISTORTION_OFFER_COUNT} 条时序扭曲,最多可同时启用 <b>${TIMEWALKING_DISTORTION_ACTIVE_LIMIT}</b> 条。当前启用 <b>${activeDistortionCount}</b> 条,会直接强化地下城、团本与本周世界Boss,并带来额外奖励 ${timewalkingDistortionRewardText(distortionProfile) || '无'}。</div>
